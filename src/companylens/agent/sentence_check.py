@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass, field
 
 from companylens.agent.contradictions import contradiction
+from companylens.agent.flag_mentions import missing_flag_sentences
 from companylens.models import Evidence, Fact, Report
 
 _CITE = re.compile(r"\[\s*e\d+(?:\s*,\s*e\d+)*\s*\]")
@@ -224,7 +225,10 @@ def gate_summary(
 
 
 def apply_gate(report: Report) -> Report:
-    """Gate the report summary and say how many sentences were removed (without repeating them)."""
+    """Gate the summary, then add a sentence for any red flag it does not mention.
+
+    The limitations say how many sentences were removed (without repeating them).
+    """
     result = gate_summary(report.summary, report.evidence, report.facts, report.company.name)
     notes = list(report.limitations)
     if result.removed:
@@ -234,12 +238,13 @@ def apply_gate(report: Report) -> Report:
         )
     if result.used_fallback:
         notes.append("The summary lists recorded values only.")
+    summary = result.summary
+    if extra := missing_flag_sentences(summary, report.red_flags, report.evidence):
+        summary = f"{summary} {extra}"
     stats = report.stats.model_copy(
         update={
             "claim_check_failed_sentences": (report.stats.claim_check_failed_sentences or 0)
             + len(result.removed)
         }
     )
-    return report.model_copy(
-        update={"summary": result.summary, "limitations": notes, "stats": stats}
-    )
+    return report.model_copy(update={"summary": summary, "limitations": notes, "stats": stats})
