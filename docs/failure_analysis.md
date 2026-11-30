@@ -63,6 +63,7 @@ New real failures found while building it:
 - **Real false positives in sanctions screening.** SIG PLC matched the listed alias "SIG" (fixed: short aliases ignored). "Phoenix Limited" matches "LLC Phoenix" and is left flagged for human review.
 - **Missed typos.** "CONTINENTeL"/"HuRITAGE"-style one-letter changes: 2 of 5 were not matched.
 - **Terse or thin summaries.** The gate can leave a one-sentence summary (seen on Cambridge Analytica Limited with Qwen); one dev report fell back to listing recorded values.
+- **Thin summary on the live site:** the report for 06679031 (High, with a possible sanctions match) had a one-sentence summary about director counts and did not mention the match. The flags list shows it.
 - **Replay gaps in kyc:** news and FCA calls were not in the snapshot for most kyc items, so those reports say the check was unavailable.
 
 ## Data-source limitation

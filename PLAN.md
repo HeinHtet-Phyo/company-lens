@@ -179,6 +179,8 @@ Also re-read CLAUDE.md. Hein's standing instruction: keep building without stopp
 ### Final upgrade part 1 (2026-11-30)
 - Done: check_sanctions + R10; mandatory core checks + Incomplete; sentence gate; Mistral live default (ADR-006); judge-vs-human agreement; kyc set; dev+fresh+kyc `_v6` runs; code review fixes; memory 167 MiB. Spend est. £2.43.
 - Not done: check_gazette_notices / R11 (terms of use, ADR-005, waiting on Hein).
+- Live (e8749c5): Mistral default, CI green, Render deploy success, Langfuse 200 (eval/results/live_check_v2.json).
+- Open: thin summaries that can omit the headline flag; Gazette decision.
 - Test split NOT re-run. Part 2 of the upgrade to follow from Hein.
 
 ### Open items (older list, partly superseded by the update above)
