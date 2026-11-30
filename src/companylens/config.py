@@ -117,7 +117,7 @@ AGENT_CONFIGS: dict[str, AgentConfig] = {
         model="Qwen/Qwen3.8-27B",
         summary_model="Qwen/Qwen3-30B-A3B-Instruct-2507",
         judge_model="Qwen/Qwen3-30B-A3B-Instruct-2507",
-        max_tool_calls=3,
+        max_tool_calls=7,  # 4 mandatory checks plus 3 chosen by the model
         max_llm_rounds=4,
     ),
 }

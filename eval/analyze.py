@@ -119,6 +119,90 @@ def charts(split: str) -> None:
     plt.close(fig)
 
 
+FINAL = {
+    "dev": ["agent_qwen_v2", "agent_qwen_v5", "agent_mistral", "agent_mistral_v5"],
+    "fresh": ["agent_qwen_v2", "agent_qwen_v5", "agent_mistral_v5"],
+    "kyc": ["agent_qwen_v5", "agent_mistral_v5"],
+}
+
+
+def _faith_row(name: str, m: dict[str, Any]) -> str:
+    def j(v: str) -> str:
+        return f"{ci(list(m[f'judge_{v}_reports_with_unsupported']), True)} ({m[f'judge_{v}_sentence_rate']:.0%})"
+
+    return (
+        f"| {name} | {m['reports']} | {j('v1')} | {j('v2')} | {m['number_mismatch_rate']:.0%} | "
+        f"{m['opinion_sentence_rate']:.0%} | {m['sentences_per_report']:.1f} | "
+        f"{m['sentences_removed_total']} | {m['fallback_reports']} |\n"
+    )
+
+
+def final_upgrade() -> str:
+    """The post-test upgrade, reported apart from the original test numbers."""
+    if not load("dev", "agent_qwen_v5"):
+        return ""
+    out = (
+        "\n## Final upgrade (dev, fresh, kyc only; the test split was NOT re-run)\n\n"
+        "`_v5` = mandatory core checks, Incomplete level, sanctions tool (R10), strict summary prompt and "
+        "sentence gate. Earlier columns are the previous code, scored against the previous oracle. "
+        "Dev was used while designing the changes, so read dev and fresh as development evidence. "
+        "(`_v3` runs crashed on a tool-argument bug; `_v4` ran before the code review fixes. Neither is reported.)\n"
+    )
+    for split, cfgs in FINAL.items():
+        have = [c for c in cfgs if load(split, c)]
+        if have:
+            out += f"\n### {split}\n\n" + table(split, have)
+    faith = R / "faithfulness.json"
+    if faith.exists():
+        out += (
+            "\n### Summary faithfulness\n\nJudge cells: reports with at least one unsupported sentence "
+            "[95% CI] (share of sentences). Both judges agree poorly with human labels "
+            "(see docs/eval_method.md). Number mismatch and opinion wording measure gate "
+            "compliance only; low values are by construction for gated runs.\n\n"
+            "| Run | Reports | Judge v1 | Judge v2 (stricter) | Number mismatch | Opinion wording | "
+            "Sentences/report | Removed | Fallback reports |\n|---|---|---|---|---|---|---|---|---|\n"
+        )
+        out += "".join(_faith_row(n, m) for n, m in json.loads(faith.read_text()).items())
+    kyc = R / "kyc.json"
+    if kyc.exists():
+        d = json.loads(kyc.read_text())
+        sc = d["screening"]
+        out += (
+            f"\n### R10 sanctions screening (kyc set, n={sc['n']}, {sc['positives']} should match)\n\n"
+            f"Precision {ci(sc['precision'], True)}, recall {ci(sc['recall'], True)}. By kind: "
+            + "; ".join(f"{k}: {v}" for k, v in d["screening_by_kind"].items())
+            + ". R11 (Gazette) was not built. "
+            + d.get("caveat", "")
+            + "\n"
+        )
+        if "end_to_end" in d:
+            e = d["end_to_end"]
+            out += (
+                f"\nEnd to end ({e['run']}, n={e['n']}): precision {ci(e['precision'], True)}, "
+                f"recall {ci(e['recall'], True)}.\n"
+            )
+    return out
+
+
+def final_chart() -> None:
+    """Before/after chart of judge-v1 unsupported reports on dev and fresh."""
+    faith = R / "faithfulness.json"
+    if not faith.exists():
+        return
+    data = json.loads(faith.read_text())
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+    for a, v in zip(ax, ("v1", "v2"), strict=True):
+        vals = [data[n][f"judge_{v}_reports_with_unsupported"] for n in data]
+        err = [[x[0] - x[1] for x in vals], [x[2] - x[0] for x in vals]]
+        a.bar(range(len(vals)), [x[0] for x in vals], yerr=err, capsize=3, color="#1f5fbf")
+        a.set_xticks(range(len(vals)), list(data), rotation=60, ha="right", fontsize=7)
+        a.set_title(f"judge {v}: reports with an unsupported sentence")
+        a.set_ylim(0, 1.05)
+    fig.tight_layout()
+    fig.savefig(R / "charts" / "faithfulness_upgrade.png", dpi=130)
+    plt.close(fig)
+
+
 def main() -> None:
     out = [
         "# CompanyLens evaluation summary\n",
@@ -160,6 +244,8 @@ def main() -> None:
             + table("fresh", ["agent_qwen_v1", "agent_qwen_v2", "baseline_fixed_v2"])
         )
         out.append("\n### Dev (n=26)\n\n" + table("dev", ["agent_qwen", "agent_qwen_v2"]))
+    out.append(final_upgrade())
+    final_chart()
     for extra in ("memory.json", "spend.json"):
         p = R / extra
         if p.exists():

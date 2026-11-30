@@ -37,6 +37,7 @@ DOWNLOAD_URL = "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
 TOOL_NAME = "check_sanctions"
 MATCH_THRESHOLD = 0.92
 MAX_MATCHES = 5
+DISTINCTIVE_CORE_LENGTH = 8
 CACHE_TTL_SECONDS = 24 * 3600
 FAILURE_COOLDOWN_SECONDS = 300
 MAX_DOWNLOAD_BYTES = 150 * 1024 * 1024
@@ -314,6 +315,10 @@ def name_score(query: tuple[str, str], candidate: tuple[str, str]) -> float:
     score = (core + full) / 2
     if core < MATCH_THRESHOLD:
         score = min(score, core)
+    # An identical distinctive core is worth a human look even with extra generic words
+    # ("X Trading Ltd" against listed "X"). Short cores are too common for this.
+    if q_core == c_core and len(q_core) >= DISTINCTIVE_CORE_LENGTH:
+        score = max(score, MATCH_THRESHOLD + 0.01)
     return round(score, 3)
 
 
@@ -588,6 +593,8 @@ class SanctionsClient:
             else:
                 data = await asyncio.to_thread(self._screen, index, name, company_number)
                 await self._results.set(key, data)
+            if not data["possible_match"] and not normalise_name(name)[0]:
+                raise ValueError("name cannot be screened: nothing left after removing legal forms")
             return ToolResult(
                 tool=TOOL_NAME,
                 args=args,

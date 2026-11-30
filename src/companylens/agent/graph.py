@@ -364,7 +364,10 @@ class CompanyAgent:
         calls = [(n, a) for n, a in calls if n in self.allowed]
         if not calls:
             return {}
-        results = await asyncio.gather(*(self._tool(n, **a) for n, a in calls))
+        results = list(await asyncio.gather(*(self._tool(n, **a) for n, a in calls)))
+        for idx, (n, a) in enumerate(calls):
+            if not results[idx].ok:
+                results[idx] = await self._tool(n, **a)
         ids = [f"core-{i}" for i in range(len(calls))]
         assistant = {
             "role": "assistant",
@@ -378,7 +381,11 @@ class CompanyAgent:
         return {
             "messages": [*state["messages"], assistant, *replies],
             "tool_results": [*state["tool_results"], *results],
-            "tool_call_history": [*state["tool_call_history"], *calls],
+            # Failed calls stay out of the history so loop detection allows a later retry.
+            "tool_call_history": [
+                *state["tool_call_history"],
+                *(c for c, r in zip(calls, results, strict=True) if r.ok),
+            ],
             "tool_calls_count": state["tool_calls_count"] + len(calls),
         }
 
@@ -511,8 +518,9 @@ class CompanyAgent:
         number = state["company_number"] or ""
         name = state["company_name"] or number
         evidence = _build_evidence(results)
+        # Cite the successful attempt of a tool when there is one.
         ev_by_tool: dict[str, str] = {}
-        for e in evidence:
+        for e in sorted(evidence, key=lambda e: not e.excerpt.startswith("{")):
             ev_by_tool.setdefault(e.tool, e.id)
         profile = _extract_data(results, "get_company_profile")
         officers = _extract_data(results, "get_officers")
@@ -542,7 +550,20 @@ class CompanyAgent:
         for t in _MANDATORY:
             if t not in called:
                 limitations.append(f"Check not performed: {t}.")
-        limitations.extend(limitation_for(r) for r in state["tool_results"] if not r.ok)
+        limitations.extend(
+            dict.fromkeys(
+                limitation_for(r)
+                for r in state["tool_results"]
+                if not r.ok and r.tool not in succeeded
+            )
+        )
+        if "check_sanctions" in self.allowed and "check_sanctions" not in succeeded:
+            risk.risk_reasons.append("Sanctions screening did not complete.")
+        if sanctions and sanctions.get("stale"):
+            limitations.append(
+                "Sanctions screening used an out-of-date copy of the list "
+                f"(published {sanctions.get('list_published')})."
+            )
         if state["stop_reason"] != "complete":
             limitations.append(f"Run stopped early: {state['stop_reason']}.")
 
@@ -594,5 +615,4 @@ class CompanyAgent:
             st.latency_ms = int((time.monotonic() - state["start_time"]) * 1000)
             st.claim_check_path = cc.path_taken
             st.claim_check_failed_sentences = len(cc.failed_sentences)
-            report = apply_gate(report)
-        return {"report": report}
+        return {"report": apply_gate(report)}

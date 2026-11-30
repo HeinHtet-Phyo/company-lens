@@ -70,6 +70,10 @@ async def main(run: str | None) -> None:
             for k in sorted({r["kind"] for r in rows})
         },
         "items": rows,
+        "caveat": "listed_number and listed_name are plumbing checks: they are correct by "
+        "construction (same number extractor; variants only change what normalisation removes). "
+        "listed_typo is the informative positive group. Traps replace the distinctive word, so "
+        "they are easy negatives.",
         "r11": "not evaluated: Gazette tool not built (terms of use)",
     }
     if run:

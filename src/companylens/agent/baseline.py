@@ -421,8 +421,8 @@ async def run_baseline(
         st.latency_ms = int((time.time() - start_ms) * 1000)
         st.claim_check_path = cc.path_taken
         st.claim_check_failed_sentences = len(cc.failed_sentences)
-        report = apply_gate(report)
         total_cost_gbp = st.cost_gbp
 
+    report = apply_gate(report)
     tracer.end_trace(trace_id, {"risk_level": str(report.risk_level), "cost_gbp": total_cost_gbp})
     return report

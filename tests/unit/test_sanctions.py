@@ -379,3 +379,11 @@ async def test_fixture_has_no_personal_fields() -> None:
         assert tag not in text
     assert "<IndividualEntityShip>Individual" not in text
     assert "<IndividualEntityShip>Ship" not in text
+
+
+def test_identical_distinctive_core_matches_despite_extra_generic_words() -> None:
+    from companylens.clients.sanctions import MATCH_THRESHOLD, name_score, normalise_name
+
+    listed = normalise_name("Media Land LLC")
+    assert name_score(normalise_name("Media Land Services Ltd"), listed) >= MATCH_THRESHOLD
+    assert name_score(normalise_name("Medialand Group Ltd"), listed) < MATCH_THRESHOLD

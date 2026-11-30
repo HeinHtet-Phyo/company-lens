@@ -3,8 +3,8 @@
 Usage: python eval/faithfulness.py <run name> [...]   (file names under results/runs, no .jsonl)
 
 Neither judge agrees well with the author's labels (results/agreement*.json), so read these as
-indicators. "opinion" counts sentences with inference wording and is zero by construction for
-runs that used the sentence gate.
+indicators. "opinion" and the number-mismatch rate measure gate compliance: both are zero or near
+zero by construction for runs that used the sentence gate, so they are not faithfulness evidence.
 """
 
 from __future__ import annotations

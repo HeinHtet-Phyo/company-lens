@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from companylens.agent.contradictions import contradiction
 from companylens.models import Evidence, Fact, Report
 
 _CITE = re.compile(r"\[\s*e\d+(?:\s*,\s*e\d+)*\s*\]")
@@ -30,7 +31,8 @@ _TAIL = re.compile(
 # The one fixed phrase from rule R10, and wording that reports a check as not run.
 # Also terms of art: "significant control" (PSC) and the month May.
 _ALLOWED = re.compile(
-    r"possible match[^.]*?for human review|significant control|\bMay\s+(?=\d)|(?<=\d )May\b", re.I
+    r"possible match[^.]*?for human review|significant control|most recent|\bMay\s+(?=\d)|(?<=\d )May\b",
+    re.I,
 )
 _NOT_RUN = re.compile(
     r"unavailable|not (?:be |currently |yet )?(?:checked|performed|available)|did not run", re.I
@@ -83,10 +85,20 @@ class GateResult:
     used_fallback: bool = False
 
 
+_ABBREVIATION = re.compile(r"(?:\b(?:Co|Ltd|Inc|No|St|Plc)|\b[A-Z])\.$", re.I)
+_CLAIM_CHECK_FALLBACK = "No claim in the generated summary could be verified"
+
+
 def split_sentences(text: str) -> list[str]:
     """Split a summary into sentences, keeping trailing citations with their sentence."""
     parts = re.split(r"(?<=[.!?\]])\s+(?=[A-Z])", text.strip())
-    return [p.strip() for p in parts if p.strip()]
+    out: list[str] = []
+    for part in (p.strip() for p in parts if p.strip()):
+        if out and _ABBREVIATION.search(out[-1]):
+            out[-1] = f"{out[-1]} {part}"
+        else:
+            out.append(part)
+    return out
 
 
 def _ran(ev: Evidence) -> bool:
@@ -123,15 +135,20 @@ def _numbers_ok(text: str, cited: str) -> bool:
     return True
 
 
-def check_sentence(sentence: str, evidence: dict[str, Evidence]) -> tuple[str | None, str]:
+def check_sentence(
+    sentence: str, evidence: dict[str, Evidence], company: str = ""
+) -> tuple[str | None, str]:
     """Return (sentence to keep, "") or (None, reason). The kept text may be repaired."""
     cites = [i for group in _CITE.findall(sentence) for i in _ID.findall(group)]
     cites = list(dict.fromkeys(i for i in cites if i in evidence))
     text = _CITE.sub("", sentence).strip().rstrip(".").strip()
-    probe = _ALLOWED.sub(" ", text)
+    # Words inside the company's own name are not opinions ("Strong Foundations Ltd").
+    name = re.compile(re.escape(company), re.I) if company else None
+    probe = _ALLOWED.sub(" ", name.sub(" ", text) if name else text)
     if _OPINION.search(probe):
         text = _TAIL.sub("", text).strip()
-        if _OPINION.search(_ALLOWED.sub(" ", text)) or len(text.split()) < 4:
+        left = _ALLOWED.sub(" ", name.sub(" ", text) if name else text)
+        if _OPINION.search(left) or len(text.split()) < 4:
             return None, "opinion or inference"
     not_run = bool(_NOT_RUN.search(text))
     if not_run:
@@ -161,6 +178,8 @@ def check_sentence(sentence: str, evidence: dict[str, Evidence]) -> tuple[str | 
             return None, "check not run"
     if not _numbers_ok(text, " ".join(evidence[i].excerpt for i in cites)):
         return None, "number or date not in cited evidence"
+    if not not_run and (field_name := contradiction(text, list(evidence.values()))):
+        return None, f"contradicts recorded {field_name}"
     return f"{text} {''.join(f'[{i}]' for i in cites)}.", ""
 
 
@@ -182,14 +201,18 @@ def fallback_summary(facts: list[Fact]) -> str:
     return " ".join(out[:5]) or "No summary sentence could be verified against the evidence."
 
 
-def gate_summary(summary: str, evidence: list[Evidence], facts: list[Fact]) -> GateResult:
+def gate_summary(
+    summary: str, evidence: list[Evidence], facts: list[Fact], company: str = ""
+) -> GateResult:
     """Apply :func:`check_sentence` to every sentence; fall back to the facts if none survive."""
     by_id = {e.id: e for e in evidence}
     kept: list[str] = []
     removed: list[tuple[str, str]] = []
     repaired = 0
     for sentence in split_sentences(summary):
-        out, reason = check_sentence(sentence, by_id)
+        if sentence.startswith(_CLAIM_CHECK_FALLBACK):
+            continue  # already counted by the claim check
+        out, reason = check_sentence(sentence, by_id, company)
         if out is None:
             removed.append((sentence, reason))
         else:
@@ -202,7 +225,7 @@ def gate_summary(summary: str, evidence: list[Evidence], facts: list[Fact]) -> G
 
 def apply_gate(report: Report) -> Report:
     """Gate the report summary and say how many sentences were removed (without repeating them)."""
-    result = gate_summary(report.summary, report.evidence, report.facts)
+    result = gate_summary(report.summary, report.evidence, report.facts, report.company.name)
     notes = list(report.limitations)
     if result.removed:
         notes.append(

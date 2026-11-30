@@ -360,3 +360,22 @@ async def test_sanctions_tool_with_name_argument_runs_end_to_end() -> None:
     llm = FakeLLM([_msg("plan"), _msg("done"), _msg("Summary [e1].")])
     resp = await _agent(llm, reg).run("01234567")
     assert resp.type == "report" and seen["name"]
+
+
+async def test_transient_core_failure_is_retried() -> None:
+    calls: list[str] = []
+    reg = _registry(calls)
+    real = reg.get("get_charges").fn
+    attempts = {"n": 0}
+
+    async def flaky(**kw: Any) -> ToolResult:
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            raise RuntimeError("HTTP 503")
+        return await real(**kw)
+
+    reg.register(ToolDefinition("get_charges", "c", {"type": "object", "properties": {}}, flaky))
+    llm = FakeLLM([_msg("plan"), _msg("done"), _msg("Summary [e1].")])
+    resp = await _agent(llm, reg).run("01234567")
+    assert resp.report is not None and resp.report.risk_level == "Medium"
+    assert not any("get_charges unavailable" in x for x in resp.report.limitations)

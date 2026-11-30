@@ -1,0 +1,11 @@
+{
+ "limit": "docker run --memory=512m",
+ "idle_mib": 107,
+ "idle_cgroup_mib": 116,
+ "peak_cgroup_mib": 166.8,
+ "oom_killed": false,
+ "first_sanctions_check_s": 1.69,
+ "list_published": "2026-11-26",
+ "entries_screened": 1685,
+ "note": "Sanctions check run via docker exec in a separate process while uvicorn was running; no full report was run in the container (no keys)."
+}

@@ -40,7 +40,6 @@ EV = {
         "Two directors resigned in the past 12 months [e2].",
         "There are no outstanding charges [e5].",
         "The news check was unavailable [e4].",
-        "An insolvency record is dated March 2021 [e6].",
     ],
 )
 def test_supported_sentences_are_kept(sentence: str) -> None:
@@ -85,3 +84,60 @@ def test_fallback_uses_facts_when_nothing_survives() -> None:
 def test_unavailable_claim_is_dropped_when_the_check_ran() -> None:
     out = check_sentence("Information on significant control is not currently available [e3].", EV)
     assert out == (None, "says unavailable but the check ran")
+
+
+_VALUES = {
+    e.id: e
+    for e in [
+        _ev("e1", "get_company_profile",
+            '{"status": "active", "accounts": {"overdue": false}, "has_insolvency_history": false}'),
+        _ev("e2", "get_officers", '{"active_directors": 9, "total_results": 14}'),
+        _ev("e3", "get_charges", '{"total": 2, "outstanding": 2, "satisfied": 0}'),
+        _ev("e5", "check_sanctions", '{"possible_match": false, "matches": []}'),
+        _ev("e6", "get_insolvency", '{"cases": [], "from": "2021-03-08"}'),
+    ]
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "There are no outstanding charges [e3].",
+        "The company has 0 outstanding charges [e3].",
+        "Two charges have been satisfied [e3].",
+        "There are 14 active directors [e2].",
+        "The company is in liquidation [e1].",
+        "The company accounts are overdue [e1].",
+        "The company has been dissolved [e5].",
+        "The company matched the UK Sanctions List [e5].",
+        "An insolvency record is dated March 2021 [e6].",
+    ],
+)
+def test_sentences_contradicting_recorded_values_are_dropped(sentence: str) -> None:
+    out, reason = check_sentence(sentence, _VALUES)
+    assert out is None, out
+    assert reason.startswith("contradicts")
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The company status is active [e1].",
+        "There are 2 outstanding charges [e3].",
+        "There are 2 charges, 2 outstanding, and 0 satisfied [e3].",
+        "There are nine active directors [e2].",
+        "The accounts are not overdue [e1].",
+        "No sanctions match was found [e5].",
+        "There are no insolvency cases recorded [e6].",
+    ],
+)
+def test_sentences_agreeing_with_recorded_values_are_kept(sentence: str) -> None:
+    assert check_sentence(sentence, _VALUES)[0] is not None
+
+
+def test_company_name_words_and_abbreviations_are_not_penalised() -> None:
+    assert check_sentence(
+        "Healthy Planet Ltd is an active company [e1].", _VALUES, "Healthy Planet Ltd"
+    )[0]
+    res = gate_summary("Smith & Co. Ltd is active [e1].", list(_VALUES.values()), [])
+    assert res.summary == "Smith & Co. Ltd is active [e1]."
