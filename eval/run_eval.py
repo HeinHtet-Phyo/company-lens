@@ -94,20 +94,20 @@ async def _baseline(q: str, reg: Any, llm: LLMClient, cfg: Any, tracer: Tracer) 
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--split", choices=["dev", "test", "fresh"], required=True)
+    ap.add_argument("--split", choices=["dev", "test", "fresh", "kyc"], required=True)
     ap.add_argument("--suffix", default="", help="appended to the run file name, e.g. _v2")
     ap.add_argument("--configs", required=True)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--conc", type=int, default=4)
     a = ap.parse_args()
-    items = [i for i in load_all_items() if i["split"] == a.split]
+    items = [i for i in load_all_items() if i["split"] == a.split and i["category"] != "screen"]
     if a.limit:
         items = items[: a.limit]
     store = Store(live=None)
     (RESULTS / "runs").mkdir(parents=True, exist_ok=True)
     for cfg_name in a.configs.split(","):
         out = RESULTS / "runs" / f"{a.split}_{cfg_name}{a.suffix}.jsonl"
-        if a.split in ("test", "fresh") and out.exists():
+        if a.split in ("test", "fresh", "kyc") and out.exists():
             print(f"REFUSING: {out} exists; the test split is run once per config.")
             continue
         if total_spend() >= SPEND_CAP_GBP:

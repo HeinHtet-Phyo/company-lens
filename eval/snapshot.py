@@ -27,13 +27,15 @@ PER_COMPANY = [
 
 
 FRESH = Path(__file__).parent / "companies" / "fresh.jsonl"
+KYC = Path(__file__).parent / "companies" / "kyc.jsonl"
 
 
 def load_all_items() -> list[dict[str, Any]]:
     """Items from set.json (dev/test) plus fresh.jsonl (the post-test fresh set), if present."""
     items: list[dict[str, Any]] = json.loads(SET.read_text())["items"]
-    if FRESH.exists():
-        items += [json.loads(line) for line in FRESH.read_text().splitlines() if line.strip()]
+    for extra in (FRESH, KYC):
+        if extra.exists():
+            items += [json.loads(line) for line in extra.read_text().splitlines() if line.strip()]
     return items
 
 
@@ -97,6 +99,30 @@ def _epoch() -> Any:
     return datetime(2026, 1, 1, tzinfo=UTC)
 
 
+async def backfill() -> None:
+    """Record core checks and sanctions screening for every company profile in the snapshot.
+
+    Adds only missing keys, so earlier recorded values are never changed.
+    """
+    store = Store(build_registry(get_settings()))
+    profiles = [
+        (v["args"]["company_number"], (v["data"] or {}).get("company_name"))
+        for k, v in list(store.data.items())
+        if k.startswith("get_company_profile|") and v["ok"]
+    ]
+    sem = asyncio.Semaphore(3)
+
+    async def one(number: str, name: str | None) -> None:
+        async with sem:
+            await store.call("get_charges", company_number=number)
+            await store.call("get_insolvency", company_number=number)
+            await store.call("check_sanctions", name=name or number, company_number=number)
+
+    await asyncio.gather(*(one(n, m) for n, m in profiles))
+    store.save()
+    print("profiles", len(profiles), "new entries", store.misses)
+
+
 async def record(only_split: str | None = None) -> None:
     live = build_registry(get_settings())
     store = Store(live)
@@ -121,6 +147,7 @@ async def record(only_split: str | None = None) -> None:
                         )
                     else:
                         await store.call(t, company_number=n)
+                await store.call("check_sanctions", name=name, company_number=n)
             if cat == "ambiguous":
                 res = await store.call("search_companies", query=it["query"])
                 for c in (res.data or {}).get("candidates", [])[:3]:

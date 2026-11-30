@@ -32,8 +32,18 @@ def oracle(store: Store, number: str) -> tuple[str, set[str]] | None:
     prof = d("get_company_profile")
     if prof is None:
         return None
+    charges, insolvency = d("get_charges"), d("get_insolvency")
+    core = {"get_charges": charges, "get_insolvency": insolvency}
     r = assess_risk(
-        prof, d("get_officers"), d("get_psc"), d("get_charges"), d("get_insolvency"), None, {}
+        prof,
+        d("get_officers"),
+        d("get_psc"),
+        charges,
+        insolvency,
+        None,
+        {},
+        sanctions_data=d("check_sanctions"),
+        missing_core=[t for t, v in core.items() if v is None],
     )
     return str(r.risk_level), {f.rule_id for f in r.red_flags}
 
