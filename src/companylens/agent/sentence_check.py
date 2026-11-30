@@ -32,7 +32,9 @@ _TAIL = re.compile(
 _ALLOWED = re.compile(
     r"possible match[^.]*?for human review|significant control|\bMay\s+(?=\d)|(?<=\d )May\b", re.I
 )
-_NOT_RUN = re.compile(r"unavailable|not (?:be )?(?:checked|performed|available)|did not run", re.I)
+_NOT_RUN = re.compile(
+    r"unavailable|not (?:be |currently |yet )?(?:checked|performed|available)|did not run", re.I
+)
 _TOPICS: list[tuple[re.Pattern[str], tuple[str, ...]]] = [
     (re.compile(r"news|media|press\b", re.I), ("search_news",)),
     (re.compile(r"\bFCA\b|regulat|authoris", re.I), ("check_fca_register",)),
@@ -132,6 +134,13 @@ def check_sentence(sentence: str, evidence: dict[str, Evidence]) -> tuple[str | 
         if _OPINION.search(_ALLOWED.sub(" ", text)) or len(text.split()) < 4:
             return None, "opinion or inference"
     not_run = bool(_NOT_RUN.search(text))
+    if not_run:
+        # "X was unavailable" is only true if a check covering X actually failed.
+        topics = [tools for pattern, tools in _TOPICS if pattern.search(text)]
+        failed = {e.tool for e in evidence.values() if not _ran(e)}
+        ran = {e.tool for e in evidence.values() if _ran(e)}
+        if any(tools[0] in ran and tools[0] not in failed for tools in topics):
+            return None, "says unavailable but the check ran"
     for pattern, tools in _TOPICS:
         if not pattern.search(text):
             continue

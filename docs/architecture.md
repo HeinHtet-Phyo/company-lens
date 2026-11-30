@@ -3,10 +3,10 @@
 CompanyLens turns a company name or number into a cited first-pass due-diligence report.
 
 ```
-Browser (static UI, SSE) ──► FastAPI ──► gate ──► LangGraph agent ──► tools ──► Companies House / FCA / GDELT
+Browser (static UI, SSE) ──► FastAPI ──► gate ──► LangGraph agent ──► tools ──► Companies House / FCA / sanctions list / GDELT
                                           │            │                 ▲
                                           │            ├─ claim check    └─ same tools exposed over MCP
-                                          │            └─ risk rules R1–R9 (deterministic)
+                                          │            └─ risk rules R1–R10 (deterministic)
                                           └─ rate limit · daily budget · refusal · config check
 Langfuse (OTLP) ◄── redacted traces from every run
 ```
@@ -15,8 +15,8 @@ Langfuse (OTLP) ◄── redacted traces from every run
 
 1. **Gate** (`api/main.py`, `api/safety.py`): unknown config → 400, per-IP limit (first `X-Forwarded-For` entry, 10/min) → 429, person-centred request → refusal, daily budget spent → 503. A global handler turns any exception into JSON with the exception class, never an empty 500.
 2. **Resolve**: search Companies House, pick a unique live exact match, otherwise ask for clarification or return `not_found`. An overlap guard stops the agent from picking an unrelated company for a nonexistent name.
-3. **Plan / act / decide**: the LLM chooses tools (profile, officers, PSC, charges, insolvency, FCA, news) within `max_tool_calls` and `max_llm_rounds`. Tool outputs are treated as data, never as instructions (ADR-004).
-4. **Risk**: `agent/risk.py` applies rules R1–R9 to tool output. The LLM does not decide the risk level (ADR-003).
+3. **Plan / act / decide**: the LLM chooses tools (profile, officers, PSC, charges, insolvency, FCA, sanctions, news) within `max_tool_calls` and `max_llm_rounds`. Tool outputs are treated as data, never as instructions (ADR-004).
+4. **Risk**: `agent/risk.py` applies rules R1–R10 to tool output. The LLM does not decide the risk level (ADR-003).
 5. **Report**: the LLM writes a summary from the evidence only.
 6. **Claim check** (`agent/claim_check.py`): a deterministic number/fact check plus an LLM sentence check; one repair attempt, then unsupported sentences are dropped.
 7. **Approval (optional)**: with `approve=true` the `tools` node calls LangGraph `interrupt()` before `search_news` / `check_fca_register`. The API emits `approval_required` with a `run_id`; `POST /report/approve {run_id, approve}` resumes the run (checkpointer: in-memory, thread id = run id). No answer within 120 s counts as Skip. A skipped lookup appears under limitations.

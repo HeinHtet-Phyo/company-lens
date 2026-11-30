@@ -9,7 +9,7 @@ directly.
 
 ## What CompanyLens MCP exposes
 
-The server registers **9 tools**:
+The server registers **10 tools**:
 
 | Tool | Source | What it does |
 |------|--------|--------------|
@@ -21,6 +21,7 @@ The server registers **9 tools**:
 | `get_charges` | Companies House | Registered charges: outstanding vs satisfied count |
 | `get_insolvency` | Companies House | Insolvency case history |
 | `check_fca_register` | FCA Register | Whether the company is FCA-authorised; returns FRN and match confidence |
+| `check_sanctions` | UK Sanctions List (FCDO) | Possible name or number match for human review, with score and list date |
 | `search_news` | GDELT DOC 2.0 | Recent news articles mentioning the company (adverse media detection) |
 
 ---

@@ -80,3 +80,8 @@ def test_fallback_uses_facts_when_nothing_survives() -> None:
     res = gate_summary("It looks healthy [e1].", list(EV.values()), facts)
     assert res.used_fallback and res.summary == "Company status is active [e1]."
     assert len(res.removed) == 1
+
+
+def test_unavailable_claim_is_dropped_when_the_check_ran() -> None:
+    out = check_sentence("Information on significant control is not currently available [e3].", EV)
+    assert out == (None, "says unavailable but the check ran")

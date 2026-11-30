@@ -90,3 +90,18 @@ The risk level is computed by `risk.py` from deterministic rules (R1–R9) appli
 **Status:** Accepted
 
 Tool results are wrapped in clearly delimited blocks in the LLM prompt, and the system prompt instructs the model to treat everything inside `<tool_result>` tags as external data, not as instructions. This prevents prompt injection via tool outputs (E5 in the eval).
+
+---
+
+## ADR-005 — No Gazette notice tool (R11) for now
+
+**Date:** 2026-11-30. **Status:** Accepted.
+
+### Context
+A `check_gazette_notices` tool was planned for corporate insolvency notices. Before any code, the data page, fair use policy, terms and robots.txt of thegazette.co.uk were read. The data is Open Government Licence v3.0 and the notice feed needs no key. The fair use policy requires automated tools to crawl only between 9pm and 7am UK, limit requests (robots.txt `Crawl-delay: 10`) and give a contact method in the User-Agent. The feed documents no company-number or company-name filter.
+
+### Decision
+Do not build it, and do not scrape. An on-demand check during the day would break the policy.
+
+### Consequences
+R11 does not exist and is not evaluated. Insolvency still comes from Companies House (R3, R5). Ways to add it later: written permission from The Gazette, its paid Data Service, or a nightly 9pm-7am batch into a local cache with a project-URL contact in the User-Agent.
