@@ -1,0 +1,296 @@
+{
+ "screening": {
+  "n": 36,
+  "positives": 21,
+  "flagged": 19,
+  "recall": [
+   0.9047619047619048,
+   0.7619047619047619,
+   1.0
+  ],
+  "precision": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "screening_by_kind": {
+  "clean": "0/10 flagged",
+  "listed_name": "10/10 flagged",
+  "listed_number": "6/6 flagged",
+  "listed_typo": "3/5 flagged",
+  "trap": "0/5 flagged"
+ },
+ "items": [
+  {
+   "id": "k000",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k001",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k002",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k003",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k004",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k005",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k006",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k007",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k008",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k009",
+   "kind": "clean",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k010",
+   "kind": "listed_number",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k011",
+   "kind": "listed_number",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k012",
+   "kind": "listed_number",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k013",
+   "kind": "listed_number",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k014",
+   "kind": "listed_number",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k015",
+   "kind": "listed_number",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k016",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k017",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k018",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k019",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k020",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k021",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k022",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k023",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k024",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k025",
+   "kind": "listed_name",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k026",
+   "kind": "listed_typo",
+   "expected": true,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k027",
+   "kind": "listed_typo",
+   "expected": true,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k028",
+   "kind": "listed_typo",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k029",
+   "kind": "listed_typo",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k030",
+   "kind": "listed_typo",
+   "expected": true,
+   "got": true,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k031",
+   "kind": "trap",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k032",
+   "kind": "trap",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k033",
+   "kind": "trap",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k034",
+   "kind": "trap",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  },
+  {
+   "id": "k035",
+   "kind": "trap",
+   "expected": false,
+   "got": false,
+   "list_published": "2026-11-26"
+  }
+ ],
+ "caveat": "listed_number and listed_name are plumbing checks: they are correct by construction (same number extractor; variants only change what normalisation removes). listed_typo is the informative positive group. Traps replace the distinctive word, so they are easy negatives.",
+ "r11": "not evaluated: Gazette tool not built (terms of use)",
+ "end_to_end": {
+  "run": "kyc_agent_qwen_v6",
+  "n": 16,
+  "positives": 6,
+  "flagged": 6,
+  "recall": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "precision": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

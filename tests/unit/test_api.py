@@ -137,3 +137,10 @@ def test_stream_emits_approval_event_and_times_out_to_skip(
     body = client.get("/report/stream?q=Acme&approve=true").text
     assert "event: approval_required" in body and "run_id" in body
     assert "approved=False" in body and agent.decision is False
+
+
+def test_default_config_falls_back_without_mistral_key() -> None:
+    from companylens.config import Settings, live_default_config
+
+    assert live_default_config(Settings(mistral_api_key="none")) == "agent_qwen"
+    assert live_default_config(Settings(mistral_api_key="x")) == "agent_mistral"

@@ -105,3 +105,29 @@ Do not build it, and do not scrape. An on-demand check during the day would brea
 
 ### Consequences
 R11 does not exist and is not evaluated. Insolvency still comes from Companies House (R3, R5). Ways to add it later: written permission from The Gazette, its paid Data Service, or a nightly 9pm-7am batch into a local cache with a project-URL contact in the User-Agent.
+
+---
+
+## ADR-006 — Live default model: Mistral Small
+
+**Date:** 2026-11-30. **Status:** Accepted.
+
+### Evidence (dev n=26 and fresh n=15, final code, `eval/results/summary.md`; the test split was not re-run)
+
+| | Qwen3.8-27B (`agent_qwen_v6`) | Mistral Small (`agent_mistral_v6`) |
+|---|---|---|
+| Routing, risk agreement, flag recall (dev and fresh) | 100% | 100% |
+| Reports with an unsupported sentence, judge v1, dev / fresh | 12% [0-29] / 0% | 0% / 0% |
+| Same, stricter judge v2, dev / fresh | 29% [12-53] / 0% | 12% [0-29] / 0% |
+| Unsupported numbers, dev / fresh | 0% / 0% | 1% / 0% |
+| Cost per report (est.) | £0.007 | £0.001 |
+| Mean latency, dev / fresh | 11.0 s / 9.9 s | 13.5 s / 14.1 s |
+
+### Decision
+`agent_mistral` is the live default. If no Mistral key is configured, the API uses `agent_qwen`.
+
+### Why, and what this does not show
+Mistral is about seven times cheaper with equal routing and risk results and no worse on faithfulness. The faithfulness intervals overlap, both judges agree poorly with human labels, and dev was used while building the changes, so this is not evidence that Mistral writes better reports. Its summaries are terser and read more like a field list.
+
+### Consequences
+About 2-4 s slower per report. The Mistral key is on a free tier: under load it can rate limit, which would surface as a failed run (there is no mid-run fallback). Mistral's higher unsupported-number rate on the original test run (19% vs 9%) is now caught by the deterministic gate.

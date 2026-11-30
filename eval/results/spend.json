@@ -1,5 +1,5 @@
 {
- "total_gbp_est": 1.4119,
+ "total_gbp_est": 2.4264,
  "entries": [
   {
    "config": "baseline_fixed",
@@ -80,6 +80,116 @@
    "config": "agent_qwen",
    "split": "dev",
    "gbp_est": 0.135
+  },
+  {
+   "config": "agent_qwen",
+   "split": "dev",
+   "gbp_est": 0.0
+  },
+  {
+   "config": "agent_qwen",
+   "split": "fresh",
+   "gbp_est": 0.0
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0
+  },
+  {
+   "config": "agent_qwen",
+   "split": "dev",
+   "gbp_est": 0.1293
+  },
+  {
+   "config": "agent_qwen",
+   "split": "fresh",
+   "gbp_est": 0.0333
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0222
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0064
+  },
+  {
+   "config": "agent_qwen",
+   "split": "kyc",
+   "gbp_est": 0.1472
+  },
+  {
+   "config": "agent_mistral",
+   "split": "kyc",
+   "gbp_est": 0.021
+  },
+  {
+   "config": "agent_qwen",
+   "split": "dev",
+   "gbp_est": 0.1388
+  },
+  {
+   "config": "agent_qwen",
+   "split": "fresh",
+   "gbp_est": 0.033
+  },
+  {
+   "config": "agent_qwen",
+   "split": "kyc",
+   "gbp_est": 0.1382
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0218
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0064
+  },
+  {
+   "config": "agent_mistral",
+   "split": "kyc",
+   "gbp_est": 0.02
+  },
+  {
+   "config": "agent_qwen",
+   "split": "dev",
+   "gbp_est": 0.1167
+  },
+  {
+   "config": "agent_qwen",
+   "split": "fresh",
+   "gbp_est": 0.034
+  },
+  {
+   "config": "agent_qwen",
+   "split": "kyc",
+   "gbp_est": 0.0956
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0229
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0067
+  },
+  {
+   "config": "agent_mistral",
+   "split": "kyc",
+   "gbp_est": 0.021
   }
  ],
  "note": "Estimated from token counts and a price table in llm.py, not provider invoices."

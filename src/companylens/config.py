@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     nebius_api_key: str = Field(default="")
     mistral_api_key: str = Field(default="")
 
-    @field_validator("fca_api_email", "fca_api_key", mode="before")
+    @field_validator("fca_api_email", "fca_api_key", "mistral_api_key", mode="before")
     @classmethod
     def _placeholder_means_unset(cls, v: object) -> object:
         """Treat blank and placeholder values ("none", "null", "n/a") as not configured."""
@@ -122,7 +122,14 @@ AGENT_CONFIGS: dict[str, AgentConfig] = {
     ),
 }
 
-DEFAULT_CONFIG = "agent_qwen"
+# Live default (ADR-006). Evaluation runs always name their config explicitly.
+DEFAULT_CONFIG = "agent_mistral"
+FALLBACK_CONFIG = "agent_qwen"
+
+
+def live_default_config(settings: Settings) -> str:
+    """The default config, or the fallback when no Mistral key is configured."""
+    return DEFAULT_CONFIG if settings.mistral_api_key else FALLBACK_CONFIG
 
 
 def get_settings() -> Settings:

@@ -19,7 +19,7 @@ from companylens.agent.graph import CompanyAgent
 from companylens.api.budget import DailyBudget
 from companylens.api.ratelimit import SlidingWindowLimiter, client_ip
 from companylens.api.safety import REFUSAL_MESSAGE, check_input
-from companylens.config import AGENT_CONFIGS, DEFAULT_CONFIG, get_settings
+from companylens.config import AGENT_CONFIGS, get_settings, live_default_config
 from companylens.llm import LLMClient
 from companylens.models import AgentResponse
 from companylens.observability import Tracer
@@ -31,6 +31,7 @@ STATIC = Path(__file__).parent / "static"
 
 app = FastAPI(title="CompanyLens")
 _settings = get_settings()
+_default_config = live_default_config(_settings)
 _limiter = SlidingWindowLimiter(limit=10, window=60.0)
 _budget = DailyBudget(_settings.daily_budget_gbp)
 _tracer = Tracer(_settings)
@@ -47,7 +48,7 @@ class ApprovalRequest(BaseModel):
 
 class ReportRequest(BaseModel):
     query: str
-    config: str = DEFAULT_CONFIG
+    config: str = _default_config
 
 
 def _get_registry() -> ToolRegistry:
@@ -117,7 +118,7 @@ async def health() -> dict[str, Any]:
 async def configs() -> dict[str, Any]:
     """List selectable agent configurations."""
     return {
-        "default": DEFAULT_CONFIG,
+        "default": _default_config,
         "configs": {
             n: {"model": c.model, "provider": c.llm_provider, "claim_check": c.use_claim_check}
             for n, c in AGENT_CONFIGS.items()
@@ -142,7 +143,7 @@ async def report(req: ReportRequest, request: Request) -> JSONResponse:
 async def report_stream(
     request: Request,
     q: str = Query(...),
-    config: str = Query(DEFAULT_CONFIG),
+    config: str = Query(_default_config),
     approve: bool = Query(False),
 ) -> Any:
     """Stream agent progress and the final report as server-sent events.

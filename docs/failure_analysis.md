@@ -51,6 +51,20 @@ A search for a well-known failed firm returned several companies with near-ident
 - **Langfuse 401 from the live service.** Keys set in Render are rejected by Langfuse (`/health` shows `last_status` 401) while the same host works with local keys. Needs the Render env vars re-entered.
 - **Insolvency/charges skipped on Rightmove plc (live).** Same behaviour as case 2: Low risk with two checks not performed.
 
+## Final upgrade (30 Nov 2026)
+
+Cases 2 and 6 above are addressed: core checks are now mandatory (case 2), and a sentence gate removes opinion wording, unsupported numbers and contradictions of recorded values (case 6). Neither was re-measured on the test split.
+
+New real failures found while building it:
+- **Number queries never knew the company name (pre-existing, affects the original runs).** The profile client did not return `company_name`, so a report for a company number showed the number as its name and, once added, sanctions screening checked the number. Test fixtures included a name and hid it. Fixed.
+- **Every report crashed after adding sanctions.** The tool argument `name` collided with a helper's parameter. Unit tests used no tool with that argument. The first evaluation (`_v3`) was all exceptions. Fixed with a regression test.
+- **The first sentence gate passed false sentences.** An independent review showed "no outstanding charges" was kept when two were outstanding, because only numbers were checked. Value checks were added (`agent/contradictions.py`). They cover the common claims only; other false phrasings can still pass, so this is not a faithfulness guarantee.
+- **Gate skipped for the no-claim-check config; a transient core failure could not be retried; a sanctions flag could cite a failed attempt.** All found in the same review and fixed.
+- **Real false positives in sanctions screening.** SIG PLC matched the listed alias "SIG" (fixed: short aliases ignored). "Phoenix Limited" matches "LLC Phoenix" and is left flagged for human review.
+- **Missed typos.** "CONTINENTeL"/"HuRITAGE"-style one-letter changes: 2 of 5 were not matched.
+- **Terse or thin summaries.** The gate can leave a one-sentence summary (seen on Cambridge Analytica Limited with Qwen); one dev report fell back to listing recorded values.
+- **Replay gaps in kyc:** news and FCA calls were not in the snapshot for most kyc items, so those reports say the check was unavailable.
+
 ## Data-source limitation
 GDELT rate-limited the snapshot builder (429s and timeouts); only 24 of 76 snapshot entries have news. Reports then carry "search_news unavailable" under limitations. FCA data is absent for all runs (credentials not configured) and is excluded from all metrics.
 
