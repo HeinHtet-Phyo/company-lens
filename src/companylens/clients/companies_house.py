@@ -156,6 +156,7 @@ class CompaniesHouseClient:
         reg_office = raw.get("registered_office_address", {})
 
         data = {
+            "company_name": raw.get("company_name"),
             "status": raw.get("company_status"),
             "type": raw.get("type"),
             "date_of_creation": raw.get("date_of_creation"),

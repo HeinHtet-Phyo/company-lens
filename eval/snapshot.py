@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from companylens.clients.sanctions import SanctionsClient
 from companylens.config import get_settings
 from companylens.models import ToolResult
 from companylens.tools.company_tools import build_registry
@@ -56,6 +57,7 @@ class Store:
         self.data: dict[str, dict[str, Any]] = json.loads(SNAP.read_text()) if SNAP.exists() else {}
         self.live = live
         self.misses = 0
+        self._sanctions: SanctionsClient | None = None
 
     def save(self) -> None:
         SNAP.parent.mkdir(exist_ok=True)
@@ -63,6 +65,10 @@ class Store:
 
     async def call(self, tool: str, **args: Any) -> ToolResult:
         k = key(tool, args)
+        if k not in self.data and tool == "check_sanctions" and self.live is None:
+            # A pure local screen of the cached list, so replay can compute any name.
+            self._sanctions = self._sanctions or SanctionsClient()
+            return await self._sanctions.check(**args)
         if k not in self.data:
             self.misses += 1
             if self.live is None:
@@ -121,6 +127,32 @@ async def backfill() -> None:
     await asyncio.gather(*(one(n, m) for n, m in profiles))
     store.save()
     print("profiles", len(profiles), "new entries", store.misses)
+
+
+async def add_names() -> None:
+    """Add the company_name field (missing from early recordings) and screen by that name.
+
+    Only that field is added to existing profile entries; other recorded values are kept.
+    """
+    live = build_registry(get_settings())
+    store = Store(live)
+    for k, v in list(store.data.items()):
+        if not (k.startswith("get_company_profile|") and v["ok"]):
+            continue
+        number = v["args"]["company_number"]
+        if not v["data"].get("company_name"):
+            res = await live.get("get_company_profile").fn(company_number=number)
+            if res.ok and res.data:
+                v["data"] = {"company_name": res.data["company_name"], **v["data"]}
+        if name := v["data"].get("company_name"):
+            await store.call("check_sanctions", name=name, company_number=number)
+    store.save()
+    missing = sum(
+        1
+        for k, v in store.data.items()
+        if k.startswith("get_company_profile|") and v["ok"] and not v["data"].get("company_name")
+    )
+    print("profiles still without a name:", missing, "new entries", store.misses)
 
 
 async def record(only_split: str | None = None) -> None:

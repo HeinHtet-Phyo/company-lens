@@ -37,6 +37,7 @@ SEARCH_COMPANIES_FIXTURE: dict[str, Any] = {
 }
 
 GET_COMPANY_PROFILE_ACTIVE_FIXTURE: dict[str, Any] = {
+    "company_name": "EXAMPLE TRADING LTD",
     "company_status": "active",
     "type": "ltd",
     "date_of_creation": "2015-03-10",
@@ -184,6 +185,7 @@ async def test_get_company_profile_active(httpx_mock: HTTPXMock) -> None:
 
     assert result.ok is True
     assert result.data is not None
+    assert result.data["company_name"] == GET_COMPANY_PROFILE_ACTIVE_FIXTURE["company_name"]
     assert result.data["status"] == "active"
     assert result.data["has_charges"] is True
     assert result.data["accounts"]["overdue"] is False

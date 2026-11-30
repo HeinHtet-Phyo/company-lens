@@ -387,3 +387,15 @@ def test_identical_distinctive_core_matches_despite_extra_generic_words() -> Non
     listed = normalise_name("Media Land LLC")
     assert name_score(normalise_name("Media Land Services Ltd"), listed) >= MATCH_THRESHOLD
     assert name_score(normalise_name("Medialand Group Ltd"), listed) < MATCH_THRESHOLD
+
+
+def test_short_acronym_alias_does_not_match_by_name() -> None:
+    from companylens.clients.sanctions import _Entry, _Index, _Name, normalise_name
+
+    def name(text: str, alias: bool) -> _Name:
+        full, core = normalise_name(text)
+        return _Name(text, alias, full, core)
+
+    entry = _Entry("X1", "r", "Special Industries Group", [name("SIG", False)])
+    index = _Index([entry], "2026-11-26", 0.0)
+    assert SanctionsClient._screen(index, "SIG PLC", None)["possible_match"] is False

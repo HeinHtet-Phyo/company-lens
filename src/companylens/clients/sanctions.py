@@ -38,6 +38,7 @@ TOOL_NAME = "check_sanctions"
 MATCH_THRESHOLD = 0.92
 MAX_MATCHES = 5
 DISTINCTIVE_CORE_LENGTH = 8
+SHORT_ALIAS_LENGTH = 4
 CACHE_TTL_SECONDS = 24 * 3600
 FAILURE_COOLDOWN_SECONDS = 300
 MAX_DOWNLOAD_BYTES = 150 * 1024 * 1024
@@ -633,6 +634,12 @@ class SanctionsClient:
                 continue
             best: tuple[float, _Name] | None = None
             for cand in entry.names:
+                # Short acronym aliases ("SIG", "NICO") collide with unrelated company names.
+                if (
+                    cand.display != entry.primary
+                    and len(cand.core.replace(" ", "")) <= SHORT_ALIAS_LENGTH
+                ):
+                    continue
                 if query[1] and cand.core:
                     quick = SequenceMatcher(None, query[1], cand.core).real_quick_ratio()
                     if quick < MATCH_THRESHOLD:

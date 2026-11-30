@@ -49,7 +49,7 @@ async def main(run: str | None) -> None:
                 for k, v in store.data.items()
                 if k.startswith("get_company_profile|") and f'"{number.lower()}"' in k and v["ok"]
             )
-            name = prof["company_name"]
+            name = str(prof["company_name"])
         res = await client.check(name, number)
         assert res.ok and res.data is not None, res.error
         rows.append(
