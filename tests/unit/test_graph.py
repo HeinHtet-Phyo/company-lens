@@ -202,7 +202,7 @@ async def test_injection_in_tool_output_is_delimited_and_risk_unaffected() -> No
     assert resp.report.risk_level == "Medium"
     tool_msgs = [m for batch in llm.seen for m in batch if m["role"] == "tool"]
     assert tool_msgs
-    assert all(m["content"].startswith("<tool_result") for m in tool_msgs)
+    assert all(m["content"].startswith(("<tool_result", "Blocked:")) for m in tool_msgs)
 
 
 @pytest.mark.parametrize("q", ["01234567", "SC123456"])
@@ -317,3 +317,28 @@ async def test_gate_off_by_default_never_pauses() -> None:
     calls: list[str] = []
     resp = await _agent(_approval_llm(), _news_registry(calls)).run("01234567")
     assert resp.type == "report" and "search_news" in calls
+
+
+async def test_core_checks_run_even_if_model_never_asks() -> None:
+    calls: list[str] = []
+    llm = FakeLLM([_msg("plan"), _msg("done"), _msg("Summary [e1].")])
+    resp = await _agent(llm, _registry(calls)).run("01234567")
+    assert {"get_company_profile", "get_charges", "get_insolvency"} <= set(calls)
+    assert resp.report is not None and resp.report.risk_level == "Medium"
+
+
+async def test_missing_core_check_is_incomplete_never_low() -> None:
+    calls: list[str] = []
+    reg = _registry(calls, {"accounts": {"overdue": False}})
+
+    async def broken(**kw: Any) -> ToolResult:
+        raise RuntimeError("boom")
+
+    reg.register(
+        ToolDefinition("get_insolvency", "i", {"type": "object", "properties": {}}, broken)
+    )
+    llm = FakeLLM([_msg("plan"), _msg("done"), _msg("Summary [e1].")])
+    resp = await _agent(llm, reg).run("01234567")
+    assert resp.report is not None
+    assert resp.report.risk_level == "Incomplete"
+    assert any("get_insolvency" in r for r in resp.report.risk_reasons)

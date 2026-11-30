@@ -266,8 +266,8 @@ async def run_claim_check(
                 else "No claim in the generated summary could be verified against the evidence."
             )
             limitations_added = [
-                f"The following claims could not be verified and were removed: {s}"
-                for s in still_unsupported
+                f"{len(still_unsupported)} summary sentence(s) removed because they could not "
+                "be verified against the evidence."
             ]
         else:
             final_summary = repaired_summary

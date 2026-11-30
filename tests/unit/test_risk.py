@@ -264,3 +264,44 @@ class TestR8EdgeCases:
             fca_data={"found": True, "status": "No longer authorised", "match_confidence": "medium"}
         )
         assert "R8" not in {f.rule_id for f in result.red_flags}
+
+
+def test_missing_core_never_lowers_high_and_never_reports_low_or_medium() -> None:
+    from companylens.agent.risk import assess_risk as assess
+
+    low = assess(
+        {"status": "active"}, None, None, None, None, None, {}, missing_core=["get_charges"]
+    )
+    medium = assess(
+        {"status": "active", "accounts": {"overdue": True}},
+        None,
+        None,
+        None,
+        None,
+        None,
+        {},
+        missing_core=["get_charges"],
+    )
+    high = assess(
+        {"status": "liquidation"}, None, None, None, None, None, {}, missing_core=["get_charges"]
+    )
+    assert (low.risk_level, medium.risk_level, high.risk_level) == (
+        "Incomplete",
+        "Incomplete",
+        "High",
+    )
+
+
+def test_r10_possible_sanctions_match_is_high_and_hedged() -> None:
+    from companylens.agent.risk import assess_risk as assess
+
+    data = {
+        "possible_match": True,
+        "matches": [{"listed_name": "Example Co", "score": 0.97}],
+        "list_published": "2026-11-01",
+    }
+    out = assess({"status": "active"}, None, None, None, None, None, {"R10": "e4"},
+                 sanctions_data=data)  # fmt: skip
+    assert out.risk_level == "High" and out.red_flags[0].rule_id == "R10"
+    assert "for human review" in out.red_flags[0].explanation
+    assert "2026-11-01" in out.red_flags[0].explanation

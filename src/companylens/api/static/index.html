@@ -22,7 +22,7 @@
   #timeline .ok::before { content:"✓ "; color:var(--low);} #timeline .bad::before { content:"✗ "; color:var(--high);}
   #timeline .run::before { content:"… ";}
   .badge { display:inline-block; padding:4px 12px; border-radius:99px; color:#fff; font-weight:600; }
-  .Low{background:var(--low)} .Medium{background:var(--med)} .High{background:var(--high)}
+  .Low{background:var(--low)} .Medium{background:var(--med)} .High{background:var(--high)} .Incomplete{background:#5b6b7c}
   .head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
   table { width:100%; border-collapse:collapse; } td { padding:5px 6px; border-top:1px solid var(--line); vertical-align:top; word-break:break-word; }
   td:first-child { color:var(--mute); width:38%; }
@@ -137,7 +137,7 @@ function render(r) {
   $("out").innerHTML = `
     <div class="card"><div class="head"><div><h2 style="font-size:20px">${esc(c.name)}</h2>
       <div class="stats">${esc(c.number)} · ${esc(c.company_type)} · ${esc(c.status)}${c.incorporated ? " · inc. " + esc(c.incorporated) : ""}</div></div>
-      <div><span class="badge ${esc(p.risk_level)}">${esc(p.risk_level)} risk</span></div></div>
+      <div><span class="badge ${esc(p.risk_level)}">${p.risk_level === "Incomplete" ? "Incomplete: not rated" : esc(p.risk_level) + " risk"}</span></div></div>
       <p>${p.risk_reasons.map(esc).join("<br>")}</p></div>
     <div class="card"><h2>Summary</h2><p>${cite(p.summary, p.evidence)}</p></div>
     <div class="card"><h2>Red flags</h2>${flags}</div>

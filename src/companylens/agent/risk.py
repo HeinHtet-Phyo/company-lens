@@ -20,6 +20,10 @@ R6 = "R6"  # incorporated less than 12 months ago
 R7 = "R7"  # 2+ director resignations in last 12 months
 R8 = "R8"  # FCA "no longer authorised" or missing when regulated SIC
 R9 = "R9"  # corporate PSC registered overseas
+R10 = "R10"  # possible match on the UK Sanctions List (for human review)
+
+# Without all of these a company cannot be rated Low or Medium.
+CORE_CHECKS = ("get_company_profile", "get_charges", "get_insolvency")
 
 # ---------------------------------------------------------------------------
 # SIC helpers
@@ -128,8 +132,14 @@ def assess_risk(
     insolvency_data: dict[str, Any] | None,
     fca_data: dict[str, Any] | None,
     evidence_map: dict[str, str],  # rule_id → evidence_id
+    sanctions_data: dict[str, Any] | None = None,
+    missing_core: list[str] | None = None,
 ) -> RiskAssessment:
-    """Apply all nine deterministic risk rules and return a RiskAssessment."""
+    """Apply the deterministic risk rules and return a RiskAssessment.
+
+    ``missing_core`` lists core checks that did not complete. In that case the level is
+    "Incomplete" unless a High flag was already found, since missing data cannot lower High.
+    """
 
     flags: list[RedFlag] = []
 
@@ -259,10 +269,7 @@ def assess_risk(
                 RedFlag(
                     rule_id=R7,
                     severity=RedFlagSeverity.WARNING,
-                    explanation=(
-                        f"{resignations} director(s) resigned in the past 12 months, "
-                        "which may indicate instability in management."
-                    ),
+                    explanation=(f"{resignations} director(s) resigned in the past 12 months."),
                     evidence_ids=_ev(R7, evidence_map),
                 )
             )
@@ -325,10 +332,34 @@ def assess_risk(
                 break  # one flag per rule is enough
 
     # ------------------------------------------------------------------
+    # R10 - Possible sanctions match (never stated as a fact)
+    # ------------------------------------------------------------------
+    if sanctions_data and sanctions_data.get("possible_match"):
+        best = (sanctions_data.get("matches") or [{}])[0]
+        flags.append(
+            RedFlag(
+                rule_id=R10,
+                severity=RedFlagSeverity.HIGH,
+                explanation=(
+                    "Possible match on the UK Sanctions List - for human review. "
+                    f"Listed name '{best.get('listed_name')}', match score {best.get('score')}, "
+                    f"list published {sanctions_data.get('list_published')}. "
+                    "This is not a finding that the company is sanctioned."
+                ),
+                evidence_ids=_ev(R10, evidence_map),
+            )
+        )
+
+    # ------------------------------------------------------------------
     # Derive overall risk level and reasons
     # ------------------------------------------------------------------
     risk_level = _derive_risk_level(flags)
     risk_reasons = [f.explanation for f in flags]
+    if missing_core and risk_level != RiskLevel.HIGH:
+        risk_level = RiskLevel.INCOMPLETE
+        risk_reasons.append(
+            "Risk level not rated: core check(s) did not complete: " + ", ".join(missing_core) + "."
+        )
 
     return RiskAssessment(
         risk_level=risk_level,

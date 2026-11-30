@@ -25,7 +25,8 @@ from companylens.agent.baseline import (
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
 from companylens.agent.guards import AgentGuards, GuardConfig
-from companylens.agent.risk import assess_risk
+from companylens.agent.risk import CORE_CHECKS, assess_risk
+from companylens.agent.sentence_check import apply_gate
 from companylens.agent.state import AgentState
 from companylens.config import AgentConfig
 from companylens.llm import LLMClient
@@ -56,7 +57,10 @@ _RULE_TOOL = {
     "R7": "get_officers",
     "R8": "check_fca_register",
     "R9": "get_psc",
+    "R10": "check_sanctions",
 }
+# Run by the graph before the model's loop, so they cannot be forgotten or budgeted away.
+_MANDATORY = (*CORE_CHECKS, "check_sanctions")
 
 
 APPROVAL_TOOLS = {
@@ -126,13 +130,15 @@ class CompanyAgent:
         g = StateGraph(AgentState)
         g.add_node("resolve", self._resolve)
         g.add_node("plan", self._plan)
+        g.add_node("core", self._core)
         g.add_node("act", self._act)
         g.add_node("tools", self._tools)
         g.add_node("decide", self._decide)
         g.add_node("report", self._report)
         g.add_edge(START, "resolve")
         g.add_conditional_edges("resolve", self._after_resolve, {"plan": "plan", "end": END})
-        g.add_edge("plan", "act")
+        g.add_edge("plan", "core")
+        g.add_edge("core", "act")
         g.add_edge("act", "tools")
         g.add_edge("tools", "decide")
         g.add_conditional_edges("decide", self._after_decide, {"act": "act", "report": "report"})
@@ -346,6 +352,36 @@ class CompanyAgent:
             "output_tokens": state["output_tokens"] + o,
         }
 
+    async def _core(self, state: AgentState) -> dict[str, Any]:
+        """Run the mandatory checks and add them to the conversation as completed tool calls."""
+        number = state["company_number"] or ""
+        calls: list[tuple[str, dict[str, Any]]] = [
+            (name, {"company_number": number}) for name in CORE_CHECKS
+        ]
+        calls.append(
+            ("check_sanctions", {"name": state["company_name"] or number, "company_number": number})
+        )
+        calls = [(n, a) for n, a in calls if n in self.allowed]
+        if not calls:
+            return {}
+        results = await asyncio.gather(*(self._tool(n, **a) for n, a in calls))
+        ids = [f"core-{i}" for i in range(len(calls))]
+        assistant = {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+                {"id": i, "type": "function", "function": {"name": n, "arguments": json.dumps(a)}}
+                for i, (n, a) in zip(ids, calls, strict=True)
+            ],
+        }
+        replies = [self._tool_msg(i, _wrap(r)) for i, r in zip(ids, results, strict=True)]
+        return {
+            "messages": [*state["messages"], assistant, *replies],
+            "tool_results": [*state["tool_results"], *results],
+            "tool_call_history": [*state["tool_call_history"], *calls],
+            "tool_calls_count": state["tool_calls_count"] + len(calls),
+        }
+
     async def _act(self, state: AgentState) -> dict[str, Any]:
         guard = self.guards.check_all(
             state["tool_calls_count"], state["llm_rounds"], state["start_time"], state["cost_gbp"]
@@ -484,13 +520,26 @@ class CompanyAgent:
         charges = _extract_data(results, "get_charges")
         insolvency = _extract_data(results, "get_insolvency")
         fca = _extract_data(results, "check_fca_register")
+        sanctions = _extract_data(results, "check_sanctions")
+        succeeded = {t for t, r in results if r.ok}
+        missing = [t for t in CORE_CHECKS if t not in succeeded]
         rule_map = {r: ev_by_tool[t] for r, t in _RULE_TOOL.items() if t in ev_by_tool}
-        risk = assess_risk(profile, officers, psc, charges, insolvency, fca, rule_map)
+        risk = assess_risk(
+            profile,
+            officers,
+            psc,
+            charges,
+            insolvency,
+            fca,
+            rule_map,
+            sanctions_data=sanctions,
+            missing_core=missing,
+        )
         facts = _build_facts(profile, officers, psc, charges, fca, evidence)
 
         limitations: list[str] = []
         called = {t for t, _ in results}
-        for t in ("get_company_profile", "get_insolvency", "get_charges"):
+        for t in _MANDATORY:
             if t not in called:
                 limitations.append(f"Check not performed: {t}.")
         limitations.extend(limitation_for(r) for r in state["tool_results"] if not r.ok)
@@ -501,13 +550,11 @@ class CompanyAgent:
         flags = "\n".join(f"- {f.rule_id}: {f.explanation}" for f in risk.red_flags) or "None"
         msg, i, o, c = await self.llm.chat(
             messages=[
-                {"role": "system", "content": _load_prompt("system.txt")},
+                {"role": "system", "content": _load_prompt("summary.txt", "v2")},
                 {
                     "role": "user",
                     "content": f"Company: {name} ({number})\nEvidence:\n{ev_ctx}\n"
-                    f"Risk level: {risk.risk_level}\nFlags:\n{flags}\n\n"
-                    "Write a 3-5 sentence plain-English summary. End every sentence with an "
-                    "evidence citation like [e1]. No personal data.",
+                    f"Rule findings (already shown to the reader):\n{flags}",
                 },
             ],
             model=self.config.summary_model,
@@ -547,4 +594,5 @@ class CompanyAgent:
             st.latency_ms = int((time.monotonic() - state["start_time"]) * 1000)
             st.claim_check_path = cc.path_taken
             st.claim_check_failed_sentences = len(cc.failed_sentences)
+            report = apply_gate(report)
         return {"report": report}

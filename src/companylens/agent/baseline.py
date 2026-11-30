@@ -10,7 +10,8 @@ from typing import Any
 
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
-from companylens.agent.risk import assess_risk
+from companylens.agent.risk import CORE_CHECKS, assess_risk
+from companylens.agent.sentence_check import apply_gate
 from companylens.config import AgentConfig
 from companylens.llm import LLMClient
 from companylens.models import (
@@ -31,8 +32,8 @@ from companylens.tools.registry import ToolRegistry
 _PROMPTS_DIR = Path(__file__).parent / "prompts" / "v1"
 
 
-def _load_prompt(name: str) -> str:
-    return (_PROMPTS_DIR / name).read_text(encoding="utf-8")
+def _load_prompt(name: str, version: str = "v1") -> str:
+    return (_PROMPTS_DIR.parent / version / name).read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -48,6 +49,7 @@ _BASELINE_TOOLS = [
     "get_insolvency",
     "check_fca_register",
     "search_news",
+    "check_sanctions",
 ]
 
 
@@ -276,6 +278,8 @@ async def run_baseline(
                 result = await defn.fn(company_name=company_name, company_number=company_number)
             elif tool_name == "search_news":
                 result = await defn.fn(company_name=company_name)
+            elif tool_name == "check_sanctions":
+                result = await defn.fn(name=company_name, company_number=company_number)
             else:
                 continue
 
@@ -312,6 +316,7 @@ async def run_baseline(
         "R7": ev_by_tool.get("get_officers", ""),
         "R8": ev_by_tool.get("check_fca_register", ""),
         "R9": ev_by_tool.get("get_psc", ""),
+        "R10": ev_by_tool.get("check_sanctions", ""),
     }
     # Remove empty strings
     rule_evidence_map = {k: v for k, v in rule_evidence_map.items() if v}
@@ -328,6 +333,8 @@ async def run_baseline(
         insolvency_data=insolvency_data,
         fca_data=fca_data,
         evidence_map=rule_evidence_map,
+        sanctions_data=_extract_data(results, "check_sanctions"),
+        missing_core=[t for t in CORE_CHECKS if t not in {n for n, r in results if r.ok}],
     )
     tracer.end_span(trace_id, risk_span_id, {"risk_level": str(risk_assessment.risk_level)})
 
@@ -339,31 +346,17 @@ async def run_baseline(
     # ------------------------------------------------------------------
     # LLM summary generation
     # ------------------------------------------------------------------
-    system_prompt = _load_prompt("system.txt")
-    # report.txt is loaded for use in future agent integration; baseline uses plain summary
-    _load_prompt("report.txt")
-
     # Compose evidence context for LLM
     evidence_context = "\n".join(f"[{e.id}] {e.tool}: {e.excerpt}" for e in evidence)
-    flags_context = "\n".join(
-        f"- {f.rule_id} ({f.severity}): {f.explanation}" for f in risk_assessment.red_flags
-    )
-    risk_context = (
-        f"Risk Level: {risk_assessment.risk_level}\n"
-        f"Red Flags:\n{flags_context if flags_context else 'None'}"
-    )
+    flags_context = "\n".join(f"- {f.rule_id}: {f.explanation}" for f in risk_assessment.red_flags)
 
     summary_messages: list[dict[str, Any]] = [
-        {"role": "system", "content": system_prompt},
+        {"role": "system", "content": _load_prompt("summary.txt", "v2")},
         {
             "role": "user",
             "content": (
-                f"Company: {company_name} ({company_number})\n\n"
-                f"Evidence collected:\n{evidence_context}\n\n"
-                f"{risk_context}\n\n"
-                "Write a 3-5 sentence plain-English summary for this company due-diligence report. "
-                "Every sentence must end with a citation in square brackets, e.g. [e1]. "
-                "Do not include any personal data."
+                f"Company: {company_name} ({company_number})\nEvidence:\n{evidence_context}\n"
+                f"Rule findings (already shown to the reader):\n{flags_context or 'None'}"
             ),
         },
     ]
@@ -428,6 +421,7 @@ async def run_baseline(
         st.latency_ms = int((time.time() - start_ms) * 1000)
         st.claim_check_path = cc.path_taken
         st.claim_check_failed_sentences = len(cc.failed_sentences)
+        report = apply_gate(report)
         total_cost_gbp = st.cost_gbp
 
     tracer.end_trace(trace_id, {"risk_level": str(report.risk_level), "cost_gbp": total_cost_gbp})

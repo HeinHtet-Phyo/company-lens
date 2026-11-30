@@ -13,6 +13,7 @@ class RiskLevel(StrEnum):
     LOW = "Low"
     MEDIUM = "Medium"
     HIGH = "High"
+    INCOMPLETE = "Incomplete"  # a mandatory core check is missing and nothing is High
 
 
 class ToolResult(BaseModel):
