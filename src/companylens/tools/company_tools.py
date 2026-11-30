@@ -53,16 +53,18 @@ def build_registry(settings: Settings) -> ToolRegistry:
         settings: Application settings (API keys, etc.).
 
     Returns:
-        A ToolRegistry with all 9 tools registered.
+        A ToolRegistry with all 10 tools registered.
     """
     # Lazy imports so the module stays importable without API keys
     from companylens.clients.companies_house import CompaniesHouseClient
     from companylens.clients.fca import FCAClient
     from companylens.clients.news import NewsClient
+    from companylens.clients.sanctions import SanctionsClient
 
     ch = CompaniesHouseClient()
     fca = FCAClient()
     news = NewsClient()
+    sanctions = SanctionsClient()
 
     registry = ToolRegistry()
 
@@ -297,6 +299,31 @@ def build_registry(settings: Settings) -> ToolRegistry:
             ),
             fn=lambda company_name, days=180, limit=5: news.search_news(
                 company_name=company_name, days=days, limit=limit
+            ),
+        )
+    )
+
+    # ------------------------------------------------------------------
+    # 10. check_sanctions
+    # ------------------------------------------------------------------
+    registry.register(
+        ToolDefinition(
+            name="check_sanctions",
+            description=(
+                "Screen a company name (and number) against the official UK Sanctions "
+                "List. Returns possible matches with a confidence score and the list's "
+                "publication date. A match is only ever a possible match for human "
+                "review, never a finding that the company is sanctioned."
+            ),
+            parameters=_obj(
+                {
+                    "name": _str("Company name to screen. Never a person's name."),
+                    "company_number": _str("8-character Companies House company number."),
+                },
+                required=["name"],
+            ),
+            fn=lambda name, company_number=None: sanctions.check(
+                name=name, company_number=company_number
             ),
         )
     )

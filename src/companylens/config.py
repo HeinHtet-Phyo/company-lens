@@ -55,7 +55,7 @@ class AgentConfig:
         judge_model: str,
         use_claim_check: bool = True,
         use_agent: bool = True,
-        max_tool_calls: int = 12,
+        max_tool_calls: int = 14,  # includes the 4 mandatory pre-run checks
         max_llm_rounds: int = 8,
         max_wall_seconds: int = 60,
         max_cost_gbp: float = 0.02,

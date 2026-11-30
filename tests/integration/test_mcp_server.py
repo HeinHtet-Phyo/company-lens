@@ -28,6 +28,7 @@ EXPECTED_TOOL_NAMES = {
     "get_insolvency",
     "check_fca_register",
     "search_news",
+    "check_sanctions",
 }
 
 # Path to the server module so we can start it as a subprocess

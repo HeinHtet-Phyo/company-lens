@@ -1,6 +1,6 @@
 """CompanyLens MCP server.
 
-Exposes all 9 CompanyLens tools over the Model Context Protocol so any
+Exposes all 10 CompanyLens tools over the Model Context Protocol so any
 MCP client (Claude Desktop, Cursor, etc.) can call them.
 
 Run with::
@@ -23,6 +23,7 @@ from mcp.server.mcpserver import MCPServer  # mcp >= 2.0
 from companylens.clients.companies_house import CompaniesHouseClient
 from companylens.clients.fca import FCAClient
 from companylens.clients.news import NewsClient
+from companylens.clients.sanctions import SanctionsClient
 from companylens.config import get_settings
 from companylens.models import ToolResult
 
@@ -36,6 +37,7 @@ _settings = get_settings()
 _ch = CompaniesHouseClient()
 _fca = FCAClient()
 _news = NewsClient()
+_sanctions = SanctionsClient()
 
 
 def _dump(result: ToolResult) -> dict[str, Any]:
@@ -193,6 +195,25 @@ async def search_news(company_name: str, days: int = 180, limit: int = 5) -> dic
         limit: Maximum number of articles to return (1-20).
     """
     result = await _news.search_news(company_name=company_name, days=days, limit=limit)
+    return _dump(result)
+
+
+# ---------------------------------------------------------------------------
+# Sanctions tool
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool()
+async def check_sanctions(name: str, company_number: str | None = None) -> dict[str, Any]:
+    """Screen a company name against the official UK Sanctions List.
+
+    A result is only ever a possible match for human review, never a finding.
+
+    Args:
+        name: Company name to screen. Never a person's name.
+        company_number: 8-character Companies House number, if known.
+    """
+    result = await _sanctions.check(name=name, company_number=company_number)
     return _dump(result)
 
 

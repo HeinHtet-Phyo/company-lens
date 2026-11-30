@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Designations>
+  <DateGenerated>26/11/2026</DateGenerated>
+  <Designation>
+    <LastUpdated>09/04/2025</LastUpdated>
+    <DateDesignated>21/06/2021</DateDesignated>
+    <UniqueID>BEL0107</UniqueID>
+    <OFSIGroupID>14124</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>BNK (UK) Ltd</Name6>
+        <NameType>Primary name</NameType>
+      </Name>
+      <Name>
+        <Name6>BNK (UK)</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>BNK (UK) Limited</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>BNK UK</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>BNK UK Limited</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>BNK UK Ltd</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Republic of Belarus (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Director Disqualification Sanction</SanctionsImposed>
+    <EntityDetails>
+      <Entity>
+        <BusinessRegistrationNumbers>
+          <BusinessRegistrationNumber>UK Company no. 06527449</BusinessRegistrationNumber>
+        </BusinessRegistrationNumbers>
+      </Entity>
+    </EntityDetails>
+  </Designation>
+  <Designation>
+    <LastUpdated>09/04/2025</LastUpdated>
+    <DateDesignated>09/08/2024</DateDesignated>
+    <UniqueID>BEL0165</UniqueID>
+    <OFSIGroupID>16553</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>Ruchservomotor LLC</Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+      <Name>
+        <Name6>Ruckservomotor OOO</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>Rukhervomotor</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>Rukhervomotor LLC</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Republic of Belarus (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Director Disqualification Sanction</SanctionsImposed>
+  </Designation>
+  <Designation>
+    <LastUpdated>09/04/2025</LastUpdated>
+    <DateDesignated>02/12/2021</DateDesignated>
+    <UniqueID>BEL0111</UniqueID>
+    <OFSIGroupID>14154</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>Open Joint Stock Company  "Belaruskali"</Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+      <Name>
+        <Name6>Open Joint Stock Company  "Belaruskali"</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>OJSC "Belaruskali"</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Republic of Belarus (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Director Disqualification Sanction</SanctionsImposed>
+    <EntityDetails>
+      <Entity>
+        <TypeOfEntities>
+          <TypeOfEntity>Open Joint Stock Company (OJSC)  </TypeOfEntity>
+        </TypeOfEntities>
+      </Entity>
+    </EntityDetails>
+  </Designation>
+  <Designation>
+    <LastUpdated>29/09/2025</LastUpdated>
+    <DateDesignated>29/09/2025</DateDesignated>
+    <UniqueID>INU0315</UniqueID>
+    <OFSIGroupID>12766</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>NAFTIRAN INTERTRADE COMPANY</Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+      <Name>
+        <Name6>Naft Iran Intertrade Company Ltd</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>Naftiran Intertrade Co Ltd</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>NICO</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Director Disqualification Sanction</SanctionsImposed>
+    <EntityDetails>
+      <Entity>
+        <BusinessRegistrationNumbers>
+          <BusinessRegistrationNumber>Switzerland UID Number – CHE-109.711.148 
+
+Switzerland CH-ID – CH-550.1.031.089-0 
+
+UK Company Number – OE019729 
+
+Registration number - W8L5TQA2V3K3 </BusinessRegistrationNumber>
+        </BusinessRegistrationNumbers>
+      </Entity>
+    </EntityDetails>
+  </Designation>
+  <Designation>
+    <LastUpdated>29/09/2025</LastUpdated>
+    <DateDesignated>29/09/2025</DateDesignated>
+    <UniqueID>INU0328</UniqueID>
+    <OFSIGroupID>11174</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>BANK MELLI PRINTING AND PUBLISHING COMPANY </Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+      <Name>
+        <Name6>Bank Melli Printing &amp; Publishing Co (BMPPC) </Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>Bank Melli Printing and Publishing Company (BMPPC)</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>Bank Melli Printing Co. </Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>BMPPC </Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Director Disqualification Sanction</SanctionsImposed>
+    <EntityDetails>
+      <Entity>
+        <BusinessRegistrationNumbers>
+          <BusinessRegistrationNumber>382231</BusinessRegistrationNumber>
+        </BusinessRegistrationNumbers>
+      </Entity>
+    </EntityDetails>
+  </Designation>
+  <Designation>
+    <LastUpdated>19/11/2025</LastUpdated>
+    <DateDesignated>19/11/2025</DateDesignated>
+    <UniqueID>CYB0098</UniqueID>
+    <OFSIGroupID>17218</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>Media Land LLC</Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+      <Name>
+        <Name6>Media Land </Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+      <Name>
+        <Name6>Medialand</Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Cyber (Sanctions) (EU Exit) Regulations 2020</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Director Disqualification Sanction</SanctionsImposed>
+    <EntityDetails>
+      <Entity>
+        <BusinessRegistrationNumbers>
+          <BusinessRegistrationNumber>2536288610</BusinessRegistrationNumber>
+        </BusinessRegistrationNumbers>
+      </Entity>
+    </EntityDetails>
+  </Designation>
+  <Designation>
+    <LastUpdated>17/11/2026</LastUpdated>
+    <DateDesignated>17/11/2026</DateDesignated>
+    <UniqueID>GHR0208</UniqueID>
+    <Names>
+      <Name>
+        <Name6>S.A.G. (VELVEL) BUILDING &amp; DEVELOPMENT LTD. </Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+      <Name>
+        <Name6>S.A.G. (VELVEL) BUILDING &amp; DEVELOPMENT LTD. </Name6>
+        <NameType>Primary Name Variation</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Global Human Rights and International Humanitarian Law Sanctions Regulations 2026</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Director Disqualification Sanction</SanctionsImposed>
+    <EntityDetails>
+      <Entity>
+        <BusinessRegistrationNumbers>
+          <BusinessRegistrationNumber>511079618 (Israel) </BusinessRegistrationNumber>
+        </BusinessRegistrationNumbers>
+      </Entity>
+    </EntityDetails>
+  </Designation>
+  <Designation>
+    <LastUpdated>13/01/2022</LastUpdated>
+    <DateDesignated>30/03/2018</DateDesignated>
+    <UniqueID>DPR0128</UniqueID>
+    <OFSIGroupID>13626</OFSIGroupID>
+    <UNReferenceNumber>KPe.055</UNReferenceNumber>
+    <Names>
+      <Name>
+        <Name6>CHANG AN SHIPPING &amp; TECHNOLOGY</Name6>
+        <NameType>Primary name</NameType>
+      </Name>
+      <Name>
+        <Name6>CHANG AN SHIPPING AND TECHNOLOGY</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Democratic People's Republic of Korea (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UN</DesignationSource>
+    <SanctionsImposed>Asset freeze|Chartering of Ships|Closure of representative offices|Crew servicing of ships and aircraft|Prevention of business arrangements|Prohibition of port entry</SanctionsImposed>
+  </Designation>
+  <Designation>
+    <LastUpdated>09/04/2025</LastUpdated>
+    <DateDesignated>04/05/2022</DateDesignated>
+    <UniqueID>RUS1421</UniqueID>
+    <OFSIGroupID>15329</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>GARANTEX EUROPE OU</Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Russia (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze|Trust Services Sanctions|Director Disqualification Sanction</SanctionsImposed>
+    <EntityDetails>
+      <Entity>
+        <BusinessRegistrationNumbers>
+          <BusinessRegistrationNumber>Business Registration Number 14850239 (Estonia)</BusinessRegistrationNumber>
+        </BusinessRegistrationNumbers>
+      </Entity>
+    </EntityDetails>
+  </Designation>
+  <Designation>
+    <LastUpdated>30/01/2025</LastUpdated>
+    <DateDesignated>08/01/2025</DateDesignated>
+    <UniqueID>CTD0006</UniqueID>
+    <OFSIGroupID>16718</OFSIGroupID>
+    <Names>
+      <Name>
+        <Name6>Blood and Honour</Name6>
+        <NameType>Primary Name</NameType>
+      </Name>
+      <Name>
+        <Name6>28 Radio</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H Central Division</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H Cumbria Section</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H H division</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H North West</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H Scotland</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H Southern England</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H Ulster</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H Wales</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H West Country Section</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H West London</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H West Mids Division</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>B&amp;H Yorkshire Division</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>Blood &amp; Honour</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>C18</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>Combat 18</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+      <Name>
+        <Name6>ISD Records</Name6>
+        <NameType>Alias</NameType>
+      </Name>
+    </Names>
+    <RegimeName>The Counter-Terrorism (Sanctions) (EU Exit) Regulations 2019</RegimeName>
+    <IndividualEntityShip>Entity</IndividualEntityShip>
+    <DesignationSource>UK</DesignationSource>
+    <SanctionsImposed>Asset freeze</SanctionsImposed>
+  </Designation>
+</Designations>

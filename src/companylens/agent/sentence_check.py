@@ -62,13 +62,11 @@ _DATE = re.compile(
 )
 _ISO = re.compile(r"\b\d{4}-\d{2}(?:-\d{2})?\b")
 _WINDOW = re.compile(r"\b(?:past|last|previous)\s+(?:12|twelve)\s+months\b|\bpast year\b", re.I)
-_WORDS = dict(
-    zip(
-        "one two three four five six seven eight nine ten eleven twelve".split(),
-        map(str, range(1, 13)),
-        strict=True,
-    )
-)
+_NUMBER_WORDS = (
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen twenty"
+).split()
+_WORDS = {w: str(i) for i, w in enumerate(_NUMBER_WORDS, 1)}
 _NUM = re.compile(r"(?<![\w.])\d+(?:,\d{3})*(?![\w])")
 _ZERO = re.compile(r'(?::\s*0\b|:\s*\[\]|"total(?:_count)?":\s*0)')
 

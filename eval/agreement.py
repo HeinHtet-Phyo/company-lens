@@ -11,6 +11,7 @@ import asyncio
 import csv
 import json
 import random
+import sys
 from pathlib import Path
 
 from judge import judge_client, judge_each, sentences
@@ -61,8 +62,10 @@ def stats(human: list[bool], judge: list[bool], n: int = 2000, seed: int = 7) ->
     }
 
 
-async def main() -> None:
-    """Judge the labelled sentences and write results/agreement.json."""
+async def main(version: str = "v1") -> None:
+    """Judge the labelled sentences and write the agreement file for one judge version."""
+    suffix = "" if version == "v1" else f"_{version}"
+    cache_path = CACHE.with_stem(CACHE.stem + suffix)
     rows = list(csv.DictReader((E / "hand_check.csv").open(encoding="utf-8-sig")))
     runs = {
         r["id"]: r["response"]["report"]
@@ -71,12 +74,12 @@ async def main() -> None:
         )
         if r["response"].get("report")
     }
-    cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
+    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
     llm = judge_client()
     for item in sorted({r["item_id"] for r in rows} - cache.keys()):
-        verdicts, cost = await judge_each(runs[item], llm)
+        verdicts, cost = await judge_each(runs[item], llm, version)
         cache[item] = {"verdicts": verdicts, "cost": cost}
-        CACHE.write_text(json.dumps(cache, indent=1))
+        cache_path.write_text(json.dumps(cache, indent=1))
     labels = [r[LABEL].strip().lower() for r in rows]
     judge = [
         cache[r["item_id"]]["verdicts"][
@@ -104,11 +107,11 @@ async def main() -> None:
         ],
         "judge_cost_gbp": sum(v["cost"] for v in cache.values()),
     }
-    OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    OUT.with_stem(OUT.stem + suffix).write_text(json.dumps(out, indent=1, ensure_ascii=False))
     print(json.dumps({k: v for k, v in out.items() if k != "disagreements_strict"}, indent=1))
     for d in out["disagreements_strict"]:
         print(d["item_id"], d["human"], d["judge"], d["sentence"][:80])
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "v1"))

@@ -21,6 +21,7 @@ EXPECTED_TOOL_NAMES = [
     "get_charges",
     "get_insolvency",
     "check_fca_register",
+    "check_sanctions",
     "search_news",
 ]
 
@@ -148,10 +149,10 @@ def test_to_openai_format_shape() -> None:
 
 
 def test_build_registry_returns_9_tools() -> None:
-    """build_registry returns a ToolRegistry with exactly 9 tools."""
+    """build_registry returns a ToolRegistry with exactly 10 tools."""
     settings = Settings()
     registry = build_registry(settings)
-    assert len(registry.all_tools()) == 9
+    assert len(registry.all_tools()) == 10
 
 
 def test_build_registry_tool_names() -> None:
@@ -167,7 +168,7 @@ def test_build_registry_openai_format_count() -> None:
     settings = Settings()
     registry = build_registry(settings)
     tools = registry.to_openai_format()
-    assert len(tools) == 9
+    assert len(tools) == 10
 
 
 def test_build_registry_openai_format_entries() -> None:

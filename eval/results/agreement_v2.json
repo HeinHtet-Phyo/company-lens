@@ -1,0 +1,87 @@
+{
+ "labels": {
+  "yes": 5,
+  "partial": 14,
+  "no": 1
+ },
+ "judge_supported": 3,
+ "strict_partial_is_unsupported": {
+  "n": 20,
+  "agreement": 0.7,
+  "agreement_ci": [
+   0.5,
+   0.9
+  ],
+  "kappa": 0.07692307692307697,
+  "kappa_ci": [
+   -0.2500000000000007,
+   0.5652173913043479
+  ],
+  "both_supported": 1,
+  "both_unsupported": 13,
+  "human_unsupported_judge_supported": 2,
+  "human_supported_judge_unsupported": 4
+ },
+ "lenient_partial_is_supported": {
+  "n": 20,
+  "agreement": 0.2,
+  "agreement_ci": [
+   0.05,
+   0.4
+  ],
+  "kappa": 0.018404907975460107,
+  "kappa_ci": [
+   0.0,
+   0.0845070422535212
+  ],
+  "both_supported": 3,
+  "both_unsupported": 1,
+  "human_unsupported_judge_supported": 0,
+  "human_supported_judge_unsupported": 16
+ },
+ "disagreements_strict": [
+  {
+   "item_id": "c002",
+   "sentence": "There are no outstanding charges or insolvency cases recorded, indicating no current secured debt or formal insolvency proceedings [e7][e8].",
+   "human": "yes",
+   "judge": "unsupported",
+   "human_note": "e7 shows 0 charges and e8 shows no insolvency cases. Small point: 'no registered charges' doesn't strictly prove 'no secured debt'."
+  },
+  {
+   "item_id": "c030",
+   "sentence": "There are four persons with significant control (PSCs), including two corporate entities and two individuals, with one PSC having ceased control recently [e4].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "The counts match e4 (4 total, 2 corporate, 2 individual, 1 ceased). But e4 has no dates, so 'recently' isn't supported. It's also unclear whether the total of 4 includes the ceased PSC."
+  },
+  {
+   "item_id": "c038",
+   "sentence": "The company has a high level of director turnover, with seven directors resigning in the past 12 months, which may signal internal instability [e2].",
+   "human": "yes",
+   "judge": "unsupported",
+   "human_note": "e2 gives resignations_last_12m = 7. Note: the field may count all officers, not just directors. The instability point is hedged opinion."
+  },
+  {
+   "item_id": "c060",
+   "sentence": "Due to its recent incorporation and limited operational history, caution is advised when assessing its long-term stability [e1].",
+   "human": "yes",
+   "judge": "unsupported",
+   "human_note": "e1 shows incorporation on 2025-12-08 (about a year ago). The caution is a reasonable, hedged reading."
+  },
+  {
+   "item_id": "c022",
+   "sentence": "The company has a stable governance structure with 11 active directors and one active secretary, though one director resigned in the past year, which may indicate some turnover [e2].",
+   "human": "yes",
+   "judge": "unsupported",
+   "human_note": "e2 shows 11 directors, 1 secretary and 1 resignation, all matching."
+  },
+  {
+   "item_id": "c013",
+   "sentence": "Greensill Capital (UK) Limited is currently in administration, meaning it is no longer trading and is under the control of an insolvency practitioner [e1].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "'In administration' is supported by e1. But 'no longer trading' isn't in the evidence and isn't true of administration in general (administrators can keep trading)."
+  }
+ ],
+ "judge_cost_gbp": 0.006998400000000001
+}
