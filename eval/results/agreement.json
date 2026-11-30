@@ -1,0 +1,157 @@
+{
+ "labels": {
+  "yes": 5,
+  "partial": 14,
+  "no": 1
+ },
+ "judge_supported": 19,
+ "strict_partial_is_unsupported": {
+  "n": 20,
+  "agreement": 0.2,
+  "agreement_ci": [
+   0.05,
+   0.4
+  ],
+  "kappa": -0.10344827586206898,
+  "kappa_ci": [
+   -0.3333333333333333,
+   0.0
+  ],
+  "both_supported": 4,
+  "both_unsupported": 0,
+  "human_unsupported_judge_supported": 15,
+  "human_supported_judge_unsupported": 1
+ },
+ "lenient_partial_is_supported": {
+  "n": 20,
+  "agreement": 0.9,
+  "agreement_ci": [
+   0.75,
+   1.0
+  ],
+  "kappa": -0.05263157894736848,
+  "kappa_ci": [
+   -0.1363636363636365,
+   0.0
+  ],
+  "both_supported": 18,
+  "both_unsupported": 0,
+  "human_unsupported_judge_supported": 1,
+  "human_supported_judge_unsupported": 1
+ },
+ "disagreements_strict": [
+  {
+   "item_id": "c030",
+   "sentence": "There are four persons with significant control (PSCs), including two corporate entities and two individuals, with one PSC having ceased control recently [e4].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "The counts match e4 (4 total, 2 corporate, 2 individual, 1 ceased). But e4 has no dates, so 'recently' isn't supported. It's also unclear whether the total of 4 includes the ceased PSC."
+  },
+  {
+   "item_id": "c059",
+   "sentence": "The company’s officers, PSCs, and filing history are not currently available in the public record, which may indicate limited transparency [e2, e3, e4].",
+   "human": "no",
+   "judge": "supported",
+   "human_note": "e2-e4 say 'not in snapshot', which means our pipeline didn't fetch the data. It doesn't mean the data is missing from the public record. Calling that 'limited transparency' turns our own data gap into a claim about the company."
+  },
+  {
+   "item_id": "c013",
+   "sentence": "It has a history of insolvency, including a formal administration start date in March 2021, and has had multiple insolvency-related filings in recent years [e1, e8].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "The March 2021 administration start is supported by e8. The 'multiple insolvency filings' point is only backed by e3 (AM10, AM19), which isn't cited."
+  },
+  {
+   "item_id": "c060",
+   "sentence": "Due to its recent incorporation and limited operational history, caution is advised when assessing its long-term stability [e1].",
+   "human": "yes",
+   "judge": "unsupported",
+   "human_note": "e1 shows incorporation on 2025-12-08 (about a year ago). The caution is a reasonable, hedged reading."
+  },
+  {
+   "item_id": "c053",
+   "sentence": "There is no evidence of insolvency history, outstanding charges, or recent adverse media coverage [e1][e6][e7].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "e1 supports no insolvency history and no charges. e6 and e7 say 'not in snapshot', so media wasn't checked and the 'no adverse media' claim has nothing behind it."
+  },
+  {
+   "item_id": "c004",
+   "sentence": "There is no record of Persons with Significant Control, which may suggest a lack of transparency in ownership [e4].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "e4 does show 0 PSCs. But this is a plc in liquidation, and listed plcs are usually exempt from the PSC register, so 'lack of transparency' is a misleading inference."
+  },
+  {
+   "item_id": "c032",
+   "sentence": "Recent news coverage focuses on market performance and analyst price targets, with no adverse media detected [e5].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "e5 is truncated. The one visible article is a general 'Markets Live' piece. Nothing visible mentions analyst price targets, so that detail can't be checked."
+  },
+  {
+   "item_id": "c048",
+   "sentence": "There are no registered persons with significant control, and no adverse media was found due to rate-limiting on the news search [e4, e7].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "e4 does show 0 PSCs. But the e7 news search failed (HTTP 429). 'No adverse media was found' makes it sound like media was checked and came back clean. It should say media wasn't checked."
+  },
+  {
+   "item_id": "c023",
+   "sentence": "Despite a recent restoration filing in December 2024, the company was formally dissolved in October 2024 following a winding-up process [e3].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "Dissolved in Oct 2024 (GAZ2) is right. The Dec 2024 filing is BONA (bona vacantia: the dissolved company's assets go to the Crown). It sits under the 'restoration' category but is not a restoration. 'Following winding-up' comes from e6, which isn't cited."
+  },
+  {
+   "item_id": "c036",
+   "sentence": "It has filed recent accounts and confirmation statements on time, with no overdue filings or outstanding charges [e3][e5].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "No charges is supported by e5. The 'no overdue filings' point comes from e1, which isn't cited. The visible part of e3 shows only officer filings, nothing about accounts."
+  },
+  {
+   "item_id": "c002",
+   "sentence": "The company has a relatively high number of active directors (9) and one active secretary, though two directors resigned within the past year, which may signal governance instability [e2].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "The numbers match e2. But e5 shows a secretary termination (TM02) on 2026-09-07, so one of the 2 resignations may be a secretary, not a director. 2 out of 9 is also a weak basis for 'instability'."
+  },
+  {
+   "item_id": "c010",
+   "sentence": "The company has four outstanding charges registered at Companies House, indicating significant secured debt that could pose financial risk [e7].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "e7 does show 4 outstanding charges. But a count of charges says nothing about amounts, so 'significant secured debt' isn't supported."
+  },
+  {
+   "item_id": "c003",
+   "sentence": "Recent filing history shows multiple share capital adjustments, including purchases and cancellations of own shares, suggesting active capital management [e3].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "Purchases of own shares (SH03) are visible in e3. Cancellations aren't visible in the truncated excerpt."
+  },
+  {
+   "item_id": "c013",
+   "sentence": "Greensill Capital (UK) Limited is currently in administration, meaning it is no longer trading and is under the control of an insolvency practitioner [e1].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "'In administration' is supported by e1. But 'no longer trading' isn't in the evidence and isn't true of administration in general (administrators can keep trading)."
+  },
+  {
+   "item_id": "c012",
+   "sentence": "There are no Persons with Significant Control (PSCs) disclosed, which may indicate potential opacity in ownership [e4].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "e4 does show 0 PSCs. But this is a listed plc, which is usually exempt from the PSC register, so 'opacity' is a misleading inference."
+  },
+  {
+   "item_id": "c004",
+   "sentence": "It entered compulsory liquidation in September 2019 following a petition, with no active directors or secretaries currently in place [e1, e5].",
+   "human": "partial",
+   "judge": "supported",
+   "human_note": "The liquidation in Sept 2019 after a petition is supported by e5. 'No active directors or secretaries' comes from e2, which isn't cited."
+  }
+ ],
+ "judge_cost_gbp": 0.0063648
+}

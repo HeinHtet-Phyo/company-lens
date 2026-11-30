@@ -1,0 +1,161 @@
+{
+ "c002": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.0004468
+ },
+ "c003": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.00039760000000000007
+ },
+ "c004": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.00041640000000000004
+ },
+ "c010": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.00044280000000000003
+ },
+ "c012": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.00041880000000000004
+ },
+ "c013": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.00045000000000000004
+ },
+ "c022": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.0004336
+ },
+ "c023": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.00047640000000000003
+ },
+ "c030": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.0003776
+ },
+ "c032": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.0004828
+ },
+ "c036": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "cost": 0.0004268
+ },
+ "c038": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.00041160000000000003
+ },
+ "c048": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "cost": 0.000428
+ },
+ "c053": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "cost": 0.00024320000000000003
+ },
+ "c059": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "cost": 0.00025200000000000005
+ },
+ "c060": {
+  "verdicts": [
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "cost": 0.00026040000000000004
+ }
+}

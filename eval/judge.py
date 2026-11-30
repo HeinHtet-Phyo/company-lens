@@ -61,6 +61,26 @@ async def judge_report(report: dict[str, Any], llm: LLMClient) -> dict[str, Any]
         return {"n": len(sents), "unsupported": 0, "cost": cost, "ok": False}
 
 
+async def judge_each(report: dict[str, Any], llm: LLMClient) -> tuple[list[bool], float]:
+    """Per-sentence verdicts (True = supported) using the same prompt as ``judge_report``."""
+    sents = sentences(report["summary"])
+    ev = "\n".join(f"[{e['id']}] {e['tool']}: {e['excerpt']}" for e in report["evidence"])
+    num = "\n".join(f"{i}. {s}" for i, s in enumerate(sents))
+    msg, _, _, cost = await llm.chat(
+        messages=[
+            {"role": "system", "content": _PROMPT},
+            {"role": "user", "content": f"EVIDENCE:\n{ev}\n\nSENTENCES:\n{num}"},
+        ],
+        temperature=0,
+        model=JUDGE_MODEL,
+        response_format={"type": "json_object"},
+        max_tokens=600,
+    )
+    text = re.sub(r"^```(?:json)?|```$", "", (msg.content or "").strip(), flags=re.M).strip()
+    by_i = {int(v["i"]): bool(v["supported"]) for v in json.loads(text)["verdicts"]}
+    return [by_i[i] for i in range(len(sents))], cost
+
+
 async def judge_rows(rows: list[dict[str, Any]], key: str) -> dict[str, dict[str, Any]]:
     cache: dict[str, Any] = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     llm = judge_client()
