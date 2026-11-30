@@ -214,7 +214,7 @@ class CompanyAgent:
         if self.on_event is not None:
             await self.on_event({"event": event, "data": data})
 
-    async def _tool(self, name: str, **args: Any) -> ToolResult:
+    async def _tool(self, name: str, /, **args: Any) -> ToolResult:
         """Call a tool and stream tool_call / tool_result events."""
         await self._emit("tool_call", name=name, args=args)
         res = await self._call(name, **args)
@@ -227,7 +227,7 @@ class CompanyAgent:
         )
         return res
 
-    async def _call(self, name: str, **args: Any) -> ToolResult:
+    async def _call(self, name: str, /, **args: Any) -> ToolResult:
         try:
             return await self.registry.get(name).fn(**args)
         except Exception as exc:

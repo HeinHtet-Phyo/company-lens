@@ -342,3 +342,21 @@ async def test_missing_core_check_is_incomplete_never_low() -> None:
     assert resp.report is not None
     assert resp.report.risk_level == "Incomplete"
     assert any("get_insolvency" in r for r in resp.report.risk_reasons)
+
+
+async def test_sanctions_tool_with_name_argument_runs_end_to_end() -> None:
+    # Regression: the "name" argument collided with the helper's own parameter and crashed runs.
+    calls: list[str] = []
+    seen: dict[str, Any] = {}
+    reg = _registry(calls)
+
+    async def sanctions(name: str, company_number: str | None = None) -> ToolResult:
+        seen["name"] = name
+        return _result("check_sanctions", {"possible_match": False, "matches": []})
+
+    reg.register(
+        ToolDefinition("check_sanctions", "s", {"type": "object", "properties": {}}, sanctions)
+    )
+    llm = FakeLLM([_msg("plan"), _msg("done"), _msg("Summary [e1].")])
+    resp = await _agent(llm, reg).run("01234567")
+    assert resp.type == "report" and seen["name"]
