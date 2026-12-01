@@ -185,11 +185,15 @@ async def check_fca_register(company_name: str, company_number: str) -> dict[str
 
 @mcp.tool()
 async def search_news(company_name: str, days: int = 180, limit: int = 5) -> dict[str, Any]:
-    """Search GDELT for recent news articles mentioning a company.
+    """Search recent news about a company: the Guardian first, GDELT as the backup.
 
-    Returns article title, URL, publication date, and domain.  Useful for
-    detecting adverse media: fraud, scandal, sanctions, regulatory action,
-    or financial distress.
+    The Guardian is asked first (company named in the headline or standfirst, last
+    12 months); GDELT is asked only when the Guardian is not configured, fails or
+    finds nothing. For Guardian results this tool returns only the source and an
+    article count, never headlines or links: those are shown to the report's user
+    only and never reach a language model. GDELT results include title, URL,
+    publication date and domain. An empty result means no recent news was found;
+    ok=False means no source answered.
 
     Args:
         company_name: Company name to search news for.

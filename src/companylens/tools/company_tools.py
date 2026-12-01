@@ -281,13 +281,14 @@ def build_registry(settings: Settings) -> ToolRegistry:
         ToolDefinition(
             name="search_news",
             description=(
-                "Search recent news articles (GDELT, with the Guardian as a fallback) "
-                "mentioning a company. Returns article title, URL, "
-                "publication date, and domain for the most recent results. "
-                "Useful for detecting adverse media coverage: fraud, scandal, "
-                "sanctions, regulatory action, or financial distress. "
-                "Returns ok=False silently if GDELT is unavailable — the "
-                "agent should continue without news in that case."
+                "Search recent news about a company: the Guardian first (company named in "
+                "the headline or standfirst, last 12 months), GDELT as the backup when the "
+                "Guardian is not configured, fails or finds nothing. For Guardian results you "
+                "receive only the source and an article count, never titles: the headlines "
+                "are shown to the user directly. GDELT results include title, URL, date and "
+                "domain. Useful as a pointer to adverse media coverage. An empty article list "
+                "means no recent news was found; ok=False means no news source answered, and "
+                "you should continue without news."
             ),
             parameters=_obj(
                 {

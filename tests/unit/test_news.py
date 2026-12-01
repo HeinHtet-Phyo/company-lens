@@ -15,7 +15,7 @@ import httpx
 
 from companylens.agent.baseline import _build_evidence
 from companylens.agent.graph import _wrap
-from companylens.clients.news import NewsClient, search_name
+from companylens.clients.news import NewsClient, alternative_name, mentions_company, search_name
 
 FIX = Path(__file__).parents[1] / "fixtures"
 GDELT = json.loads((FIX / "news_gdelt.json").read_text())
@@ -39,6 +39,17 @@ def test_search_name_drops_the_legal_suffix() -> None:
     assert search_name("MONZO BANK LIMITED") == "MONZO BANK"
     assert search_name("Greggs plc") == "Greggs"
     assert search_name("Limited Brands (UK) Ltd.") == "Limited Brands (UK)"
+
+
+def test_search_name_drops_dotted_and_long_suffixes() -> None:
+    assert search_name("EXAMPLE WIDGETS GROUP P.L.C.") == "EXAMPLE WIDGETS GROUP"
+    assert search_name("Example Widgets P.L.C") == "Example Widgets"
+    assert search_name("Example Widgets PLC.") == "Example Widgets"
+    assert search_name("Example Widgets L.T.D.") == "Example Widgets"
+    assert search_name("EXAMPLE WIDGETS PUBLIC LIMITED COMPANY") == "EXAMPLE WIDGETS"
+    assert search_name("Example Widgets Limited Liability Partnership") == "Example Widgets"
+    assert search_name("Example Widgets L.L.P.") == "Example Widgets"
+    assert search_name("Pelican Holdings") == "Pelican Holdings"  # "...lc" inside a word stays
 
 
 async def test_retries_after_429_then_succeeds() -> None:
@@ -211,9 +222,87 @@ def test_guardian_results_must_name_the_company_and_prefer_business() -> None:
 
     assert mentions_company("Virgin Atlantic", "Why virgin atlantic is hiring")
     assert mentions_company("Greggs", "<p>Profits at Greggs rise</p>")
-    assert mentions_company("NEXT", "Next raises its forecast")
     assert not mentions_company("NEXT", "What happens next for rail")
     assert not mentions_company("Greggs", "The Gregg family")
+
+
+def test_single_word_names_match_any_proper_capitalisation() -> None:
+    from companylens.clients.news import mentions_company
+
+    # The register writes names in capitals; news writes them as the brand does.
+    for name in ("ZEPHYRCORP", "Zephyrcorp", "zephyrcorp"):
+        assert mentions_company(name, "ZephyrCorp opens new brewery")
+        assert mentions_company(name, "Shares in Zephyrcorp fall")
+        assert mentions_company(name, "ZEPHYRCORP: a timeline")
+        assert mentions_company(name, "<p>The rise of qwikJet and ZephyrCorp</p>")
+    assert mentions_company("QWIKJET", "qwikJet cancels flights")  # internal capital
+    assert mentions_company("QwikJet", "Profits at qwikJet soar")
+    assert not mentions_company("QWIKJET", "see qwikjet.example for details")  # no capital
+    assert not mentions_company("ZEPHYRCORP", "ZephyrCorpus wins prize")  # whole words only
+
+
+def test_dictionary_word_names_are_not_matched_as_ordinary_words() -> None:
+    from companylens.clients.news import mentions_company
+
+    assert not mentions_company("Next", "Next week the Bank of England decides")
+    assert not mentions_company("NEXT", "Next steps for the economy")
+    assert not mentions_company("Shell", "Shell companies used to launder money")
+    assert not mentions_company("SHELL", "Analysis: Shell companies and the law")
+    assert not mentions_company("Boots", "Boots on the ground: army chief warns")
+    assert not mentions_company("BOOTS", "\u201cBoots on the ground\u201d, says minister")
+    assert not mentions_company("Shell", "a shell of its former self")
+    assert not mentions_company("Next", "Inflation rises. Next, the Bank decides")
+    # The company itself: mid-sentence, possessive, followed by a company word, or in capitals.
+    assert mentions_company("NEXT", "Shares in Next rise after strong Christmas")
+    assert mentions_company("NEXT", "Next\u2019s profits beat forecasts")
+    assert mentions_company("Next", "Next's chief executive steps down")
+    assert mentions_company("SHELL", "Shell plc to cut jobs")
+    assert mentions_company("Shell", "Investors press Shell over climate")
+    assert mentions_company("BOOTS", "Boots boss quits; chemist chain under review")
+    assert mentions_company("NEXT", "Retailers: NEXT and others report")
+    assert mentions_company("Shell", "Shell companies, and Shell, under scrutiny")
+
+
+async def test_guardian_results_all_filtered_out_are_recorded() -> None:
+    unrelated = {
+        "response": {
+            "results": [
+                {"webTitle": "Next week in politics", "webUrl": "https://t/1", "fields": {}},
+                {"webTitle": "What comes next", "webUrl": "https://t/2", "fields": {}},
+            ]
+        }
+    }
+    client, seen = _client(
+        _route(httpx.Response(200, json=unrelated), httpx.Response(200, json={"articles": []})),
+        key="k",
+    )
+    res = await client.search_news("NEXT PLC")
+    assert res.ok and res.data and res.data["articles"] == []
+    assert res.data["filtered_out"] == 2 and res.data["source"] == "The Guardian"
+    assert len(seen) == 2  # GDELT was still asked
+
+
+async def test_filtered_out_is_kept_when_gdelt_finds_news() -> None:
+    unrelated = {"response": {"results": [{"webTitle": "Next week", "fields": {}}]}}
+    client, _ = _client(
+        _route(httpx.Response(200, json=unrelated), httpx.Response(200, json=GDELT)), key="k"
+    )
+    res = await client.search_news("NEXT PLC")
+    assert res.data and res.data["source"] == "GDELT" and res.data["filtered_out"] == 1
+
+
+async def test_nothing_filtered_means_no_filtered_out_field() -> None:
+    client, _ = _client(
+        _route(httpx.Response(200, json=EMPTY_GUARDIAN), httpx.Response(200, json=GDELT)), key="k"
+    )
+    res = await client.search_news("Example Widgets Ltd")
+    assert res.data and "filtered_out" not in res.data
+
+
+def test_news_is_cached_for_at_most_a_day() -> None:
+    from companylens.clients.news import CACHE_TTL_S
+
+    assert NewsClient()._cache._ttl == CACHE_TTL_S <= 24 * 3600
 
 
 async def test_guardian_filters_and_orders_results() -> None:
@@ -245,3 +334,49 @@ async def test_guardian_filters_and_orders_results() -> None:
         "Greggs and the economy",
         "Greggs at the festival",
     ]
+
+
+def test_business_headlines_may_start_with_a_dictionary_word_name() -> None:
+    assert mentions_company("NEXT", "Next forecasts bigger profits", business=True)
+    assert mentions_company("NEXT", "Next issues cyber-attack warning", business=True)
+    assert not mentions_company("NEXT", "Next forecasts bigger profits")  # not business
+    assert not mentions_company("NEXT", "Next week's budget: what to expect", business=True)
+    assert not mentions_company("SHELL", "Shell companies face new rules", business=True)
+    assert not mentions_company("NEXT", "Next Generation 2026: young talents", business=True)
+    assert not mentions_company("NEXT", "What happens next", business=True)
+
+
+def test_alternative_name() -> None:
+    assert alternative_name("EXAMPLE AND WIDGETS GROUP") == "EXAMPLE & WIDGETS"
+    assert alternative_name("ZEPHYR-CORP HOLDINGS") == "ZEPHYR-CORP"
+    assert alternative_name("Example Widgets UK Holdings") == "Example Widgets"
+    assert alternative_name("ZEPHYRCORP GROUP") is None  # a bare single word is too loose
+    assert alternative_name("Example Widgets") is None
+
+
+async def test_alternative_name_is_tried_when_the_guardian_finds_nothing() -> None:
+    found = {
+        "response": {
+            "results": [
+                {
+                    "webTitle": "Example & Widgets sales rise",
+                    "webUrl": "https://t/1",
+                    "sectionId": "business",
+                    "fields": {},
+                }
+            ]
+        }
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "guardianapis" in request.url.host:
+            q = request.url.params["q"]
+            return httpx.Response(200, json=found if "&" in q else EMPTY_GUARDIAN)
+        return httpx.Response(200, json={"articles": []})
+
+    client, seen = _client(handler, key="k")
+    res = await client.search_news("EXAMPLE AND WIDGETS GROUP P.L.C.")
+    assert res.data and [a["title"] for a in res.data["articles"]] == [
+        "Example & Widgets sales rise"
+    ]
+    assert len(seen) == 2 and all("guardianapis" in u for u in seen)  # no GDELT call

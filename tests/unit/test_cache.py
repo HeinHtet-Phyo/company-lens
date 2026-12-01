@@ -81,3 +81,38 @@ async def test_independent_keys() -> None:
 
     assert await cache.get(key_a) == "value_a"
     assert await cache.get(key_b) == "value_b"
+
+
+@pytest.mark.asyncio
+async def test_expired_entries_are_evicted_without_being_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Stale entries for other keys are swept on the next write, not kept forever."""
+    import time
+
+    cache = InMemoryCache(ttl_seconds=10)
+    original = time.monotonic
+    for i in range(5):
+        await cache.set(("search_news", f"company{i}"), {"articles": []})
+    assert len(cache) == 5
+
+    monkeypatch.setattr(time, "monotonic", lambda: original() + 11.0)
+    await cache.set(("search_news", "fresh"), {"articles": []})
+    assert len(cache) == 1
+    assert await cache.get(("search_news", "fresh")) == {"articles": []}
+
+
+@pytest.mark.asyncio
+async def test_sweep_on_read_keeps_live_entries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A read also sweeps: expired entries go, unexpired ones stay."""
+    import time
+
+    cache = InMemoryCache(ttl_seconds=10, sweep_interval_s=1)
+    original = time.monotonic
+    await cache.set(("t", "old"), 1)
+    monkeypatch.setattr(time, "monotonic", lambda: original() + 6.0)
+    await cache.set(("t", "new"), 2)
+    monkeypatch.setattr(time, "monotonic", lambda: original() + 12.0)
+    assert await cache.get(("t", "unrelated")) is None
+    assert len(cache) == 1
+    assert await cache.get(("t", "new")) == 2

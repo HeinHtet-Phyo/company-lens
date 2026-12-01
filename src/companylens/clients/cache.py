@@ -12,22 +12,40 @@ import diskcache  # type: ignore[import-untyped]
 class InMemoryCache:
     """Asyncio-safe in-memory cache with TTL.
 
-    Keys are (tool_name, args_hash) tuples.
+    Keys are (tool_name, args_hash) tuples. Expired entries are evicted from the whole store
+    (at most once every ``sweep_interval_s``) on any read or write, not only when their own
+    key is read again, so entries for companies nobody asks about again do not linger.
     """
 
-    def __init__(self, ttl_seconds: int) -> None:
+    def __init__(self, ttl_seconds: int, sweep_interval_s: float = 60.0) -> None:
         self._ttl = ttl_seconds
         self._store: dict[tuple[str, str], tuple[Any, float]] = {}
         self._lock = asyncio.Lock()
+        self._sweep_every = min(float(ttl_seconds), sweep_interval_s)
+        self._next_sweep = time.monotonic() + self._sweep_every
+
+    def __len__(self) -> int:
+        """Number of stored entries, including any expired ones not yet swept."""
+        return len(self._store)
+
+    def _sweep(self, now: float) -> None:
+        """Drop every expired entry, at most once per sweep interval. Call with the lock held."""
+        if now < self._next_sweep:
+            return
+        self._next_sweep = now + self._sweep_every
+        for key in [k for k, (_, expires_at) in self._store.items() if now > expires_at]:
+            del self._store[key]
 
     async def get(self, key: tuple[str, str]) -> Any | None:
         """Return cached value or None if missing/expired."""
         async with self._lock:
+            now = time.monotonic()
+            self._sweep(now)
             entry = self._store.get(key)
             if entry is None:
                 return None
             value, expires_at = entry
-            if time.monotonic() > expires_at:
+            if now > expires_at:
                 del self._store[key]
                 return None
             return value
@@ -35,7 +53,9 @@ class InMemoryCache:
     async def set(self, key: tuple[str, str], value: Any) -> None:
         """Store a value with TTL."""
         async with self._lock:
-            self._store[key] = (value, time.monotonic() + self._ttl)
+            now = time.monotonic()
+            self._sweep(now)
+            self._store[key] = (value, now + self._ttl)
 
 
 class DiskCache:
