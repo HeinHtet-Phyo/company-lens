@@ -13,6 +13,7 @@ from companylens.clients.filings import describe
 from companylens.clients.ratelimit import RateLimiter
 from companylens.config import get_settings
 from companylens.models import ToolResult
+from companylens.privacy import is_legal_suffix
 
 _CH_BASE = "https://api.company-information.service.gov.uk"
 _CH_PROFILE_BASE = "https://find-and-update.company-information.service.gov.uk/company"
@@ -60,16 +61,99 @@ _UK = re.compile(
 MAX_CHARGE_DETAIL = 20
 
 
-# The register's lender field often carries an address, which may be a person's home.
+# The register's lender field often carries an address, which may be a person's home. Only
+# recognisable address starts cut the entry; "(UK)" and numbers inside a company name stay.
 _ADDRESS_STARTS = re.compile(
-    r",|\(|;|\s(?=\d+[A-Za-z]?[ ,-])|\s(?:of|at)\s(?=\d)|\swhose\b|\swith its\b|\sc/o\b",
+    r";|\s+c/o\b|\s+care\s+of\b|\s+whose\b|\s+with\s+its\b|\s+(?:of|at)\s+(?=\d|flats?\b|"
+    r"units?\b|apartment\b|suite\b)|\s+(?:flats?|units?|apartment|suite)\s+\d"
+    r"|\s+(?:registered|incorporated|company)\s+(?:office|number|no\b|in\b)",
     re.I,
+)
+_POSTCODE = re.compile(r"\s+[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b", re.I)
+_HOUSE_NUMBER = re.compile(r"\s+\d")
+_STREET = re.compile(
+    r"\b(?:road|rd|street|st|lane|avenue|ave|close|drive|way|place|court|crescent|gardens|"
+    r"terrace|square|grove|mews|row|walk|hill|park|rise|view|green|cottage|farm|house)\b",
+    re.I,
+)
+# What may follow a comma inside a name: "Bank of America, N.A.", "Example, Inc."
+_COMMA_SUFFIX = re.compile(r"\s*(?:[\w.]+\s*){1,2}$")
+# Parenthesised parts kept inside a name: "Santander (UK) PLC", "Example (No. 2) Limited".
+_KEPT_PAREN = re.compile(
+    r"\((?:u\.?k\.?|gb|great britain|england|scotland|wales|northern ireland|ireland|europe|"
+    r"jersey|guernsey|isle of man|international|holdings|nominees|trustees?|no\.?\s*\d+|\d{1,3}|"
+    r"[a-z]{1,3}\d{1,3})"
+    r"\)",
+    re.I,
+)
+_ROLE_AFTER = re.compile(
+    r"\s+(?:as|acting|for\s+itself|for\s+and|on\s+behalf|not\s+in|in\s+its)\b", re.I
 )
 
 
+def _cut_commas_and_brackets(entry: str) -> str:
+    """The entry up to the first comma or bracket that is not part of a name."""
+    out = ""
+    rest = entry
+    while rest:
+        m = re.search(r"[,(]", rest)
+        if not m:
+            return out + rest
+        head, tail = rest[: m.start()], rest[m.start() :]
+        out += head
+        if tail[0] == "(":
+            kept = _KEPT_PAREN.match(tail)
+            if not kept:
+                return out
+            out += kept.group(0)
+            rest = tail[kept.end() :]
+            continue
+        nxt = tail[1:].split(",", 1)[0]
+        if not nxt.strip() or not _COMMA_SUFFIX.fullmatch(nxt):
+            return out
+        tokens = nxt.split()
+        if not all(is_legal_suffix(t) for t in tokens) and nxt.strip().lower() not in (
+            "national association",
+        ):
+            return out
+        out += "," + nxt
+        rest = tail[1 + len(nxt) :]
+    return out
+
+
 def _name_only(entry: str) -> str:
-    """The name at the start of a "persons entitled" entry, without any address."""
-    return _ADDRESS_STARTS.split(entry.strip())[0].strip()
+    """The name at the start of a "persons entitled" entry, without any address.
+
+    Cuts at recognisable address starts (postcode, house number, "of 12 ...", "whose
+    registered office", ", 45 Some Street", "c/o"). Numbers and "(UK)" inside a name that
+    ends in a legal form ("Huk 128 Limited", "Santander (UK) PLC") are kept.
+    """
+    text = " ".join(entry.split())
+    text = _ADDRESS_STARTS.split(text, maxsplit=1)[0]
+    text = _cut_commas_and_brackets(text).strip()
+    tokens = text.split(" ")
+    if not any(ch.isdigit() for ch in text):
+        return text.strip(" ,-")
+    # A name ending in a legal form keeps everything up to that form, digits included,
+    # provided only an address (a number or postcode) or role wording follows it.
+    for i in range(len(tokens) - 1, 0, -1):
+        if not is_legal_suffix(tokens[i]):
+            continue
+        name = " ".join(tokens[: i + 1])
+        after = " " + " ".join(tokens[i + 1 :]) if i + 1 < len(tokens) else ""
+        if not after or _HOUSE_NUMBER.match(after) or _POSTCODE.match(after):
+            return name.strip(" ,-")
+        if _ROLE_AFTER.match(after) and not _HOUSE_NUMBER.search(after):
+            return text.strip(" ,-")
+    cuts = [m.start() for m in (_HOUSE_NUMBER.search(text), _POSTCODE.search(text)) if m]
+    if _POSTCODE.search(text):
+        # No house number: the street name starts one word before "Road", "Street", ...
+        for m in _STREET.finditer(text):
+            before = text[: m.start()].rstrip().rsplit(" ", 1)[0]
+            if len(before.split()) >= 2 and m.start() > 0:
+                cuts.append(len(before))
+                break
+    return text[: min(cuts)].strip(" ,-") if cuts else text.strip(" ,-")
 
 
 def _psc_kind(kind: str) -> str:
