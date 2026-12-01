@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -167,9 +168,12 @@ def test_partial_check_and_outage_are_named() -> None:
              {"articles": [], "checked": ["The Guardian"], "failed": {"GDELT": "HTTP 429"}})
     )  # fmt: skip
     assert partial.status == "none"
-    assert "GDELT: HTTP 429" in news_limitations(partial)[0]
+    assert partial.failed == ["GDELT: HTTP 429"]  # the page shows the name, the log all of it
+    assert "GDELT could not be used" in news_limitations(partial)[0]
+    assert "429" not in news_limitations(partial)[0]
     down = _res("search_news", None, "GDELT: HTTP 429; The Guardian: HTTP 500")
     assert _news(down).status == "unavailable" and news_limitations(_news(down)) == []
+    assert _news(down).failed == ["GDELT: HTTP 429", "The Guardian: HTTP 500"]
     assert limitation_for(down).startswith("News service unavailable (GDELT: HTTP 429")
 
 
@@ -190,3 +194,321 @@ def test_r12_needs_two_changes_within_three_years() -> None:
     both = assess_risk(PROFILE, None, None, None, None, None, {}).red_flags
     levels = {f.rule_id: str(f.severity) for f in both}
     assert levels == {"R11": "info", "R12": "warning"}
+
+
+# ---------------------------------------------------------------------------
+# Plain-English report: glance, fact rows, flags, glossary, limitations
+# ---------------------------------------------------------------------------
+
+OFFICERS: dict[str, Any] = {"active_directors": 3, "resignations_last_12m": 2}
+SANCTIONS_CLEAR: dict[str, Any] = {
+    "possible_match": False,
+    "matches": [],
+    "list_published": "2026-11-20",
+    "stale": False,
+}
+CLEAN_PROFILE: dict[str, Any] = {
+    "status": "active",
+    "date_of_creation": "2015-02-03",
+    "sic_codes": ["62012"],
+    "accounts": {"next_due": "2027-06-30", "overdue": False},
+    "confirmation_statement": {"overdue": False},
+    "confirmation_next_due": "2027-02-17",
+    "last_accounts_type": "small",
+    "previous_company_names": [],
+}
+
+
+def _plain(
+    profile: dict[str, Any] | None = None,
+    officers: dict[str, Any] | None = None,
+    psc: dict[str, Any] | None = None,
+    charges: dict[str, Any] | None = None,
+    insolvency: dict[str, Any] | None = None,
+    sanctions: dict[str, Any] | None = None,
+    extra: list[ToolResult] | None = None,
+) -> Any:
+    pairs = [
+        ("get_company_profile", profile),
+        ("get_officers", officers),
+        ("get_psc", psc),
+        ("get_charges", charges),
+        ("get_insolvency", insolvency),
+        ("check_sanctions", sanctions),
+    ]
+    results = [_res(t, d) for t, d in pairs if d is not None] + (extra or [])
+    ids = {r.tool: f"e{i}" for i, r in enumerate(results, 1)}
+    rule_ids = {
+        "R1": "e1", "R2": "e1", "R3": "e1", "R4": ids.get("get_charges", ""),
+        "R7": ids.get("get_officers", ""), "R11": "e1", "R12": "e1",
+        "R10": ids.get("check_sanctions", ""),
+    }  # fmt: skip
+    risk = assess_risk(
+        profile, officers, psc, charges, insolvency, None,
+        {k: v for k, v in rule_ids.items() if v}, sanctions_data=sanctions,
+        missing_core=[t for t, d in pairs if d is None and t in
+                      ("get_company_profile", "get_charges", "get_insolvency", "check_sanctions")],
+    )  # fmt: skip
+    details = build_details("01234567", results, ids, risk.red_flags, today=TODAY)
+    return details, risk
+
+
+def _rows(details: Any) -> dict[str, Any]:
+    return {r.key: r for r in details.facts}
+
+
+def _all_text(details: Any) -> str:
+    parts = [details.glance.verdict]
+    for r in details.facts:
+        parts += [r.label, r.value, r.detail or ""]
+    for f in details.flags:
+        parts += [f.title, f.what, f.why, f.next_step]
+    return "\n".join(parts)
+
+
+def _full(**over: Any) -> tuple[Any, Any]:
+    base: dict[str, Any] = {
+        "profile": CLEAN_PROFILE,
+        "officers": {"active_directors": 2, "resignations_last_12m": 0},
+        "psc": {"controllers": []},
+        "charges": {"total": 0, "outstanding": 0, "satisfied": 0, "outstanding_detail": []},
+        "insolvency": {"cases": []},
+        "sanctions": SANCTIONS_CLEAR,
+    }
+    return _plain(**{**base, **over})  # type: ignore[no-any-return]
+
+
+def test_format_date_and_status_words() -> None:
+    from companylens.agent.details import format_date, plain_status
+
+    assert format_date("2015-02-03") == "3 Feb 2015"
+    assert format_date("2026-11-20T10:00:00") == "20 Nov 2026"
+    assert format_date("") is None and format_date(None) is None and format_date("x") is None
+    assert plain_status("liquidation") == "in liquidation"
+    assert plain_status("administration") == "in administration"
+    assert plain_status("dissolved") == "dissolved"
+    assert plain_status("some-new-status") == "some new status"
+
+
+def test_fact_rows_order_labels_and_formatting() -> None:
+    d, _ = _full()
+    rows = _rows(d)
+    assert list(rows) == [
+        "what_they_do", "status_age", "accounts", "confirmation", "secured_loans", "directors",
+        "owners", "insolvency", "sanctions", "previous_names", "accounts_type",
+    ]  # fmt: skip
+    assert rows["what_they_do"].value == "Business and domestic software development"
+    assert rows["what_they_do"].detail == "SIC 62012" and rows["what_they_do"].term == "sic"
+    assert rows["status_age"].value == "Active · 11 years, since Feb 2015"
+    assert rows["status_age"].detail == "Incorporated 3 Feb 2015"
+    assert rows["accounts"].value == "Yes" and rows["accounts"].detail == "Next due 30 Jun 2027"
+    assert rows["confirmation"].value == "Yes"
+    assert rows["confirmation"].term == "confirmation_statement"
+    assert rows["secured_loans"].value == "None"
+    assert rows["secured_loans"].detail == "No charges ever registered"
+    assert rows["directors"].value == "2 now · 0 left in the last 12 months"
+    assert rows["owners"].value == "None registered"
+    assert rows["insolvency"].value == "None recorded" and rows["insolvency"].status == "ok"
+    assert rows["sanctions"].value == "No match" and rows["sanctions"].status == "ok"
+    assert rows["sanctions"].detail == "List published 20 Nov 2026"
+    assert rows["previous_names"].value == "None"
+    assert rows["accounts_type"].value == "Small company accounts"
+    assert all(r.evidence_ids for r in d.facts)
+    assert all(r.status in {"ok", "warn", "bad", "info", "unknown"} for r in d.facts)
+
+
+def test_clean_company_is_low_with_no_flags() -> None:
+    d, risk = _full()
+    assert str(risk.risk_level) == "Low" and d.flags == []
+    assert d.glance.verdict == "Low risk: no warning signs found in the checks that ran"
+    assert d.glance.facts == ["status_age", "accounts", "secured_loans"]
+
+
+def test_low_with_only_info_flags_names_them() -> None:
+    d, risk = _full(profile={**CLEAN_PROFILE, "last_accounts_type": "dormant"})
+    assert str(risk.risk_level) == "Low"
+    assert d.glance.verdict == "Low risk: no warning signs, only 1 note - it looks dormant"
+    assert _rows(d)["accounts_type"].term == "dormant"
+
+
+def test_medium_verdict_orders_by_severity_and_names_things() -> None:
+    charges = {"total": 3, "outstanding": 1, "satisfied": 2,
+               "outstanding_detail": [{"created_on": "2024-01-05",
+                                       "persons_entitled": ["Example Bank PLC"]}]}  # fmt: skip
+    d, risk = _full(charges=charges, officers=OFFICERS)
+    assert str(risk.risk_level) == "Medium"
+    assert d.glance.verdict == (
+        "Medium risk: 2 things to check - unpaid secured loans and several director resignations"
+    )
+    rows = _rows(d)
+    assert rows["secured_loans"].value == "1 unpaid - Example Bank PLC"
+    assert rows["secured_loans"].detail == "3 charges registered in total"
+    assert rows["secured_loans"].status == rows["directors"].status == "warn"
+    assert d.glance.facts == ["secured_loans", "directors", "status_age"]
+    assert [f.rule_id for f in d.flags] == ["R4", "R7"]
+
+
+def test_more_than_three_flags_says_and_n_more() -> None:
+    profile = {**CLEAN_PROFILE, "status": "liquidation", "last_accounts_type": "dormant",
+               "accounts": {"next_due": "2025-06-30", "overdue": True},
+               "confirmation_statement": {"overdue": True}}  # fmt: skip
+    d, risk = _full(profile=profile, officers=OFFICERS)
+    assert str(risk.risk_level) == "High"
+    assert d.glance.verdict == (
+        "High risk: 5 things to check - the company is in liquidation, overdue accounts, "
+        "an overdue confirmation statement and 2 more"
+    )
+    assert d.flags[0].rule_id == "R3" and d.flags[0].status == "bad"
+    assert d.flags[0].title == "The company is in liquidation"
+    assert _rows(d)["accounts"].value == "No, overdue since 30 Jun 2025"
+    assert _rows(d)["accounts"].status == "warn"
+    assert d.glance.facts[0] == "status_age"
+
+
+def test_r3_uses_the_real_status() -> None:
+    for status, words in (("dissolved", "dissolved"), ("administration", "in administration")):
+        d, _ = _full(profile={**CLEAN_PROFILE, "status": status})
+        assert f"the company is {words}" in d.glance.verdict
+        assert _rows(d)["status_age"].value.startswith(words[:1].upper() + words[1:])
+        assert _rows(d)["status_age"].status == "bad"
+
+
+def test_incomplete_names_missing_checks_in_plain_words() -> None:
+    d, risk = _plain(profile=CLEAN_PROFILE, charges={"total": 0, "outstanding": 0})
+    assert str(risk.risk_level) == "Incomplete"
+    assert d.glance.verdict == (
+        "Not rated: some essential checks did not complete "
+        "(insolvency records and the sanctions screening)"
+    )
+
+
+def test_checks_that_did_not_run_are_not_checked_never_no_or_zero() -> None:
+    d, _ = _plain()
+    for row in d.facts:
+        assert row.status == "unknown" and row.value == "Not checked", row.key
+        assert row.evidence_ids == []
+    assert d.flags == []
+    assert d.glance.verdict.startswith("Not rated")
+
+
+def test_empty_states_no_owners_no_charges() -> None:
+    d, _ = _full(psc={"controllers": []}, charges={"total": 0, "outstanding": 0})
+    rows = _rows(d)
+    assert rows["owners"].value == "None registered" and rows["owners"].detail is None
+    assert rows["secured_loans"].value == "None" and rows["secured_loans"].status == "ok"
+
+
+def test_owners_row_names_companies_but_never_individuals() -> None:
+    d, _ = _full(psc=PSC)
+    row = _rows(d)["owners"]
+    assert row.value == "2 - Example Holdings Ltd and 1 individual or other owner"
+    assert row.detail == "Example Holdings Ltd: Voting rights: 25-50%"
+    assert row.term == "psc"
+
+
+def test_individual_names_never_in_glance_facts_or_flags() -> None:
+    sanctions = {**SANCTIONS_CLEAR, "possible_match": True,
+                 "matches": [{"listed_name": "Ms Example Person", "score": 0.95}]}  # fmt: skip
+    d, _ = _full(psc=PSC, charges=CHARGES, sanctions=sanctions)
+    text = _all_text(d)
+    assert "Example Person" not in text and "Lender Person" not in text
+    assert "Example Holdings Ltd" in text and "Example Bank PLC" in text
+
+
+def test_sanctions_possible_match_is_bad_and_links_to_gov_uk() -> None:
+    sanctions = {**SANCTIONS_CLEAR, "possible_match": True, "matches": [{"score": 0.95}]}
+    d, risk = _full(sanctions=sanctions)
+    assert str(risk.risk_level) == "High"
+    row = _rows(d)["sanctions"]
+    assert row.value == "Possible match - needs human review" and row.status == "bad"
+    flag = d.flags[0]
+    assert flag.rule_id == "R10" and flag.link.startswith("https://www.gov.uk/")
+    assert flag.term == "sanctions_match" and "not proof" in flag.what
+    assert d.glance.verdict == "High risk: 1 thing to check - a possible sanctions match"
+
+
+def test_plain_flags_have_every_part_and_no_codes() -> None:
+    profile = {**CLEAN_PROFILE, "accounts": {"next_due": "2025-06-30", "overdue": True}}
+    d, _ = _full(profile=profile, charges=CHARGES, officers=OFFICERS)
+    for f in d.flags:
+        assert f.title and f.what and f.why and f.next_step and f.link
+        assert f.evidence_ids
+        for text in (f.title, f.what, f.why):
+            assert not re.search(r"\bR\d+\b|HTTP|get_", text)
+    assert d.flags[0].link.endswith("/01234567/filing-history")
+    assert "30 Jun 2025" in d.flags[0].what
+    assert {f.term for f in d.flags} <= set(d.glossary) | {None}
+
+
+def test_glossary_covers_every_term_used() -> None:
+    d, _ = _full(psc=PSC, charges=CHARGES)
+    assert set(d.glossary) == {
+        "charge", "psc", "confirmation_statement", "dormant", "sic", "sanctions_match",
+        "insolvency",
+    }  # fmt: skip
+    used = {r.term for r in d.facts} | {f.term for f in d.flags}
+    assert used - {None} <= set(d.glossary)
+
+
+@pytest.mark.parametrize(
+    ("raw", "plain"),
+    [
+        ("Check not performed: get_insolvency.", "We did not check the insolvency records."),
+        ("get_charges unavailable: HTTP 429",
+         "We could not check the secured loans (charges) register: the service was busy and "
+         "asked us to slow down."),
+        ("get_officers unavailable: ConnectTimeout: timed out",
+         "We could not check the list of directors: the service took too long to answer."),
+        ("News service unavailable (GDELT: HTTP 429; The Guardian: HTTP 500).",
+         "News could not be checked: GDELT could not be used (the service was busy and asked us "
+         "to slow down); the Guardian could not be used (the service had a problem on its "
+         "side)."),
+        ("search_news unavailable: skipped by user (not approved)",
+         "News was not searched because you chose to skip it."),
+        ("Run stopped early: step_limit.",
+         "The research stopped early because it reached its step limit, so some checks may be "
+         "missing."),
+        ("Sanctions screening used an out-of-date copy of the list (published 2026-10-01).",
+         "The sanctions screening used an out-of-date copy of the list (published 1 Oct 2026)."),
+    ],
+)  # fmt: skip
+def test_limitations_are_plain(raw: str, plain: str) -> None:
+    from companylens.agent.details import plain_limitation
+
+    assert plain_limitation(raw) == plain
+
+
+def test_finalise_sets_verdict_and_plain_limitations() -> None:
+    from companylens.agent.details import finalise_details
+
+    d, _ = _full()
+    raw = [
+        "Check not performed: check_sanctions.",
+        "check_fca_register unavailable: RuntimeError: boom HTTP 503",
+        "FCA Register check not performed: FCA API credentials are not configured, so "
+        "regulatory standing (rule R8) is not assessed.",
+        "Check not performed: check_sanctions.",
+    ]
+    finalise_details(d, "Example Ltd", "Incomplete", raw)
+    assert d.glance.verdict.startswith("Not rated")
+    assert len(d.limitations) == 3
+    for text in d.limitations:
+        assert not re.search(r"HTTP|\d{3}|Error|Timeout|check_|get_|search_|R8", text), text
+    finalise_details(d, "Example Ltd", "Low", [])
+    assert d.glance.verdict.startswith("Low risk") and d.limitations == []
+
+
+def test_backup_failure_is_not_a_limitation() -> None:
+    news = _news(
+        _res("search_news",
+             {"articles": [], "checked": ["The Guardian"], "failed": {},
+              "backup_failed": {"GDELT": "HTTP 429"}})
+    )  # fmt: skip
+    assert news.status == "none" and news.failed == [] and news_limitations(news) == []
+    partial = _news(
+        _res("search_news",
+             {"articles": [], "checked": ["GDELT"],
+              "failed": {"The Guardian": "ConnectTimeout: x"}})
+    )  # fmt: skip
+    text = news_limitations(partial)[0]
+    assert "the Guardian could not be used" in text and "Timeout" not in text

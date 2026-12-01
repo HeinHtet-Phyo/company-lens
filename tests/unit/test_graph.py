@@ -440,3 +440,11 @@ async def test_upstream_failure_is_an_error_not_not_found() -> None:
     )
     resp = await _agent(FakeLLM([]), reg).run("Acme Ltd")
     assert resp.type == "error" and resp.message is not None and "not a 'not found'" in resp.message
+
+
+async def test_switched_off_lookup_is_not_put_up_for_approval() -> None:
+    calls: list[str] = []
+    agent = _gated_agent(_approval_llm(), _news_registry(calls), [])
+    agent.unsent_lookups = frozenset({"search_news"})
+    done = await agent.run("01234567", "run-off")
+    assert done.type == "report" and "search_news" in calls

@@ -65,8 +65,15 @@ def _make_agent(
     config = AGENT_CONFIGS[config_name]
     if config_name not in _llms:
         _llms[config_name] = LLMClient(config, _settings)
+    fca_off = not (_settings.fca_api_key and _settings.fca_api_email)
     return CompanyAgent(
-        _get_registry(), _llms[config_name], config, _tracer, on_event, require_approval
+        _get_registry(),
+        _llms[config_name],
+        config,
+        _tracer,
+        on_event,
+        require_approval,
+        frozenset({"check_fca_register"}) if fca_off else frozenset(),
     )
 
 

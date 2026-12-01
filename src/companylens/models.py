@@ -139,10 +139,48 @@ class NewsSection(BaseModel):
     evidence_ids: list[str] = Field(default_factory=list)
 
 
+class Glance(BaseModel):
+    """The "At a glance" card."""
+
+    verdict: str  # one plain sentence built from the triggered rules
+    facts: list[str] = Field(default_factory=list)  # keys of the three most important FactRows
+
+
+class FactRow(BaseModel):
+    """One human-labelled fact."""
+
+    key: str  # stable id, e.g. "accounts"
+    label: str
+    value: str
+    status: str = "info"  # "ok" | "warn" | "bad" | "info" | "unknown"
+    detail: str | None = None  # small grey text, e.g. a SIC code or a due date
+    term: str | None = None  # glossary key for a tooltip
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class PlainFlag(BaseModel):
+    """A red flag in plain English."""
+
+    rule_id: str
+    title: str
+    status: str  # "bad" (high) | "warn" (warning) | "info"
+    what: str  # what was found
+    why: str  # why it matters
+    next_step: str
+    link: str
+    term: str | None = None
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
 class ReportDetails(BaseModel):
     """Deterministic company details; nothing here is written by a model."""
 
     companies_house_url: str
+    glance: Glance | None = None
+    facts: list[FactRow] = Field(default_factory=list)
+    flags: list[PlainFlag] = Field(default_factory=list)
+    glossary: dict[str, str] = Field(default_factory=dict)  # term key -> plain definition
+    limitations: list[str] = Field(default_factory=list)  # plain words, no error codes
     checklist: list[RuleCheck] = Field(default_factory=list)
     activities: list[DetailItem] = Field(default_factory=list)
     key_dates: list[DetailItem] = Field(default_factory=list)

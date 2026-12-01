@@ -24,7 +24,7 @@ from companylens.agent.baseline import (
 )
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
-from companylens.agent.details import build_details, news_limitations
+from companylens.agent.details import build_details, finalise_details, news_limitations
 from companylens.agent.guards import AgentGuards, GuardConfig
 from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
@@ -116,9 +116,12 @@ class CompanyAgent:
         tracer: Tracer,
         on_event: Callable[[dict[str, Any]], Awaitable[None]] | None = None,
         require_approval: bool = False,
+        unsent_lookups: frozenset[str] = frozenset(),
     ) -> None:
         self.on_event = on_event
         self.require_approval = require_approval
+        # Lookups that are switched off send nothing, so there is nothing to approve.
+        self.unsent_lookups = unsent_lookups
         self.registry = registry
         self.llm = llm
         self.config = config
@@ -210,8 +213,9 @@ class CompanyAgent:
         if out.get("upstream_error"):
             return AgentResponse(
                 type="error",
-                message="Companies House could not be queried "
-                f"({out['upstream_error']}). This is not a 'not found'; please try again later.",
+                # The technical cause is in the activity log; the main view stays plain.
+                message="Companies House did not respond. This is not a 'not found': the "
+                "company may well exist. Please try again in a minute.",
             )
         if out.get("needs_clarification"):
             return AgentResponse(
@@ -476,7 +480,11 @@ class CompanyAgent:
         pending = state["pending_calls"]
         if not pending:
             return {}
-        gated = [p for p in pending if p["name"] in APPROVAL_TOOLS]
+        gated = [
+            p
+            for p in pending
+            if p["name"] in APPROVAL_TOOLS and p["name"] not in self.unsent_lookups
+        ]
         skipped: list[str] = []
         replies: list[dict[str, Any]] = []
         skipped_results: list[ToolResult] = []
@@ -503,7 +511,7 @@ class CompanyAgent:
                             error="skipped by user (not approved)",
                         )
                     )
-                pending = [p for p in pending if p["name"] not in APPROVAL_TOOLS]
+                pending = [p for p in pending if p not in gated]
         results = await asyncio.gather(*(self._tool(p["name"], **p["args"]) for p in pending))
         for p, res in zip(pending, results, strict=True):
             replies.append(self._tool_msg(p["id"], _wrap(res)))
@@ -656,4 +664,5 @@ class CompanyAgent:
         report = apply_gate(report)
         report.details = build_details(number, everything, ev_by_tool, report.red_flags)
         report.limitations.extend(news_limitations(report.details.news))
+        finalise_details(report.details, report.company.name, report.risk_level, report.limitations)
         return {"report": report}

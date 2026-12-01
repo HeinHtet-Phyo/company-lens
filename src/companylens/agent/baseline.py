@@ -10,7 +10,7 @@ from typing import Any
 
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
-from companylens.agent.details import build_details, news_limitations
+from companylens.agent.details import build_details, finalise_details, news_limitations
 from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
 from companylens.config import AgentConfig
@@ -446,5 +446,6 @@ async def run_baseline(
         company_number, [r for _, r in results], ev_by_tool, report.red_flags
     )
     report.limitations.extend(news_limitations(report.details.news))
+    finalise_details(report.details, report.company.name, report.risk_level, report.limitations)
     tracer.end_trace(trace_id, {"risk_level": str(report.risk_level), "cost_gbp": total_cost_gbp})
     return report

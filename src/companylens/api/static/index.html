@@ -5,145 +5,263 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CompanyLens — first-pass UK company check</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#16202a; --mute:#5c6975; --line:#e2e6ea; --accent:#1f5fbf;
-          --low:#1b7f4b; --med:#b86e00; --high:#b3261e; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  main { max-width:900px; margin:0 auto; padding:24px 16px 80px; }
-  h1 { font-size:26px; margin:0 0 4px; } .sub { color:var(--mute); margin:0 0 20px; }
-  form { display:flex; gap:8px; } input[type=text] { flex:1; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:8px; min-width:0; }
-  button { padding:10px 16px; font-size:15px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#16202a; --mute:#5a6672; --line:#e1e5ea; --accent:#1f5fbf; --accent-bg:#eaf0fa;
+          --ok:#1b7a48; --ok-bg:#e6f4ec; --warn:#8a5300; --warn-bg:#fff4e0; --warn-line:#f0c46c;
+          --bad:#b3261e; --bad-bg:#fdecea; --info:#2c5a8c; --info-bg:#e9f0f8; --unk:#566270; --unk-bg:#eef0f3; }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); overflow-wrap:anywhere; }
+  main { max-width:880px; margin:0 auto; padding:24px 16px 64px; }
+  a { color:var(--accent); }
+  :focus-visible { outline:3px solid #7aa7ef; outline-offset:2px; border-radius:4px; }
+  h1 { font-size:26px; margin:0 0 4px; } .sub { color:var(--mute); margin:0 0 16px; }
+  form { display:flex; gap:8px; }
+  input[type=text] { flex:1; padding:12px; font-size:16px; border:1px solid #c9d0d8; border-radius:8px; min-width:0; background:#fff; color:var(--ink); }
+  button { padding:10px 16px; font:inherit; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
   button:disabled { opacity:.5; cursor:default; }
-  .chips { margin:10px 0 20px; display:flex; flex-wrap:wrap; gap:6px; }
-  .chip { background:#eaf0fa; color:var(--accent); padding:4px 10px; font-size:13px; border-radius:99px; cursor:pointer; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin:14px 0; }
-  .card h2 { font-size:16px; margin:0 0 10px; }
-  #timeline div { font-size:13px; color:var(--mute); padding:2px 0; font-family:ui-monospace,Menlo,monospace; word-break:break-word; }
-  #timeline .ok::before { content:"✓ "; color:var(--low);} #timeline .bad::before { content:"✗ "; color:var(--high);}
-  #timeline .run::before { content:"… ";}
-  .badge { display:inline-block; padding:4px 12px; border-radius:99px; color:#fff; font-weight:600; }
-  .Low{background:var(--low)} .Medium{background:var(--med)} .High{background:var(--high)} .Incomplete{background:#5b6b7c}
-  .head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
-  table { width:100%; border-collapse:collapse; } td { padding:5px 6px; border-top:1px solid var(--line); vertical-align:top; word-break:break-word; }
+  button.ghost { background:#fff; color:var(--accent); border:1px solid #bfd0ea; }
+  .askme { display:flex; gap:8px; align-items:flex-start; color:var(--mute); font-size:14px; margin:10px 0 0; }
+  .askme input { margin-top:4px; }
+  .chips { margin:12px 0 18px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .chips .lbl { font-size:13px; color:var(--mute); margin-right:2px; }
+  .chip { background:var(--accent-bg); color:var(--accent); padding:5px 11px; font-size:13px; border-radius:99px; border:1px solid transparent; }
+  .chip b { font-weight:600; color:var(--ink); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin:14px 0; }
+  .card > h2, .sec-title { font-size:17px; margin:0 0 12px; }
+  .mute { color:var(--mute); font-size:13px; }
+  .small { font-size:12px; color:var(--mute); }
+  ul.plain { margin:0; padding-left:20px; } ul.plain li { margin:4px 0; }
+  sup a { text-decoration:none; font-size:11px; padding:0 1px; }
+
+  /* progress + errors */
+  .progress { display:flex; gap:12px; align-items:center; }
+  .spin { width:18px; height:18px; flex:none; border:3px solid var(--accent-bg); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation:none; } }
+  .notice { border-radius:12px; padding:16px 18px; margin:14px 0; border:1px solid var(--line); background:#fff; }
+  .notice h2 { font-size:17px; margin:0 0 6px; }
+  .notice p { margin:0; }
+  .notice.bad { background:var(--bad-bg); border-color:#f1b8b2; }
+  .notice.warn { background:var(--warn-bg); border-color:var(--warn-line); }
+
+  /* at a glance */
+  .glance { border-width:2px; }
+  .glance-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+  .glance h2 { font-size:22px; margin:0; line-height:1.25; }
+  .eyebrow { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 4px; font-weight:600; }
+  .badge { display:inline-flex; gap:6px; align-items:center; padding:6px 14px; border-radius:99px; color:#fff; font-weight:700; font-size:15px; white-space:nowrap; }
+  .Low{background:var(--ok)} .Medium{background:#a05f00} .High{background:var(--bad)} .Incomplete{background:#5b6b7c}
+  .glance.Low-b{border-color:#9fd1b4} .glance.Medium-b{border-color:#efc27a} .glance.High-b{border-color:#efa59f} .glance.Incomplete-b{border-color:#c3ccd6}
+  .verdict { font-size:17px; margin:12px 0 14px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px; margin:0 0 14px; padding:0; list-style:none; }
+  .tile { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fbfcfd; }
+  .tile .k { font-size:13px; color:var(--mute); }
+  .tile .v { font-weight:600; margin:2px 0 6px; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .actions a.btn { display:inline-block; padding:9px 14px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; }
+  .actions button { padding:9px 14px; }
+  .fetched { margin-top:10px; }
+
+  /* status pills: always icon + word */
+  .st { display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:99px; font-size:13px; font-weight:600; white-space:nowrap; border:1px solid transparent; }
+  .st i { font-style:normal; font-weight:800; }
+  .st-ok { color:var(--ok); background:var(--ok-bg); } .st-warn { color:var(--warn); background:var(--warn-bg); border-color:var(--warn-line); }
+  .st-bad { color:var(--bad); background:var(--bad-bg); } .st-info { color:var(--info); background:var(--info-bg); }
+  .st-unknown { color:var(--unk); background:var(--unk-bg); }
+
+  /* red flags */
+  .flag { border:1px solid var(--line); border-left:5px solid var(--warn-line); border-radius:10px; padding:12px 14px; margin:10px 0; }
+  .flag.bad { border-left-color:var(--bad); } .flag.info { border-left-color:#8fb0d6; }
+  .flag h3 { font-size:16px; margin:0; line-height:1.6; }
+  .flag h3 .st { margin-right:6px; vertical-align:1px; }
+  .flag p { margin:6px 0 0; }
+  .flag .lab { font-weight:600; }
+  .rid { font-size:11px; color:var(--mute); font-weight:400; }
+  .good { display:flex; gap:10px; align-items:flex-start; }
+
+  /* key facts */
+  .facts { list-style:none; margin:0; padding:0; }
+  .facts li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) 124px; gap:4px 14px; padding:10px 0; border-top:1px solid var(--line); align-items:start; }
+  .facts li:first-child { border-top:0; }
+  .facts .label { color:var(--mute); }
+  .facts .detail { display:block; font-size:13px; color:var(--mute); }
+  .facts .stc { justify-self:end; }
+  .tip { display:inline; }
+  .tip summary { display:inline-flex; align-items:center; justify-content:center; min-width:24px; min-height:24px; list-style:none; cursor:pointer; color:var(--accent); font-size:14px; font-weight:400; border-radius:50%; vertical-align:middle; }
+  .tip summary::-webkit-details-marker { display:none; }
+  .tip[open] .tipbody { display:block; }
+  .tipbody { font-weight:400; line-height:1.45; margin:6px 0 2px; padding:8px 10px; font-size:13px; color:var(--ink); background:var(--info-bg); border-radius:8px; }
+
+  /* news */
+  .news li { margin:8px 0; }
+  .news .by { font-size:13px; font-weight:600; margin:10px 0 0; }
+  .newsnone { display:flex; gap:10px; align-items:flex-start; color:var(--ink); }
+  .newsnone .ic, .good .ic { flex:none; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; }
+  .newsnone .ic { background:var(--unk-bg); color:var(--unk); }
+  .good .ic { background:var(--ok-bg); color:var(--ok); }
+  .newswarn { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:10px; padding:10px 12px; color:#5c3a00; }
+  .newswarn b { color:#5c3a00; }
+
+  /* checklist */
+  .checks { list-style:none; margin:0; padding:0; }
+  .checks li { display:grid; grid-template-columns:118px minmax(0,1fr); gap:10px; padding:9px 0; border-top:1px solid var(--line); align-items:start; }
+  .checks li:first-child { border-top:0; }
+  .checks .t { font-weight:600; }
+
+  /* collapsibles */
+  details.fold { background:var(--card); border:1px solid var(--line); border-radius:12px; margin:14px 0; }
+  details.fold > summary { cursor:pointer; padding:14px 18px; font-weight:600; font-size:16px; }
+  details.fold > .body { padding:0 18px 16px; }
+  .sub-h { font-size:15px; margin:14px 0 6px; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:6px 6px; border-top:1px solid var(--line); vertical-align:top; }
   td:first-child { color:var(--mute); width:38%; }
-  .flag { border-left:4px solid var(--med); padding:4px 10px; margin:8px 0; background:#fafafa; }
-  .flag.high { border-color:var(--high);} .flag.info { border-color:#8a99a8; }
-  sup a { color:var(--accent); text-decoration:none; font-size:11px; }
-  details { margin:6px 0; } summary { cursor:pointer; word-break:break-word; }
-  .ex { font-size:13px; color:var(--mute); white-space:pre-wrap; word-break:break-word; }
-  .stats { color:var(--mute); font-size:13px; }
-  .err { background:#fdecea; border-color:#f3b6b0; color:#7a1812; }
+  .due { color:var(--warn); font-weight:600; }
+  .ev { margin:6px 0; } .ev summary { cursor:pointer; }
+  .ex { font-size:13px; color:var(--mute); white-space:pre-wrap; margin:4px 0 8px 16px; }
+  #timeline div { font-size:13px; color:var(--mute); padding:2px 0; font-family:ui-monospace,Menlo,monospace; }
+  #timeline .ok::before { content:"✓ "; color:var(--ok);} #timeline .bad::before { content:"✗ "; color:var(--bad);}
+  #timeline .run::before { content:"… ";}
+  #runstats { margin-top:8px; }
+  dl.gloss { margin:0; } dl.gloss dt { font-weight:600; margin-top:8px; } dl.gloss dd { margin:2px 0 0; color:var(--mute); }
+
   .opts button { display:block; width:100%; text-align:left; margin:6px 0; background:#fff; color:var(--ink); border:1px solid var(--line); }
+  #approval .row { display:flex; gap:8px; flex-wrap:wrap; }
+  #approval .row button { width:auto; display:inline-block; }
+  #approval button[data-a="1"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   footer { margin-top:32px; font-size:12px; color:var(--mute); }
-  .tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
-  .tools a { color:var(--accent); } .tools button { padding:6px 12px; font-size:14px; }
-  .mark { white-space:nowrap; font-weight:600; width:1%; }
-  .triggered .mark { color:var(--high);} .passed .mark { color:var(--low);} .not_checked .mark { color:var(--mute);}
-  .checks td:first-child { color:var(--ink); width:1%; } .mute { color:var(--mute); font-size:13px; }
-  .due { color:var(--med); font-weight:600; } .card ul { margin:0; padding-left:18px; }
-  .by { font-size:13px; font-weight:600; }
-  @media (max-width:520px){ td:first-child{width:45%} h1{font-size:22px} .checks td:first-child{width:1%} }
+
+  @media (max-width:560px) {
+    h1 { font-size:22px; } .glance h2 { font-size:20px; }
+    .facts li { grid-template-columns:minmax(0,1fr) auto; }
+    .tiles { gap:8px; }
+    .tile { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 8px; align-items:center; padding:8px 12px; }
+    .tile .k { grid-column:1; } .tile .v { grid-column:1; margin:0; } .tile .st { grid-column:2; grid-row:1 / span 2; }
+    .facts .val { grid-column:1 / -1; grid-row:2; }
+    .facts .stc { grid-row:1; grid-column:2; }
+    .checks li { grid-template-columns:minmax(0,1fr); gap:4px; }
+    td:first-child { width:42%; }
+    .actions a.btn, .actions button { flex:1 1 auto; text-align:center; }
+  }
   @media print {
     body { background:#fff; font-size:12px; } main { max-width:none; padding:0; }
-    form, label.sub, .chips, #timeline-card, button { display:none !important; }
-    .card { break-inside:avoid; border-color:#bbb; } a { color:inherit; }
-    .badge, .mark { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    form, .askme, .chips, #timeline-card, button, .actions button, .tip summary, #progress { display:none !important; }
+    .card, details.fold, .flag { break-inside:avoid; border-color:#bbb; } a { color:inherit; }
+    .badge, .st, .flag { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .tipbody { display:block !important; }
   }
 </style>
 </head>
 <body>
 <main>
   <h1>CompanyLens</h1>
-  <p class="sub">First-pass due-diligence check on a UK company, from live Companies House records, the UK Sanctions List and news. The FCA Register check is currently disabled.</p>
-  <form id="f"><input id="q" type="text" maxlength="120" placeholder="Company name or number, e.g. Monzo Bank" autocomplete="off" required>
+  <p class="sub">A first-pass check on a UK company, from live Companies House records, the UK Sanctions List and recent news. The FCA Register check is currently switched off.</p>
+  <form id="f" role="search"><label for="q" class="sr">Company name or number</label>
+    <input id="q" type="text" maxlength="120" placeholder="Company name or number, e.g. Monzo Bank" autocomplete="off" required>
     <button id="go">Check</button></form>
-  <label class="sub" style="display:block;margin:6px 0"><input id="ask" type="checkbox"> Ask me before looking up news or the FCA Register (sends the company name to a third party)</label>
-  <div class="chips" id="chips"></div>
-  <div id="timeline-card" class="card" hidden><h2>Agent activity</h2><div id="timeline"></div></div>
+  <label class="askme"><input id="ask" type="checkbox"> <span>Ask me before looking up news (this sends the company name to a news service)</span></label>
+  <div class="chips" id="chips" aria-label="Example searches"></div>
   <div id="out"></div>
+  <div id="logslot-top"></div>
+  <details id="timeline-card" class="fold" hidden><summary>Show how the agent worked</summary>
+    <div class="body"><div id="timeline"></div><div id="runstats" class="mute"></div></div></details>
   <footer>CompanyLens is a screening aid, not advice. It uses public registry data that may be incomplete or out of date,
-    and its risk level comes from fixed rules, not a prediction. It covers UK companies only and does not look up private individuals. News comes from the <a href="https://www.gdeltproject.org/">GDELT Project</a> or, as a fallback, <a href="https://www.theguardian.com/">the Guardian</a>.</footer>
+    and its risk level comes from fixed rules, not a prediction. It covers UK companies only and does not look up private individuals.
+    News comes from the <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a> or, as a fallback, the Guardian (<a href="https://www.theguardian.com/" target="_blank" rel="noopener noreferrer">Powered by The Guardian</a>).</footer>
 </main>
 <script>
+"use strict";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const EXAMPLES = ["Monzo Bank", "Revolut Ltd", "Wise Payments", "Greggs plc", "Carillion plc", "BrewDog", "00445790"];
-$("chips").innerHTML = EXAMPLES.map(e => `<span class="chip" role="button" tabindex="0">${esc(e)}</span>`).join("");
-$("chips").addEventListener("click", e => { if (e.target.classList.contains("chip")) { $("q").value = e.target.textContent; run(); } });
+const safeUrl = u => /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const link = (url, text, cls) => safeUrl(url)
+  ? `<a${cls ? ` class="${cls}"` : ""} href="${esc(safeUrl(url))}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text);
+const arr = x => Array.isArray(x) ? x : [];
+
+const EXAMPLES = [
+  ["Clean", "Rightmove", "Rightmove plc"],
+  ["Red flags", "Carillion", "Carillion plc"],
+  ["Dissolved", "Debenhams", "05448421"],
+  ["Ambiguous", "Acme", "Acme"],
+  ["Sanctions match", "06679031", "06679031"],
+];
+$("chips").innerHTML = `<span class="lbl">Try:</span>` + EXAMPLES.map(([k, name, q]) =>
+  `<button type="button" class="chip" data-q="${esc(q)}" aria-label="${esc(k)} example: ${esc(name)}">${esc(k)}: <b>${esc(name)}</b></button>`).join("");
+$("chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-q]"); if (!b) return;
+  $("q").value = b.dataset.q; run();
+});
 $("f").addEventListener("submit", e => { e.preventDefault(); run(); });
 
-const HTTP_MSG = {429: "Too many requests. Wait a minute and try again.", 503: "The daily budget is used up. Try again tomorrow.",
-                  502: "A data source failed. Try again shortly.", 504: "The request timed out. Try again."};
-function cite(text, evidence) {
-  const ids = new Set(evidence.map(e => e.id));
-  return esc(text).replace(/\[(e\d+)\]/g, (m, id) => ids.has(id) ? `<sup><a href="#ev-${id}">[${id.slice(1)}]</a></sup>` : "");
-}
-const marks = ids => (ids || []).map(i => `<sup><a href="#ev-${esc(i)}">[${esc(i.slice(1))}]</a></sup>`).join("");
-const link = (url, text) => /^https?:\/\//.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text);
-const card = (title, body) => body ? `<div class="card"><h2>${esc(title)}</h2>${body}</div>` : "";
-const rows = items => items.length ? `<table>${items.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(i.value)} ${marks(i.evidence_ids)}${i.note ? ` <span class="${/^(Due|Overdue)/.test(i.note) ? "due" : "mute"}">${esc(i.note)}</span>` : ""}</td></tr>`).join("")}</table>` : "";
+/* ---------- plain-language messages ---------- */
+const HTTP_MSG = {
+  429: ["Too many checks in a short time", "You can run up to 10 checks a minute. Wait a minute, then try again."],
+  503: ["Today's limit has been reached", "This free service has used its budget for today. Please try again tomorrow."],
+  502: ["A data source did not respond", "One of the public registers did not answer in time. Please try again in a minute."],
+  504: ["The check took too long", "The data sources were slow to answer. Please try again in a minute."],
+  500: ["Something went wrong on our side", "The check could not be finished. Please try again in a minute."],
+};
+const TECHNICAL = /(Error|Exception|Timeout|Traceback|HTTP\s?\d{3}|\b[45]\d\d\b|\w+\.\w+\(|ConnectTimeout)/;
+const plain = (msg, fallback) => (msg && !TECHNICAL.test(msg)) ? msg : fallback;
+const STEP = { search_companies: "Finding the company", get_company_profile: "Reading the Companies House record",
+  get_officers: "Checking directors", get_filing_history: "Checking recent filings", get_psc: "Checking who controls the company",
+  get_charges: "Checking secured loans (charges)", get_insolvency: "Checking insolvency records", check_fca_register: "Checking the FCA Register",
+  search_news: "Looking for recent news", check_sanctions: "Checking the UK Sanctions List" };
 
-function checklist(list) {
-  const label = { triggered: "✗ Triggered", passed: "✓ Passed", not_checked: "– Not checked" };
-  return `<table class="checks">${list.map(c => `<tr class="${esc(c.status)}"><td class="mark">${label[c.status]}</td><td><b>${esc(c.rule_id)}</b> ${esc(c.title)}${c.severity ? ` <span class="mute">(${esc(c.severity)})</span>` : ""} ${marks(c.evidence_ids)}<div class="mute">${esc(c.meaning)}</div></td></tr>`).join("")}</table>`;
+function notice(kind, title, text) {
+  $("out").innerHTML = `<div class="notice ${kind}" role="${kind === "bad" ? "alert" : "status"}"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
 }
-
-function nextSteps(list) {
-  const items = list.filter(c => c.status === "triggered");
-  return items.length ? `<ul>${items.map(c => `<li><b>${esc(c.rule_id)}</b>: ${esc(c.next_step)} ${link(c.link, "Open")}</li>`).join("")}</ul>` : "";
+function line(text, cls) {
+  const d = document.createElement("div"); d.className = cls || ""; d.textContent = text; $("timeline").appendChild(d); return d;
 }
-
-function newsCard(n) {
-  if (!n || n.status === "not_searched") return card("News", "<p>News was not searched.</p>");
-  if (n.status === "unavailable") return card("News", `<p><b>News service unavailable.</b> ${esc(n.failed.join("; "))}</p>`);
-  const partial = n.failed.length ? `<p class="mute">Only partly checked: ${esc(n.failed.join("; "))}</p>` : "";
-  if (n.status === "none") return card("News", `<p>No recent news found.</p><p class="mute">Checked: ${esc(n.checked.join(", ") || "news search")}</p>${partial}`);
-  const items = n.articles.map(a => `<li>${link(a.url, a.title)} <span class="mute">${esc(a.date)} · ${esc(a.domain)}</span></li>`).join("");
-  const by = n.source === "The Guardian"
-    ? `<p class="by">${link("https://www.theguardian.com", "Powered by The Guardian")}</p><p class="mute">Headlines are shown as published and are not used in the summary or the risk level.</p>`
-    : `<p class="mute">Source: ${link("https://www.gdeltproject.org/", "GDELT Project")}. A mention is not a finding about the company.</p>`;
-  return card("News", `<ul>${items}</ul>${by}${partial}`);
+function progress(text) {
+  const p = $("progress"); if (p) p.querySelector("span.t").textContent = text;
 }
 
-function details(d) {
-  if (!d) return "";
-  return card("Why this risk level", checklist(d.checklist))
-    + card("What to check next", nextSteps(d.checklist))
-    + card("Key dates", rows(d.key_dates))
-    + card("What the company does (SIC 2007)", rows(d.activities))
-    + card("Accounts", rows(d.accounts))
-    + card("Previous company names", rows(d.previous_names))
-    + card("Ownership and control", d.owners.length ? rows(d.owners) : "<p>No current person with significant control is listed.</p>")
-    + card("Outstanding charges: who holds them", rows(d.charge_holders))
-    + card("Recent filings", rows(d.filings))
-    + newsCard(d.news);
+/* ---------- agent log placement ---------- */
+function logToTop(open) {
+  const log = $("timeline-card");
+  $("logslot-top").appendChild(log); log.hidden = false; log.open = open;
 }
 
-window.addEventListener("beforeprint", () => document.querySelectorAll("#out details").forEach(d => d.open = true));
-
-function showError(msg) { $("out").innerHTML = `<div class="card err">${esc(msg)}</div>`; }
-function line(text, cls) { const d = document.createElement("div"); d.className = cls || ""; d.textContent = text; $("timeline").appendChild(d); return d; }
-
+/* ---------- run ---------- */
 let running = false;
 async function run() {
   const q = $("q").value.trim(); if (!q || running) return;
-  running = true; $("go").disabled = true; $("out").innerHTML = ""; $("timeline").innerHTML = ""; $("timeline-card").hidden = false;
+  running = true; $("go").disabled = true;
+  logToTop(true);
+  $("timeline").innerHTML = ""; $("runstats").textContent = "";
+  $("out").innerHTML = `<div class="card" id="progress"><div class="progress"><div class="spin" aria-hidden="true"></div>
+    <div><span class="t">Starting the check…</span><div class="mute">This usually takes 20–60 seconds.</div></div></div></div>`;
   const pending = {};
+  let finished = false;
   const handle = (ev, d) => {
-    if (ev === "resolve") line(`Resolved: ${d.company_name} (${d.company_number})`, "ok");
-    else if (ev === "plan") line("Plan: " + String(d.text).replace(/[*#`]+/g, "").slice(0, 200), "ok");
-    else if (ev === "tool_call") pending[d.name] = line(`${d.name}(${Object.values(d.args).join(", ")})`, "run");
-    else if (ev === "tool_result") { const el = pending[d.name]; if (el) { el.className = d.ok ? "ok" : "bad"; el.textContent += " — " + d.summary; } }
+    if (ev === "resolve") { line(`Resolved: ${d.company_name} (${d.company_number})`, "ok"); progress(`Found ${d.company_name}`); }
+    else if (ev === "plan") line("Plan: " + String(d.text || "").replace(/[*#`]+/g, "").slice(0, 200), "ok");
+    else if (ev === "tool_call") { pending[d.name] = line(`${d.name}(${Object.values(d.args || {}).join(", ")})`, "run"); progress((STEP[d.name] || "Checking") + "…"); }
+    else if (ev === "tool_result") { const el = pending[d.name]; if (el) { el.className = d.ok ? "ok" : "bad"; el.textContent += " — " + (d.summary ?? ""); } }
     else if (ev === "decision") line(d.action === "stop" ? "Decision: stop" + (d.reason ? " (" + d.reason + ")" : "") : "Decision: gather more", "ok");
     else if (ev === "approval_required") askApproval(d);
-    else if (ev === "report") render(d);
-    else if (ev === "error") showError(`Something went wrong (${d.exception}): ${d.message}`);
+    else if (ev === "report") { finished = true; render(d); }
+    else if (ev === "error") {
+      finished = true;
+      line(`Error: ${d.exception || "unknown"}: ${d.message || ""}`, "bad");
+      notice("bad", "The check could not be finished", "Something went wrong while gathering the records. Please try again in a minute. Technical details are in “Show how the agent worked”.");
+      $("timeline-card").open = false;
+    }
   };
   try {
     const r = await fetch("/report/stream?q=" + encodeURIComponent(q) + ($("ask").checked ? "&approve=true" : ""));
     if (!r.ok || !(r.headers.get("content-type") || "").includes("text/event-stream")) {
+      finished = true;
       const j = await r.json().catch(() => ({}));
-      if (j.type === "refused") render(j); else showError(j.message || HTTP_MSG[r.status] || `Request failed (${r.status}).`);
+      line(`Request failed: HTTP ${r.status}${j.exception ? " " + j.exception : ""}${j.message ? ": " + j.message : ""}`, "bad");
+      if (j.type === "refused" || j.type === "not_found" || j.type === "clarification") render(j);
+      else if (HTTP_MSG[r.status]) notice(r.status === 429 || r.status === 503 ? "warn" : "bad", ...HTTP_MSG[r.status]);
+      else if (r.status >= 400 && r.status < 500) notice("warn", "Please check what you typed", plain(j.message, "Enter a UK company name or company number."));
+      else notice("bad", ...HTTP_MSG[500]);
+      $("timeline-card").open = false;
     } else {
       const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "";
       for (;;) {
@@ -154,59 +272,256 @@ async function run() {
           const block = buf.slice(0, i); buf = buf.slice(i + 2);
           let ev = "message", data = "";
           for (const l of block.split("\n")) { if (l.startsWith("event:")) ev = l.slice(6).trim(); else if (l.startsWith("data:")) data += l.slice(5).trim(); }
-          if (data) handle(ev, JSON.parse(data));
+          if (data) {
+            let parsed; try { parsed = JSON.parse(data); } catch (e) { line("Could not read a progress message", "bad"); continue; }
+            handle(ev, parsed);
+          }
         }
       }
+      if (!finished) {
+        line("The stream ended before a report arrived", "bad");
+        notice("bad", "The check stopped early", "The connection closed before the report was ready. Please try again.");
+      }
     }
-  } catch (e) { showError("Connection lost. Please try again."); }
+  } catch (e) {
+    line(`Connection error: ${e && e.name ? e.name : "unknown"}`, "bad");
+    notice("bad", "Connection lost", "We could not reach CompanyLens. Check your internet connection and try again.");
+  }
   running = false; $("go").disabled = false;
 }
 
 function askApproval(d) {
   const box = document.createElement("div"); box.className = "card opts"; box.id = "approval";
-  box.innerHTML = `<h2>${esc(d.message)}</h2><button data-a="1">Approve</button><button data-a="0">Skip</button>`;
+  box.innerHTML = `<h2>${esc(d.message || "May we look up news about this company?")}</h2>
+    <p class="mute">This sends the company name to a news service. Skipping means the report will say news was not checked.</p>
+    <div class="row"><button type="button" data-a="1">Approve</button><button type="button" data-a="0">Skip</button></div>`;
   box.addEventListener("click", async e => {
-    const a = e.target.dataset && e.target.dataset.a; if (a === undefined) return;
+    const btn = e.target.closest("button[data-a]"); if (!btn) return;
+    const a = btn.dataset.a;
     box.querySelectorAll("button").forEach(b => b.disabled = true);
-    const r = await fetch("/report/approve", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ run_id: d.run_id, approve: a === "1" }) });
+    let ok = false;
+    try {
+      const r = await fetch("/report/approve", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ run_id: d.run_id, approve: a === "1" }) });
+      ok = r.ok; if (!ok) line(`Approval request failed: HTTP ${r.status}`, "bad");
+    } catch (err) { line(`Approval request failed: ${err && err.name}`, "bad"); }
     line(a === "1" ? "You approved the lookup" : "You skipped the lookup", "ok");
     box.remove();
-    if (!r.ok) showError("That approval request has expired.");
+    if (!ok) notice("warn", "That question has expired", "Please start the check again.");
   });
-  $("out").innerHTML = ""; $("out").appendChild(box);
+  const p = $("progress");
+  if (p) { p.after(box); progress("Waiting for your answer…"); } else { $("out").innerHTML = ""; $("out").appendChild(box); }
+  box.querySelector("button").focus();
+}
+
+/* ---------- report pieces ---------- */
+const STATUS = { ok: ["✓", "OK"], warn: ["!", "Check"], bad: ["✕", "Serious"], info: ["i", "Info"], unknown: ["?", "Not checked"] };
+const pill = s => { const k = STATUS[s] ? s : "info"; const [i, w] = STATUS[k]; return `<span class="st st-${k}"><i aria-hidden="true">${i}</i>${w}</span>`; };
+const CHECK = { triggered: ["bad", "✕", "Triggered"], passed: ["ok", "✓", "Passed"], not_checked: ["unknown", "–", "Not checked"] };
+const cpill = s => { const [k, i, w] = CHECK[s] || CHECK.not_checked; return `<span class="st st-${k}"><i aria-hidden="true">${i}</i>${w}</span>`; };
+
+let EVIDS = new Set();
+const evNum = id => String(id).replace(/^e/, "");
+const marks = ids => arr(ids).filter(i => EVIDS.has(i)).map(i =>
+  `<sup><a href="#ev-${esc(i)}" class="evl" aria-label="Evidence ${esc(evNum(i))}">[${esc(evNum(i))}]</a></sup>`).join("");
+const cite = text => esc(text).replace(/\[(e\d+)\]/g, (m, id) => EVIDS.has(id)
+  ? `<sup><a href="#ev-${id}" class="evl" aria-label="Evidence ${evNum(id)}">[${evNum(id)}]</a></sup>` : "");
+
+let GLOSS = {};
+function tip(term, label) {
+  const def = term && GLOSS[term]; if (!def) return "";
+  return `<details class="tip"><summary aria-label="What does ${esc(label || term)} mean?" title="What does this mean?">ⓘ</summary><span class="tipbody">${esc(def)}</span></details>`;
+}
+const card = (title, body, id) => body ? `<section class="card"${id ? ` id="${id}"` : ""}><h2>${esc(title)}</h2>${body}</section>` : "";
+const rows = items => arr(items).length ? `<table>${arr(items).map(i => `<tr><td>${esc(i.label)}</td><td>${esc(i.value)} ${marks(i.evidence_ids)}${i.note ? ` <span class="${/^(Due|Overdue)/.test(i.note) ? "due" : "mute"}">${esc(i.note)}</span>` : ""}</td></tr>`).join("")}</table>` : "";
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const s = /Z$|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + "Z";
+  const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
+}
+
+function glanceCard(p, d) {
+  const c = p.company, rl = p.risk_level;
+  const badge = rl === "Incomplete" ? "Incomplete: not rated" : `${esc(rl)} risk`;
+  const verdict = d && d.glance && d.glance.verdict ? d.glance.verdict : arr(p.risk_reasons).join(" ");
+  const byKey = {}; arr(d && d.facts).forEach(f => byKey[f.key] = f);
+  const keys = arr(d && d.glance && d.glance.facts).filter(k => byKey[k]).slice(0, 3);
+  const tiles = keys.length ? `<ul class="tiles">${keys.map(k => { const f = byKey[k];
+    return `<li class="tile"><div class="k">${esc(f.label)}</div><div class="v">${esc(f.value)}</div>${pill(f.status)}</li>`; }).join("")}</ul>` : "";
+  const meta = [c.number && "Company no. " + c.number, c.company_type, c.status, c.incorporated && "incorporated " + c.incorporated].filter(Boolean).map(esc).join(" · ");
+  const ch = d && safeUrl(d.companies_house_url);
+  return `<section class="card glance ${esc(rl)}-b" aria-labelledby="glance-h">
+    <p class="eyebrow">At a glance</p>
+    <div class="glance-head"><div><h2 id="glance-h">${esc(c.name)}</h2><div class="mute">${meta}</div></div>
+      <span class="badge ${esc(rl)}">${badge}</span></div>
+    <p class="verdict">${esc(verdict)}</p>
+    ${tiles}
+    <div class="actions">${ch ? `<a class="btn" id="ch" href="${esc(ch)}" target="_blank" rel="noopener noreferrer">Open on Companies House</a>` : ""}
+      <button type="button" class="ghost" id="pdf">Save as PDF</button>
+      <button type="button" class="ghost" id="again">Check another company</button></div>
+    ${p.generated_at ? `<div class="mute fetched">Records fetched ${esc(fmtDate(p.generated_at))}</div>` : ""}</section>`;
+}
+
+function flagsCard(p, d) {
+  let body;
+  if (d) {
+    const fl = arr(d.flags);
+    body = fl.length ? fl.map(f => `<article class="flag ${esc(f.status)}">
+        <h3>${pill(f.status)} <span>${esc(f.title)}</span> ${tip(f.term, f.title)}</h3>
+        <p>${esc(f.what)} ${marks(f.evidence_ids)}</p>
+        <p><span class="lab">Why it matters:</span> ${esc(f.why)}</p>
+        <p><span class="lab">What to check next:</span> ${esc(f.next_step)}${safeUrl(f.link) ? " " + link(f.link, "Open the source") : ""}</p>
+        <p class="rid">Rule ${esc(f.rule_id)}</p></article>`).join("")
+      : `<p class="good"><span class="ic" aria-hidden="true">✓</span><span>Good news: none of our warning rules were triggered for this company. It is still worth a quick look at the key facts below.</span></p>`;
+  } else {
+    const rf = arr(p.red_flags);
+    const sev = { high: "bad", warning: "warn", info: "info" };
+    body = rf.length ? rf.map(f => `<article class="flag ${sev[f.severity] || "warn"}"><h3>${pill(sev[f.severity] || "warn")} <span>${cite(f.explanation)}</span></h3>${marks(f.evidence_ids)}<p class="rid">Rule ${esc(f.rule_id)}</p></article>`).join("")
+      : `<p class="good"><span class="ic" aria-hidden="true">✓</span><span>Good news: none of our warning rules were triggered for this company.</span></p>`;
+  }
+  return card("Red flags", body, "flags");
+}
+
+function factsCard(p, d) {
+  const list = arr(d && d.facts);
+  if (list.length) {
+    return card("Key facts", `<ul class="facts">${list.map(f => `<li>
+      <div class="label">${esc(f.label)} ${tip(f.term, f.label)}</div>
+      <div class="val">${esc(f.value)} ${marks(f.evidence_ids)}${f.detail ? `<span class="detail">${esc(f.detail)}</span>` : ""}</div>
+      <div class="stc">${pill(f.status)}</div></li>`).join("")}</ul>`, "facts");
+  }
+  const raw = arr(p.facts);
+  return raw.length ? card("Key facts", `<ul class="facts">${raw.map(f => `<li><div class="label">${esc(String(f.field).replace(/_/g, " "))}</div>
+    <div class="val">${esc(f.value)} ${marks(f.evidence_ids)}</div><div class="stc">${pill("info")}</div></li>`).join("")}</ul>`, "facts") : "";
+}
+
+const day = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : (iso || "");
+const srcName = f => String(f).split(":")[0].trim() || "news search";
+function newsCard(n) {
+  if (!n || n.status === "not_searched")
+    return card("News", `<p class="newsnone"><span class="ic" aria-hidden="true">–</span><span>News was not checked for this report.</span></p>`, "news");
+  const failed = arr(n.failed);
+  failed.forEach(f => line(`News source problem: ${f}`, "bad"));
+  const failedNames = [...new Set(failed.map(srcName))].join(", ");
+  if (n.status === "unavailable")
+    return card("News", `<div class="newswarn" role="note"><b>⚠ News service unavailable.</b> We could not reach ${esc(failedNames || "the news search")}, so news was <b>not</b> checked. This is not the same as “no news”. Try again later.</div>`, "news");
+  const partial = failed.length ? `<p class="newswarn" style="margin-top:10px">⚠ ${esc(failedNames)} could not be reached, so news may be incomplete.</p>` : "";
+  if (n.status === "none" || !arr(n.articles).length)
+    return card("News", `<p class="newsnone"><span class="ic" aria-hidden="true">i</span><span>No recent news found. <span class="mute">Searched: ${esc(arr(n.checked).join(", ") || "news search")}</span></span></p>${partial}`, "news");
+  const items = arr(n.articles).map(a => `<li>${link(a.url, a.title)}<br><span class="mute">${esc([a.domain, a.date].filter(Boolean).join(" · "))}</span></li>`).join("");
+  const by = n.source === "The Guardian"
+    ? `<p class="by">${link("https://www.theguardian.com/", "Powered by The Guardian")}</p>`
+    : `<p class="mute">Source: ${link("https://www.gdeltproject.org/", "GDELT Project")}.</p>`;
+  return card("News", `<ul class="plain news">${items}</ul>${by}<p class="mute">Headlines are shown exactly as published. A news mention is not a finding about the company and does not change the risk level.</p>${partial}`, "news");
+}
+
+function checklistCard(d) {
+  const list = arr(d && d.checklist); if (!list.length) return "";
+  const n = list.filter(c => c.status === "triggered").length, nc = list.filter(c => c.status === "not_checked").length;
+  const intro = `<p class="mute">The risk level comes from ${list.length} fixed rules, not a prediction. ${n} triggered${nc ? `, ${nc} could not be checked` : ""}.</p>`;
+  return card("Why this risk level", intro + `<ul class="checks">${list.map(c => `<li>
+    <div>${cpill(c.status)}</div>
+    <div><span class="t">${esc(c.title)}</span> <span class="rid">${esc(c.rule_id)}</span> ${marks(c.evidence_ids)}
+      <div class="mute">${esc(c.meaning)}</div></div></li>`).join("")}</ul>`, "checklist");
+}
+
+function moreCard(d) {
+  if (!d) return "";
+  const parts = [
+    ["Key dates", rows(d.key_dates)],
+    ["What the company does (SIC 2007)", rows(d.activities)],
+    ["Accounts", rows(d.accounts)],
+    ["Ownership and control", arr(d.owners).length ? rows(d.owners) : `<p class="mute">No current person or company with significant control is listed.</p>`],
+    ["Outstanding charges: who holds them", arr(d.charge_holders).length ? rows(d.charge_holders) : `<p class="mute">No outstanding charges listed.</p>`],
+    ["Previous company names", arr(d.previous_names).length ? rows(d.previous_names) : `<p class="mute">No previous names.</p>`],
+    ["Recent filings", rows(d.filings)],
+  ].filter(([, b]) => b);
+  return `<details class="fold" id="more"><summary>More detail: dates, ownership, charges, previous names, filings</summary><div class="body">
+    ${parts.map(([t, b]) => `<h3 class="sub-h">${esc(t)}</h3>${b}`).join("")}</div></details>`;
+}
+
+function limitsCard(p, d) {
+  const list = d ? arr(d.limitations) : arr(p.limitations).map(l => plain(l, "One of the checks could not be completed."));
+  const body = list.length ? `<ul class="plain">${list.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`
+    : `<p class="mute">All planned checks ran. Public records can still be incomplete or out of date.</p>`;
+  return card("What this report could not check", body, "limits");
+}
+
+function evidenceCard(p) {
+  const ev = arr(p.evidence); if (!ev.length) return "";
+  return `<details class="fold" id="evidence"><summary>Evidence (${ev.length} source records)</summary><div class="body">
+    ${ev.map(e => `<details class="ev" id="ev-${esc(e.id)}"><summary>[${esc(evNum(e.id))}] ${esc(e.tool)} — ${link(e.source_url, "source")} <span class="mute">${esc(fmtDate(e.retrieved_at))}</span></summary><div class="ex">${esc(e.excerpt)}</div></details>`).join("")}
+    </div></details>`;
+}
+
+const termName = k => { const t = String(k).replace(/_/g, " "); return t.length <= 4 ? t.toUpperCase() : t.charAt(0).toUpperCase() + t.slice(1); };
+function glossaryCard() {
+  const keys = Object.keys(GLOSS); if (!keys.length) return "";
+  return card("Glossary", `<dl class="gloss">${keys.map(k => `<dt>${esc(termName(k))}</dt><dd>${esc(GLOSS[k])}</dd>`).join("")}</dl>`, "glossary");
 }
 
 function render(r) {
-  if (r.type === "refused" || r.type === "not_found" || r.type === "error")
-    return $("out").innerHTML = `<div class="card ${r.type === "error" ? "err" : ""}">${esc(r.message)}</div>`;
+  const log = $("timeline-card");
+  if (r.type === "refused") { notice("warn", "We can't run that search", plain(r.message, "CompanyLens checks companies, not people. Enter a UK company name or number.")); log.open = false; return; }
+  if (r.type === "not_found") { notice("warn", "No matching company found", plain(r.message, "Check the spelling, or try the 8-character company number from Companies House.")); log.open = false; return; }
+  if (r.type === "error") { line(`Agent error: ${r.message || ""}`, "bad"); notice("bad", "The check could not be finished", plain(r.message, "Something went wrong while gathering the records. Please try again in a minute.")); log.open = false; return; }
   if (r.type === "clarification") {
-    $("out").innerHTML = `<div class="card opts"><h2>Which company did you mean?</h2>` + r.clarification_options.map(o =>
-      `<button data-n="${esc(o.company_number)}">${esc(o.company_name)} — ${esc(o.company_number)} · ${esc(o.status)}${o.incorporated ? " · inc. " + esc(o.incorporated) : ""}${o.address_locality ? " · " + esc(o.address_locality) : ""}</button>`).join("") + `</div>`;
-    $("out").querySelectorAll("button").forEach(b => b.onclick = () => { $("q").value = b.dataset.n; run(); });
+    $("out").innerHTML = `<section class="card opts"><h2>Which company did you mean?</h2><p class="mute">Several companies match. Pick one:</p>` + arr(r.clarification_options).map(o =>
+      `<button type="button" data-n="${esc(o.company_number)}"><b>${esc(o.company_name)}</b><br><span class="mute">${esc(o.company_number)} · ${esc(o.status)}${o.incorporated ? " · incorporated " + esc(o.incorporated) : ""}${o.address_locality ? " · " + esc(o.address_locality) : ""}</span></button>`).join("") + `</section>`;
+    $("out").querySelectorAll(".opts button").forEach(b => b.onclick = () => { $("q").value = b.dataset.n; run(); });
+    log.open = false;
     return;
   }
-  const p = r.report, c = p.company, s = p.stats;
-  const flags = p.red_flags.map(f => `<div class="flag ${esc(f.severity)}"><b>${esc(f.rule_id)}</b> · ${esc(f.severity)} — ${cite(f.explanation, p.evidence)} ${f.evidence_ids.map(i => `<sup><a href="#ev-${esc(i)}">[${esc(i.slice(1))}]</a></sup>`).join("")}</div>`).join("") || "<p>No red flags triggered.</p>";
-  const facts = p.facts.map(f => `<tr><td>${esc(f.field)}</td><td>${esc(f.value)} ${f.evidence_ids.map(i => `<sup><a href="#ev-${esc(i)}">[${esc(i.slice(1))}]</a></sup>`).join("")}</td></tr>`).join("");
-  const ev = p.evidence.map(e => `<details id="ev-${esc(e.id)}"><summary>[${esc(e.id.slice(1))}] ${esc(e.tool)} — <a href="${esc(e.source_url)}" target="_blank" rel="noopener noreferrer">source</a> · ${esc(e.retrieved_at)}</summary><div class="ex">${esc(e.excerpt)}</div></details>`).join("");
-  $("out").innerHTML = `
-    <div class="card"><div class="head"><div><h2 style="font-size:20px">${esc(c.name)}</h2>
-      <div class="stats">${esc(c.number)} · ${esc(c.company_type)} · ${esc(c.status)}${c.incorporated ? " · inc. " + esc(c.incorporated) : ""}</div></div>
-      <div><span class="badge ${esc(p.risk_level)}">${p.risk_level === "Incomplete" ? "Incomplete: not rated" : esc(p.risk_level) + " risk"}</span></div></div>
-      <p>${p.risk_reasons.map(esc).join("<br>")}</p>
-      <div class="tools">${p.details ? link(p.details.companies_house_url, "Official Companies House page") : ""}
-        <button type="button" id="pdf">Save as PDF</button>
-        <span class="mute">Data fetched ${esc(new Date(p.generated_at.endsWith("Z") || /[+-]\d\d:\d\d$/.test(p.generated_at) ? p.generated_at : p.generated_at + "Z").toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" }))}</span></div></div>
-    <div class="card"><h2>Summary</h2><p>${cite(p.summary, p.evidence)}</p></div>
-    <div class="card"><h2>Red flags</h2>${flags}</div>
-    ${details(p.details)}
-    <div class="card"><h2>Facts</h2><table>${facts}</table></div>
-    ${p.limitations.length ? `<div class="card"><h2>Limitations</h2><ul>${p.limitations.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>` : ""}
-    <div class="card"><h2>Evidence</h2>${ev}</div>
-    <div class="stats">${s.tool_calls} tool calls · ${s.llm_rounds} LLM rounds · ${s.input_tokens + s.output_tokens} tokens · ~£${s.cost_gbp.toFixed(4)} · ${(s.latency_ms / 1000).toFixed(1)}s · ${esc(s.model)} · ${esc(s.stop_reason)}</div>`;
+  const p = r.report; if (!p) { notice("bad", "The check could not be finished", "No report came back. Please try again."); return; }
+  const d = p.details || null, s = p.stats || {};
+  EVIDS = new Set(arr(p.evidence).map(e => e.id));
+  GLOSS = (d && d.glossary && typeof d.glossary === "object") ? d.glossary : {};
+  $("out").innerHTML =
+      glanceCard(p, d)
+    + card("Summary", p.summary ? `<p>${cite(p.summary)}</p>` : "", "summary")
+    + flagsCard(p, d)
+    + factsCard(p, d)
+    + (d ? newsCard(d.news) : "")
+    + checklistCard(d)
+    + moreCard(d)
+    + limitsCard(p, d)
+    + evidenceCard(p)
+    + `<div id="logslot"></div>`
+    + glossaryCard();
+  $("logslot").appendChild(log); log.open = false;
+  if (s.tool_calls !== undefined)
+    $("runstats").textContent = `${s.tool_calls} tool calls · ${s.llm_rounds} model rounds · ${(s.input_tokens || 0) + (s.output_tokens || 0)} tokens · ~£${Number(s.cost_gbp || 0).toFixed(4)} · ${((s.latency_ms || 0) / 1000).toFixed(1)}s · ${s.model || ""} · ${s.stop_reason || ""}`;
   $("pdf").onclick = () => window.print();
+  $("again").onclick = () => {
+    log.hidden = true; $("logslot-top").appendChild(log);
+    $("out").innerHTML = ""; $("timeline").innerHTML = ""; $("runstats").textContent = "";
+    $("q").value = ""; window.scrollTo(0, 0); $("q").focus();
+  };
 }
+
+/* evidence links open the collapsed Evidence section and the record */
+function openEvidence(hash) {
+  const id = decodeURIComponent(String(hash || "").replace(/^#/, ""));
+  if (!/^ev-e\d+$/.test(id)) return false;
+  const el = $(id); if (!el) return false;
+  const outer = $("evidence"); if (outer) outer.open = true;
+  el.open = true; el.scrollIntoView({ block: "center" });
+  const s = el.querySelector("summary"); if (s) s.focus({ preventScroll: true });
+  return true;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#ev-"]'); if (!a) return;
+  if (openEvidence(a.getAttribute("href"))) { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); }
+});
+window.addEventListener("hashchange", () => openEvidence(location.hash));
+
+let printOpen = [];
+window.addEventListener("beforeprint", () => {
+  printOpen = [...document.querySelectorAll("#out details:not([open])")];
+  printOpen.forEach(d => d.open = true);
+});
+window.addEventListener("afterprint", () => { printOpen.forEach(d => d.open = false); printOpen = []; });
 </script>
 </body>
 </html>
