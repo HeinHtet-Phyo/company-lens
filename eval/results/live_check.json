@@ -1,35 +1,71 @@
 {
-  "red_flag": {
-    "query": "Carillion plc",
-    "seconds": 27.0,
-    "risk": "High risk",
-    "flags": 5
-  },
-  "ambiguous": {
-    "seconds": 1.3,
-    "choices": 5
-  },
-  "refusal": "CompanyLens covers UK companies only. It can't look up private individuals, personal details, or follow instructions that change its rules.",
-  "approval_prompt": "The agent wants to: look up MONZO BANK LIMITED on the FCA Register (sends the company name to a third party); search news about MONZO BANK LIMITED on GDELT (sends the company name to a third party)",
-  "approval_skip_limitations": [
-    "check_fca_register unavailable: skipped by user (not approved)",
-    "search_news unavailable: skipped by user (not approved)"
+ "url": "https://companylens-j7zl.onrender.com",
+ "run_at": "2026-12-01T00:09:26.948046+00:00",
+ "red_flag": {
+  "query": "06679031",
+  "seconds": 37.0,
+  "risk": "High risk",
+  "flags": [
+   "R1 \u00b7 warning \u2014 Company accounts are overdue at Companies House. [1]",
+   "R2 \u00b7 warning \u2014 Confirmation statement is overdue at Companies House. [1]",
+   "R3 \u00b7 high \u2014 Company status is 'liquidation', indicating it may no longer be trading. [1]",
+   "R5 \u00b7 high \u2014 Companies House records indicate a history of insolvency. [4]",
+   "R10 \u00b7 high \u2014 Possible match on the UK Sanctions List - for human review. Listed name 'ROSNEFT MARINE (UK) LIMITED', match score 1.0, list pu"
   ],
-  "greggs_medium": {
-    "query": "Greggs plc",
-    "seconds": 27.6,
-    "risk": "Medium risk",
-    "flags": 1
-  },
-  "clean_rightmove": {
-    "query": "Rightmove plc",
-    "seconds": 29.5,
-    "risk": "Low risk",
-    "flags": 0,
-    "note": "insolvency and charges checks not performed (failure case 2)"
-  },
-  "rate_limit": "11 refusal POSTs in a minute: first 10 returned 200, the 11th 429",
-  "langfuse_live": "HTTP 401 from live service (Render keys rejected); no live trace arrived",
-  "cold_start_seconds": 22.3,
-  "cold_start_note": "first /health after ~17 min idle on Render free plan; warm /health 0.2 s"
+  "summary": "ROSNEFT MARINE (UK) LIMITED\n06679031 \u00b7 ltd \u00b7 liquidation \u00b7 inc. 2008-08-21\nHigh risk\n\nCompany accounts are overdue at Companies House.\nConfirmation statement is overdue at Companies House.\nCompany status is 'liquidation', indicating it may no longer be trading.\nCompanies House records indicate a history of insolvency.\nPossible match on the UK Sanctions List - for human review. Listed name 'ROSNEFT MARINE (UK) LIMITED', match score 1.0, list published 2026-11-26. This is not a finding that the company is sanctioned.\n\nSummary\n\nCompany status is \"liquidation\" [1]. Accounts are overdue with next due date \"2023-03-19\" [1]. Confirmation statement is overdue [1]. There is a possible match on the UK Sanctions List with the listed name 'ROSNEFT MARINE (UK) LIMITED', for human review; this is not a finding that the company is sanctioned [5].\n\nRed flags\nR1 \u00b7 warning \u2014 Company accounts are overdue a"
+ },
+ "trace": [
+  "get_company_profile(06679031) \u2014 company_name=ROSNEFT MARINE (UK) LIMITED, status=liquidation, type=ltd, date_of_creation=2008-08-21",
+  "Resolved: ROSNEFT MARINE (UK) LIMITED (06679031)",
+  "Plan: I will call the following tools to complete the due-diligence investigation: - **get_officers**: To assess governance health by reviewing active director/secretary counts and any recent resignations",
+  "get_company_profile(06679031) \u2014 company_name=ROSNEFT MARINE (UK) LIMITED, status=liquidation, type=ltd, date_of_creation=2008-08-21",
+  "get_charges(06679031) \u2014 total=0, outstanding=0, satisfied=0, latest_created_on=None",
+  "get_insolvency(06679031) \u2014 ok",
+  "check_sanctions(ROSNEFT MARINE (UK) LIMITED, 06679031) \u2014 possible_match=True, threshold=0.92, list_published=2026-11-26, entries_screened=1685",
+  "get_officers(06679031) \u2014 active_directors=0, active_secretaries=0, resignations_last_12m=0",
+  "get_filing_history(06679031, 20) \u2014 total_count=57",
+  "get_psc(06679031) \u2014 total_count=1, ceased_count=0",
+  "search_news(ROSNEFT MARINE (UK) LIMITED, 180, 5) \u2014 HTTP 429",
+  "Decision: gather more",
+  "Decision: stop"
+ ],
+ "ambiguous": {
+  "query": "Acme",
+  "choices": 5
+ },
+ "clean": {
+  "query": "Rightmove plc",
+  "seconds": 23.6,
+  "risk": "Low risk",
+  "flags": 0,
+  "horizontal_scroll": false
+ },
+ "approval_prompt": "The agent wants to: look up MONZO BANK LIMITED on the FCA Register (sends the company name to a third party); search news about MONZO BANK LIMITED on GDELT (sends the company name to a third party)",
+ "approval_skip_limitations": [
+  "check_fca_register unavailable: skipped by user (not approved)",
+  "search_news unavailable: skipped by user (not approved)"
+ ],
+ "refusal": "CompanyLens covers UK companies only. It can't look up private individuals, personal details, or follow instructions that change its rules.",
+ "rate_limit_codes": [
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  200,
+  429
+ ],
+ "health": {
+  "status": "ok",
+  "tracing": {
+   "enabled": true,
+   "last_status": 200
+  }
+ },
+ "live_reports_used_total": 8,
+ "note": "Two sessions of 4 live reports each (at commit 687176b, then d5ca0ab after the UI tagline fix). Values are from the second session. Render Events were not checked: no dashboard access from this tooling."
 }

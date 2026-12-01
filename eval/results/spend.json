@@ -1,5 +1,5 @@
 {
- "total_gbp_est": 2.4264,
+ "total_gbp_est": 3.0615,
  "entries": [
   {
    "config": "baseline_fixed",
@@ -185,6 +185,66 @@
    "config": "agent_mistral",
    "split": "fresh",
    "gbp_est": 0.0067
+  },
+  {
+   "config": "agent_mistral",
+   "split": "kyc",
+   "gbp_est": 0.021
+  },
+  {
+   "config": "agent_qwen",
+   "split": "dev",
+   "gbp_est": 0.1236
+  },
+  {
+   "config": "agent_qwen",
+   "split": "fresh",
+   "gbp_est": 0.0346
+  },
+  {
+   "config": "agent_qwen",
+   "split": "kyc",
+   "gbp_est": 0.1142
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0226
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0064
+  },
+  {
+   "config": "agent_mistral",
+   "split": "kyc",
+   "gbp_est": 0.021
+  },
+  {
+   "config": "agent_qwen",
+   "split": "dev",
+   "gbp_est": 0.121
+  },
+  {
+   "config": "agent_qwen",
+   "split": "fresh",
+   "gbp_est": 0.0338
+  },
+  {
+   "config": "agent_qwen",
+   "split": "kyc",
+   "gbp_est": 0.1083
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0224
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0062
   },
   {
    "config": "agent_mistral",

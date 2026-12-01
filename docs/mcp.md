@@ -111,9 +111,12 @@ Claude will automatically:
 1. Call `search_companies(query="Tesco PLC")` to find the company number.
 2. Call `get_company_profile`, `get_officers`, `get_psc`, `get_charges`, and
    `get_insolvency` to gather due-diligence data.
-3. Call `check_fca_register` to check for financial-services authorisation.
+3. Call `check_sanctions` to screen the name against the UK Sanctions List.
 4. Call `search_news` to look for adverse media coverage.
-5. Synthesise the results into a risk summary.
+5. Synthesise the results.
+
+`check_fca_register` is also exposed but returns "credentials not configured" without FCA keys.
+The MCP server returns tool data only: the risk rules and sentence checks run in the web app, not here.
 
 ---
 
@@ -124,4 +127,3 @@ Claude will automatically:
 | `ModuleNotFoundError: companylens` | Make sure you used the `.venv` Python path in the config, not the system Python |
 | `401` from Companies House tools | Check `COMPANIES_HOUSE_API_KEY` is set correctly |
 | Tools not appearing in Claude Desktop | Restart Claude Desktop; check the MCP server log in the Claude Desktop developer console |
-| `NotImplementedError` | The client stub for that tool hasn't been fully implemented yet |

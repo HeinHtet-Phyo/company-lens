@@ -23,6 +23,7 @@ Reported separately in `summary.md` ("Final upgrade") and never on the test spli
 - `agent_qwen_tight` now allows 7 tool calls (4 mandatory plus 3), so its original test result used a different definition.
 - Judge v2 (stricter prompt) was added after reading the human labels.
 - `kyc` set: `eval/build_kyc.py`, seed 1130; scoring: `eval/kyc_eval.py`. R11 is not evaluated.
+- Final-code runs are `_v8` (`eval/headline.py`, `eval/flag_coverage.py`). Earlier `_v3` to `_v7` runs preceded fixes and are not reported.
 
 ## FCA is excluded
 The FCA developer portal was down, so there is no FCA key. Every run reported "FCA credentials not configured", rule R8 never fired, and **FCA fields are excluded from all metrics** (the oracle passes `fca=None`). To add it later: put `FCA_API_EMAIL`/`FCA_API_KEY` in `.env`, run `python eval/refresh_fca.py` (re-records only the FCA snapshot entries for financial-SIC companies), then re-run the affected items as a new, clearly labelled experiment. The `/Firm/Search` endpoint in `clients/fca.py` has never been verified against the live API.

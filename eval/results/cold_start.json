@@ -1,0 +1,6 @@
+{
+ "seconds": 22.3,
+ "warm_health_seconds": 0.2,
+ "measured": "2026-11-27",
+ "method": "first GET /health after about 17 minutes idle on the Render free plan; single measurement"
+}

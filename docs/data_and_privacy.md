@@ -1,6 +1,6 @@
 # Data and privacy
 
-**Sources:** Companies House public API, FCA Register API (credentials required; see below), GDELT DOC API (news), the UK Sanctions List (FCDO, Open Government Licence v3.0; entity records only, individuals are never loaded).
+**Sources:** Companies House public API, FCA Register API (disabled: no credentials; see below), GDELT DOC API (news), the UK Sanctions List (FCDO, Open Government Licence v3.0; entity records only, individuals are never loaded).
 
 **What the tools return.** Company-level facts only. Officer data is reduced to counts (active directors, secretaries, resignations in 12 months). PSC data is reduced to counts, kinds and the names of *corporate* PSCs. Individuals' names, dates of birth, nationality, residential and service addresses are never returned to the model, so they cannot appear in a report.
 

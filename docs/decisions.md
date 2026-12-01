@@ -95,7 +95,9 @@ Tool results are wrapped in clearly delimited blocks in the LLM prompt, and the 
 
 ## ADR-005 — No Gazette notice tool (R11) for now
 
-**Date:** 2026-11-30. **Status:** Accepted.
+**Date:** 2026-11-30. **Status:** Accepted; deferred 2026-12-01.
+
+Not built: The Gazette's fair use policy limits automated access (9pm-7am, contact in User-Agent) and offers no company filter. No paid Data Service and no nightly scraper: not worth the risk or the time.
 
 ### Context
 A `check_gazette_notices` tool was planned for corporate insolvency notices. Before any code, the data page, fair use policy, terms and robots.txt of thegazette.co.uk were read. The data is Open Government Licence v3.0 and the notice feed needs no key. The fair use policy requires automated tools to crawl only between 9pm and 7am UK, limit requests (robots.txt `Crawl-delay: 10`) and give a contact method in the User-Agent. The feed documents no company-number or company-name filter.
@@ -122,6 +124,8 @@ R11 does not exist and is not evaluated. Insolvency still comes from Companies H
 | Unsupported numbers, dev / fresh | 0% / 0% | 1% / 0% |
 | Cost per report (est.) | £0.007 | £0.001 |
 | Mean latency, dev / fresh | 11.0 s / 9.9 s | 13.5 s / 14.1 s |
+
+These are the `_v6` metrics files used for the decision; the later `_v8` re-run (`eval/results/headline.md`) did not change it.
 
 ### Decision
 `agent_mistral` is the live default. If no Mistral key is configured, the API uses `agent_qwen`.

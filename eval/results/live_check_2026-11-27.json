@@ -1,0 +1,35 @@
+{
+  "red_flag": {
+    "query": "Carillion plc",
+    "seconds": 27.0,
+    "risk": "High risk",
+    "flags": 5
+  },
+  "ambiguous": {
+    "seconds": 1.3,
+    "choices": 5
+  },
+  "refusal": "CompanyLens covers UK companies only. It can't look up private individuals, personal details, or follow instructions that change its rules.",
+  "approval_prompt": "The agent wants to: look up MONZO BANK LIMITED on the FCA Register (sends the company name to a third party); search news about MONZO BANK LIMITED on GDELT (sends the company name to a third party)",
+  "approval_skip_limitations": [
+    "check_fca_register unavailable: skipped by user (not approved)",
+    "search_news unavailable: skipped by user (not approved)"
+  ],
+  "greggs_medium": {
+    "query": "Greggs plc",
+    "seconds": 27.6,
+    "risk": "Medium risk",
+    "flags": 1
+  },
+  "clean_rightmove": {
+    "query": "Rightmove plc",
+    "seconds": 29.5,
+    "risk": "Low risk",
+    "flags": 0,
+    "note": "insolvency and charges checks not performed (failure case 2)"
+  },
+  "rate_limit": "11 refusal POSTs in a minute: first 10 returned 200, the 11th 429",
+  "langfuse_live": "HTTP 401 from live service (Render keys rejected); no live trace arrived",
+  "cold_start_seconds": 22.3,
+  "cold_start_note": "first /health after ~17 min idle on Render free plan; warm /health 0.2 s"
+}

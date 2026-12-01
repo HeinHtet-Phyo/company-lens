@@ -66,6 +66,12 @@ New real failures found while building it:
 - **Thin summary on the live site:** the report for 06679031 (High, with a possible sanctions match) had a one-sentence summary about director counts and did not mention the match. The flags list shows it.
 - **Replay gaps in kyc:** news and FCA calls were not in the snapshot for most kyc items, so those reports say the check was unavailable.
 
+## Part 2 (1 Dec 2026)
+- **Summary omitted the headline flag** (Rosneft Marine (UK): sanctions match shown, not mentioned). Fixed: every shown flag is checked and a plain sentence appended if missing.
+- **Sentences starting with a digit were merged with the one before** by both the gate and the flag check, so "No insolvency cases. 3 director resignations..." read as one negated sentence. Fixed with a test.
+- **UI tagline named the disabled FCA Register as a live source.** Fixed.
+- **Open:** the approval prompt still lists the disabled FCA lookup; a company-number search fetches the profile twice (once to resolve, once in the core checks); summaries are terse and repeat the flag cards.
+
 ## Data-source limitation
 GDELT rate-limited the snapshot builder (429s and timeouts); only 24 of 76 snapshot entries have news. Reports then carry "search_news unavailable" under limitations. FCA data is absent for all runs (credentials not configured) and is excluded from all metrics.
 
