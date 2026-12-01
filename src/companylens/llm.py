@@ -20,6 +20,8 @@ PRICING_GBP: dict[str, tuple[float, float]] = {
     "mistral-small": (0.10 * 0.80, 0.30 * 0.80),
 }
 
+# Placeholder for models not listed above, including Qwen3.8-27B: its real price has not been
+# checked, so costs computed with it must not be compared with other models.
 _DEFAULT_PRICING_GBP: tuple[float, float] = (0.50 * 0.80, 1.50 * 0.80)
 
 

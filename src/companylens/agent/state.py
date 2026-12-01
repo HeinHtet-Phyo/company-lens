@@ -67,3 +67,4 @@ class AgentState(TypedDict):
     # ------------------------------------------------------------------
     report: Report | None
     error_message: str | None
+    upstream_error: str | None  # Companies House failed, as opposed to "no such company"

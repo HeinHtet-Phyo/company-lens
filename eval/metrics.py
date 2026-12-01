@@ -33,7 +33,11 @@ def oracle(store: Store, number: str) -> tuple[str, set[str]] | None:
     if prof is None:
         return None
     charges, insolvency = d("get_charges"), d("get_insolvency")
-    core = {"get_charges": charges, "get_insolvency": insolvency}
+    core = {
+        "get_charges": charges,
+        "get_insolvency": insolvency,
+        "check_sanctions": d("check_sanctions"),
+    }
     r = assess_risk(
         prof,
         d("get_officers"),

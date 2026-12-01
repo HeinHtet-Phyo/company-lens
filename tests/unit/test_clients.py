@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import patch
 
@@ -277,7 +278,7 @@ async def test_get_charges_outstanding(httpx_mock: HTTPXMock) -> None:
 @pytest.mark.asyncio
 async def test_get_psc_corporate_names_exposed(httpx_mock: HTTPXMock) -> None:
     httpx_mock.add_response(
-        url=f"{_CH_BASE}/company/12345678/persons-with-significant-control",
+        url=f"{_CH_BASE}/company/12345678/persons-with-significant-control?items_per_page=100&start_index=0",
         json=GET_PSC_CORPORATE_FIXTURE,
     )
 
@@ -409,3 +410,77 @@ async def test_fca_check_skipped_without_http_when_placeholder(
     assert result.ok is False
     assert result.error == "FCA credentials not configured"
     assert httpx_mock.get_requests() == []
+
+
+# ---------------------------------------------------------------------------
+# Regressions from the final review: counts, roles, overseas controllers
+# ---------------------------------------------------------------------------
+
+
+async def _client_result(method: str) -> Any:
+    with patch("companylens.clients.companies_house.get_settings", _mock_settings):
+        async with CompaniesHouseClient() as client:
+            return await getattr(client, method)("12345678")
+
+
+@pytest.mark.asyncio
+async def test_charges_use_register_counts_and_part_satisfied_is_outstanding(
+    httpx_mock: HTTPXMock,
+) -> None:
+    httpx_mock.add_response(
+        json={
+            "total_count": 245,
+            "satisfied_count": 185,
+            "part_satisfied_count": 1,
+            "items": [{"status": "part-satisfied"}],
+        }
+    )
+    data = (await _client_result("get_charges")).data
+    assert (data["total"], data["outstanding"], data["satisfied"]) == (245, 60, 185)
+
+
+@pytest.mark.asyncio
+async def test_officers_are_paginated_and_only_director_resignations_count(
+    httpx_mock: HTTPXMock,
+) -> None:
+    today = datetime.now(UTC).date().isoformat()
+    secretary = {"officer_role": "secretary", "resigned_on": today}
+    director = {"officer_role": "director", "resigned_on": today}
+    httpx_mock.add_response(json={"total_results": 3, "items": [secretary, secretary]})
+    httpx_mock.add_response(json={"total_results": 3, "items": [director]})
+    data = (await _client_result("get_officers")).data
+    assert data["resignations_last_12m"] == 1
+
+
+@pytest.mark.asyncio
+async def test_overseas_corporate_psc_raises_r9_through_the_real_client(
+    httpx_mock: HTTPXMock,
+) -> None:
+    from companylens.agent.risk import assess_risk
+
+    def corporate(country: str, **extra: str) -> dict[str, Any]:
+        return {
+            "kind": "corporate-entity-person-with-significant-control",
+            "name": "Example Holdings",
+            "identification": {"country_registered": country},
+            **extra,
+        }
+
+    httpx_mock.add_response(
+        json={
+            "total_results": 4,
+            "items": [
+                corporate("England And Wales"),
+                corporate("British Virgin Islands"),
+                corporate("New South Wales"),
+                corporate("Iran", ceased_on="2020-01-01"),
+            ],
+        }
+    )
+    data = (await _client_result("get_psc")).data
+    assert [i["country_registered"] for i in data["items"]] == [
+        "British Virgin Islands",
+        "New South Wales",
+    ]
+    flags = assess_risk({"status": "active"}, None, data, None, None, None, {}).red_flags
+    assert [f.rule_id for f in flags] == ["R9"]

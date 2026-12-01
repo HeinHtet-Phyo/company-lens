@@ -75,7 +75,7 @@ async function run() {
   const pending = {};
   const handle = (ev, d) => {
     if (ev === "resolve") line(`Resolved: ${d.company_name} (${d.company_number})`, "ok");
-    else if (ev === "plan") line("Plan: " + String(d.text).slice(0, 200), "ok");
+    else if (ev === "plan") line("Plan: " + String(d.text).replace(/[*#`]+/g, "").slice(0, 200), "ok");
     else if (ev === "tool_call") pending[d.name] = line(`${d.name}(${Object.values(d.args).join(", ")})`, "run");
     else if (ev === "tool_result") { const el = pending[d.name]; if (el) { el.className = d.ok ? "ok" : "bad"; el.textContent += " — " + d.summary; } }
     else if (ev === "decision") line(d.action === "stop" ? "Decision: stop" + (d.reason ? " (" + d.reason + ")" : "") : "Decision: gather more", "ok");

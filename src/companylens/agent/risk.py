@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Any
 
-from companylens.models import RedFlag, RedFlagSeverity, RiskLevel
+from companylens.models import RedFlag, RedFlagSeverity, RiskLevel, ToolResult
 
 # ---------------------------------------------------------------------------
 # Rule identifiers
@@ -117,6 +117,25 @@ def _ev(rule_id: str, evidence_map: dict[str, str]) -> list[str]:
     """Return evidence ids for a rule, or empty list."""
     ev_id = evidence_map.get(rule_id)
     return [ev_id] if ev_id else []
+
+
+def merge_screenings(results: list[ToolResult]) -> dict[str, Any] | None:
+    """Combine every successful sanctions screening: a match in any of them counts."""
+    ok = [r for r in results if r.ok and r.data is not None]
+    if not ok:
+        return None
+    matches = [
+        {**m, "screened_name": r.args.get("name")}
+        for r in ok
+        for m in (r.data or {}).get("matches", [])
+    ]
+    first = ok[0].data or {}
+    return {
+        **first,
+        "possible_match": any((r.data or {}).get("possible_match") for r in ok),
+        "matches": matches or first.get("matches", []),
+        "stale": any((r.data or {}).get("stale") for r in ok),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -336,12 +355,14 @@ def assess_risk(
     # ------------------------------------------------------------------
     if sanctions_data and sanctions_data.get("possible_match"):
         best = (sanctions_data.get("matches") or [{}])[0]
+        screened = f"Screened name '{best['screened_name']}'. " if best.get("screened_name") else ""
         flags.append(
             RedFlag(
                 rule_id=R10,
                 severity=RedFlagSeverity.HIGH,
                 explanation=(
                     "Possible match on the UK Sanctions List - for human review. "
+                    f"{screened}"
                     f"Listed name '{best.get('listed_name')}', match score {best.get('score')}, "
                     f"list published {sanctions_data.get('list_published')}. "
                     "This is not a finding that the company is sanctioned."

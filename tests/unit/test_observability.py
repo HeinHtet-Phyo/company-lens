@@ -162,3 +162,15 @@ def test_add_span_with_output_data() -> None:
         trace_id, "span_with_output", {"input": "x"}, output_data={"output": "y"}
     )
     assert isinstance(span_id, str)
+
+
+def test_log_filter_redacts_messages() -> None:
+    import logging
+
+    from companylens.observability import RedactingFilter
+
+    record = logging.LogRecord(
+        "x", logging.INFO, "f", 1, "mail %s", ("a.person@example.com",), None
+    )
+    assert RedactingFilter().filter(record)
+    assert "example.com" not in record.getMessage()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -48,6 +49,18 @@ async def _request(
     raise RuntimeError("Unreachable")
 
 
+_UK = re.compile(
+    r"\b(?:england|wales|scotland|northern ireland|united kingdom|uk|u\.k\.?|great britain|"
+    r"britain|gb)\b",
+    re.I,
+)
+
+
+def _is_uk(country: str) -> bool:
+    """True if a PSC's country of registration is in the United Kingdom."""
+    return bool(_UK.search(country.replace("New South Wales", "")))
+
+
 class CompaniesHouseClient:
     """Async client for the Companies House public data API."""
 
@@ -72,6 +85,27 @@ class CompaniesHouseClient:
     # ------------------------------------------------------------------
     # Public methods
     # ------------------------------------------------------------------
+
+    async def _all_items(
+        self, url: str, page_size: int = 100, max_items: int = 1000
+    ) -> tuple[httpx.Response, list[dict[str, Any]]]:
+        """GET every page of a list endpoint. Returns the last response and all items."""
+        items: list[dict[str, Any]] = []
+        while True:
+            resp = await _request(
+                self._client,
+                "GET",
+                url,
+                params={"items_per_page": page_size, "start_index": len(items)},
+            )
+            if resp.status_code != 200:
+                return resp, items
+            body = resp.json()
+            page = body.get("items", [])
+            items += page
+            total = body.get("total_results", len(items))
+            if not page or len(items) >= min(total, max_items):
+                return resp, items
 
     async def search_companies(self, query: str, limit: int = 5) -> ToolResult:
         """Search for companies by name. Returns candidates only."""
@@ -111,7 +145,7 @@ class CompaniesHouseClient:
                     "number": item.get("company_number"),
                     "status": item.get("company_status"),
                     "date_of_creation": item.get("date_of_creation"),
-                    "address_locality": addr.get("locality") or addr.get("address_line_1"),
+                    "address_locality": addr.get("locality"),
                 }
             )
 
@@ -188,7 +222,7 @@ class CompaniesHouseClient:
         url = f"/company/{company_number}/officers"
         source_url = f"{_CH_PROFILE_BASE}/{company_number}/officers"
         try:
-            resp = await _request(self._client, "GET", url, params={"items_per_page": 100})
+            resp, items = await self._all_items(url)
         except httpx.RequestError as exc:
             return ToolResult(
                 tool="get_officers",
@@ -209,9 +243,6 @@ class CompaniesHouseClient:
                 error=f"HTTP {resp.status_code}",
             )
 
-        raw = resp.json()
-        items = raw.get("items", [])
-
         from datetime import datetime as _dt
 
         cutoff = _dt.now(UTC)
@@ -231,7 +262,8 @@ class CompaniesHouseClient:
                     active_directors += 1
                 elif "secretary" in role:
                     active_secretaries += 1
-            elif resigned_on:
+            elif resigned_on and "director" in role:
+                # R7 is about directors; secretaries and other officers do not count.
                 try:
                     res_dt = _dt.fromisoformat(resigned_on).replace(tzinfo=UTC)
                     if res_dt >= one_year_ago:
@@ -304,7 +336,7 @@ class CompaniesHouseClient:
         url = f"/company/{company_number}/persons-with-significant-control"
         source_url = f"{_CH_PROFILE_BASE}/{company_number}/persons-with-significant-control"
         try:
-            resp = await _request(self._client, "GET", url)
+            resp, items = await self._all_items(url)
         except httpx.RequestError as exc:
             return ToolResult(
                 tool="get_psc",
@@ -326,11 +358,11 @@ class CompaniesHouseClient:
             )
 
         raw = resp.json()
-        items = raw.get("items", [])
 
         kinds: dict[str, int] = {}
         corporate_pscs: list[str] = []
         ceased_count = 0
+        overseas: list[dict[str, Any]] = []
 
         for item in items:
             kind = item.get("kind", "unknown")
@@ -344,6 +376,9 @@ class CompaniesHouseClient:
                 name = item.get("name")
                 if name:
                     corporate_pscs.append(name)
+                country = (item.get("identification") or {}).get("country_registered")
+                if not item.get("ceased_on") and country and not _is_uk(country):
+                    overseas.append({"is_overseas_corporate": True, "country_registered": country})
 
         return ToolResult(
             tool="get_psc",
@@ -354,6 +389,7 @@ class CompaniesHouseClient:
                 "kinds": kinds,
                 "corporate_pscs": corporate_pscs,
                 "ceased_count": ceased_count,
+                "items": overseas,
             },
             source_url=source_url,
             retrieved_at=_now(),
@@ -388,8 +424,15 @@ class CompaniesHouseClient:
         raw = resp.json()
         items = raw.get("items", [])
 
-        outstanding = sum(1 for c in items if c.get("status") == "outstanding")
-        satisfied = sum(1 for c in items if c.get("status") == "satisfied")
+        # The register's counts cover every charge; the item list is only the first page.
+        # Part-satisfied charges are still outstanding.
+        total = raw.get("total_count", len(items))
+        if "satisfied_count" in raw:
+            satisfied = int(raw["satisfied_count"])
+        else:
+            satisfied = sum(1 for c in items if c.get("status") in ("satisfied", "fully-satisfied"))
+        part = int(raw.get("part_satisfied_count", 0))
+        outstanding = max(0, total - satisfied)
 
         # Find the latest created_on date
         latest_created_on: str | None = None
@@ -404,9 +447,10 @@ class CompaniesHouseClient:
             args={"company_number": company_number},
             ok=True,
             data={
-                "total": raw.get("total_count", len(items)),
+                "total": total,
                 "outstanding": outstanding,
                 "satisfied": satisfied,
+                "part_satisfied": part,
                 "latest_created_on": latest_created_on,
             },
             source_url=source_url,

@@ -93,7 +93,13 @@ def contradiction(text: str, evidence: list[Evidence]) -> str | None:
             return f"{key} overdue"
     negated = bool(re.search(r"\b0\b(?![-\d])|\bnot\b|\bnone\b", s, re.I))
     if re.search(r"sanction", s, re.I) and re.search(r"match|listed|appears", s, re.I):
-        have = _field(evidence, "check_sanctions", "possible_match")
+        found = [
+            hit.group(1)
+            for ev in evidence
+            if ev.tool == "check_sanctions"
+            and (hit := re.search(r'"possible_match":\s*(true|false)', ev.excerpt))
+        ]
+        have = ("true" if "true" in found else "false") if found else None
         if have is not None and negated == (have == "true"):
             return "possible_match"
     if re.search(r"insolvency (?:record|case|history|filing)|history of insolvency", s, re.I):

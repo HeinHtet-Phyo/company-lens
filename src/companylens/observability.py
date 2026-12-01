@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import re
 import sys
 import threading
@@ -31,6 +32,15 @@ def redact(text: str) -> str:
     for pattern in REDACT_PATTERNS:
         text = pattern.sub("[REDACTED]", text)
     return text
+
+
+class RedactingFilter(logging.Filter):
+    """Apply :func:`redact` to every message of the logger it is attached to."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        """Rewrite the record's message in place and keep it."""
+        record.msg, record.args = redact(record.getMessage()), None
+        return True
 
 
 # ---------------------------------------------------------------------------
@@ -146,8 +156,12 @@ class Tracer:
                     "attributes": attrs(
                         {
                             "langfuse.trace.name": meta.get("name", "trace"),
-                            "langfuse.trace.input": json.dumps(meta.get("input"), default=str),
-                            "langfuse.trace.output": json.dumps(meta.get("output"), default=str),
+                            "langfuse.trace.input": redact(
+                                json.dumps(meta.get("input"), default=str)
+                            ),
+                            "langfuse.trace.output": redact(
+                                json.dumps(meta.get("output"), default=str)
+                            ),
                         }
                     ),
                 }
@@ -164,11 +178,11 @@ class Tracer:
                         "endTimeUnixNano": ns(sp.get("end_time") or sp.get("start_time")),
                         "attributes": attrs(
                             {
-                                "langfuse.observation.input": json.dumps(
-                                    sp.get("input"), default=str
+                                "langfuse.observation.input": redact(
+                                    json.dumps(sp.get("input"), default=str)
                                 ),
-                                "langfuse.observation.output": json.dumps(
-                                    sp.get("output"), default=str
+                                "langfuse.observation.output": redact(
+                                    json.dumps(sp.get("output"), default=str)
                                 ),
                             }
                         ),

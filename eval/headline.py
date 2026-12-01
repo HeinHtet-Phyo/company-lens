@@ -22,7 +22,7 @@ TEST = [
     ("Agent, no claim check", "agent_qwen_noclaimcheck"),
     ("Agent, 3-tool budget", "agent_qwen_tight"),
 ]
-FINAL = [("Mistral Small (live)", "agent_mistral_v8"), ("Qwen3.8-27B", "agent_qwen_v8")]
+FINAL = [("Mistral Small (live)", "agent_mistral_v9"), ("Qwen3.8-27B", "agent_qwen_v9")]
 
 
 def items(split: str, config: str) -> list[dict[str, Any]]:
@@ -57,9 +57,10 @@ def row(label: str, split: str, config: str) -> str:
     unsup = boot_ci([float(r["sent_bad"] > 0) for r in rows if "sent_bad" in r])
     cost = boot_ci([r["cost"] for r in rows if "cost" in r])[0]
     scored = sum(1 for r in rows if "tp" in r)
+    dagger = " †" if config.startswith("agent_qwen") else ""  # Qwen3.8-27B: placeholder price
     return (
         f"| {label} | {len(rows)} / {scored} | {pct(route)} | {pct(risk)} | "
-        f"{pct(recall_ci(rows))} | {pct(unsup)} | £{cost:.4f} |\n"
+        f"{pct(recall_ci(rows))} | {pct(unsup)} | £{cost:.4f}{dagger} |\n"
     )
 
 
@@ -77,6 +78,10 @@ def main() -> None:
     out += "\n### Final code: dev + fresh + kyc (not the test split)\n\n" + HEAD
     for split in ("dev", "fresh", "kyc"):
         out += "".join(row(f"{split}: {label}", split, c) for label, c in FINAL)
+    out += (
+        "\n† Qwen3.8-27B was priced with a placeholder rate (`llm.py`), so these costs are not "
+        "comparable with the others.\n"
+    )
     (R / "headline.md").write_text(out)
     print(out)
 

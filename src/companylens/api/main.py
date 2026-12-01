@@ -22,11 +22,12 @@ from companylens.api.safety import REFUSAL_MESSAGE, check_input
 from companylens.config import AGENT_CONFIGS, get_settings, live_default_config
 from companylens.llm import LLMClient
 from companylens.models import AgentResponse
-from companylens.observability import Tracer
+from companylens.observability import RedactingFilter, Tracer
 from companylens.tools.company_tools import build_registry
 from companylens.tools.registry import ToolRegistry
 
 log = logging.getLogger("companylens")
+log.addFilter(RedactingFilter())
 STATIC = Path(__file__).parent / "static"
 
 app = FastAPI(title="CompanyLens")

@@ -15,7 +15,7 @@ from companylens.models import ToolResult
 from companylens.tools.registry import ToolDefinition, ToolRegistry
 
 
-def _tc(call_id: str, name: str, **args: Any) -> SimpleNamespace:
+def _tc(call_id: str, name: str, /, **args: Any) -> SimpleNamespace:
     return SimpleNamespace(
         id=call_id, function=SimpleNamespace(name=name, arguments=json.dumps(args))
     )
@@ -379,3 +379,64 @@ async def test_transient_core_failure_is_retried() -> None:
     resp = await _agent(llm, reg).run("01234567")
     assert resp.report is not None and resp.report.risk_level == "Medium"
     assert not any("get_charges unavailable" in x for x in resp.report.limitations)
+
+
+def _sanctions_registry(outcomes: list[dict[str, Any] | None]) -> ToolRegistry:
+    """Registry whose sanctions screen returns each outcome in turn (None = failure)."""
+    reg = _registry([], {"accounts": {"overdue": False}})
+
+    async def screen(name: str, company_number: str | None = None) -> ToolResult:
+        data = outcomes.pop(0) if outcomes else None
+        if data is None:
+            raise RuntimeError("HTTP 503")
+        res = _result("check_sanctions", data)
+        res.args = {"name": name}
+        return res
+
+    reg.register(
+        ToolDefinition("check_sanctions", "s", {"type": "object", "properties": {}}, screen)
+    )
+    return reg
+
+
+async def test_failed_sanctions_screen_is_incomplete_never_low_or_medium() -> None:
+    llm = FakeLLM([_msg("plan"), _msg("done"), _msg("Summary [e1].")])
+    resp = await _agent(llm, _sanctions_registry([])).run("01234567")
+    assert resp.report is not None and resp.report.risk_level == "Incomplete"
+    assert any("check_sanctions" in r for r in resp.report.risk_reasons)
+
+
+async def test_match_on_a_later_screening_still_raises_r10() -> None:
+    clean = {"possible_match": False, "matches": [], "list_published": "2026-11-26"}
+    hit = {
+        "possible_match": True,
+        "matches": [{"listed_name": "OWNER CO", "score": 1.0}],
+        "list_published": "2026-11-26",
+    }
+    llm = FakeLLM(
+        [
+            _msg("plan"),
+            _msg(tool_calls=[_tc("1", "check_sanctions", name="Owner Co")]),
+            _msg("done"),
+            _msg("Summary [e1]."),
+        ]
+    )
+    resp = await _agent(llm, _sanctions_registry([clean, hit])).run("01234567")
+    assert resp.report is not None and resp.report.risk_level == "High"
+    flag = next(f for f in resp.report.red_flags if f.rule_id == "R10")
+    assert "Screened name 'Owner Co'" in flag.explanation
+    cited = next(e for e in resp.report.evidence if e.id == flag.evidence_ids[0])
+    assert '"possible_match": true' in cited.excerpt
+
+
+async def test_upstream_failure_is_an_error_not_not_found() -> None:
+    reg = _registry([])
+
+    async def down(**kw: Any) -> ToolResult:
+        raise RuntimeError("HTTP 401")
+
+    reg.register(
+        ToolDefinition("search_companies", "s", {"type": "object", "properties": {}}, down)
+    )
+    resp = await _agent(FakeLLM([]), reg).run("Acme Ltd")
+    assert resp.type == "error" and resp.message is not None and "not a 'not found'" in resp.message

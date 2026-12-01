@@ -25,7 +25,7 @@ from companylens.agent.baseline import (
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
 from companylens.agent.guards import AgentGuards, GuardConfig
-from companylens.agent.risk import CORE_CHECKS, assess_risk
+from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
 from companylens.agent.state import AgentState
 from companylens.config import AgentConfig
@@ -174,6 +174,7 @@ class CompanyAgent:
             "skipped_tools": [],
             "report": None,
             "error_message": None,
+            "upstream_error": None,
         }
         return self._response(await self.graph.ainvoke(state, self._cfg(run_id)))
 
@@ -198,6 +199,12 @@ class CompanyAgent:
             )
         if out.get("report") is not None:
             return AgentResponse(type="report", report=out["report"])
+        if out.get("upstream_error"):
+            return AgentResponse(
+                type="error",
+                message="Companies House could not be queried "
+                f"({out['upstream_error']}). This is not a 'not found'; please try again later.",
+            )
         if out.get("needs_clarification"):
             return AgentResponse(
                 type="clarification",
@@ -245,6 +252,8 @@ class CompanyAgent:
         if _NUMBER_RE.match(q):
             number = q.upper()
             res = await self._tool("get_company_profile", company_number=number)
+            if not res.ok and res.error != "HTTP 404":
+                return {"upstream_error": res.error or "unknown error"}
             if not res.ok or not res.data:
                 return {"error_message": f"No company found with number {number}."}
             return {
@@ -261,7 +270,9 @@ class CompanyAgent:
             "tool_call_history": [("search_companies", {"query": q, "limit": 5})],
             "tool_calls_count": 1,
         }
-        if not res.ok or not cands:
+        if not res.ok:
+            return {**base, "upstream_error": res.error or "unknown error"}
+        if not cands:
             return {**base, "error_message": f"No company found matching '{q}'."}
         nq = _norm_name(q)
         exact = [x for x in cands if _norm_name(x["name"] or "") == nq]
@@ -528,10 +539,15 @@ class CompanyAgent:
         charges = _extract_data(results, "get_charges")
         insolvency = _extract_data(results, "get_insolvency")
         fca = _extract_data(results, "check_fca_register")
-        sanctions = _extract_data(results, "check_sanctions")
+        sanctions = merge_screenings([r for t, r in results if t == "check_sanctions"])
         succeeded = {t for t, r in results if r.ok}
-        missing = [t for t in CORE_CHECKS if t not in succeeded]
+        missing = [t for t in _MANDATORY if t in self.allowed and t not in succeeded]
         rule_map = {r: ev_by_tool[t] for r, t in _RULE_TOOL.items() if t in ev_by_tool}
+        # R10 cites the screening that matched, which need not be the first one.
+        for (_, res), ev in zip(results, evidence, strict=True):
+            if res.tool == "check_sanctions" and res.ok and (res.data or {}).get("possible_match"):
+                rule_map["R10"] = ev.id
+                break
         risk = assess_risk(
             profile,
             officers,
@@ -557,8 +573,6 @@ class CompanyAgent:
                 if not r.ok and r.tool not in succeeded
             )
         )
-        if "check_sanctions" in self.allowed and "check_sanctions" not in succeeded:
-            risk.risk_reasons.append("Sanctions screening did not complete.")
         if sanctions and sanctions.get("stale"):
             limitations.append(
                 "Sanctions screening used an out-of-date copy of the list "

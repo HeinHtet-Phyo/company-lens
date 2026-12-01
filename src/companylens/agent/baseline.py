@@ -10,7 +10,7 @@ from typing import Any
 
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
-from companylens.agent.risk import CORE_CHECKS, assess_risk
+from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
 from companylens.config import AgentConfig
 from companylens.llm import LLMClient
@@ -209,9 +209,7 @@ def _build_company_header(
             incorporated=profile_data.get("date_of_creation"),
             sic_codes=profile_data.get("sic_codes") or [],
             sic_descriptions=profile_data.get("sic_descriptions") or [],
-            registered_office_locality=profile_data.get("registered_office_address", {}).get(
-                "locality"
-            ),
+            registered_office_locality=profile_data.get("registered_office_locality"),
         )
     return CompanyHeader(
         name=company_name,
@@ -333,8 +331,13 @@ async def run_baseline(
         insolvency_data=insolvency_data,
         fca_data=fca_data,
         evidence_map=rule_evidence_map,
-        sanctions_data=_extract_data(results, "check_sanctions"),
-        missing_core=[t for t in CORE_CHECKS if t not in {n for n, r in results if r.ok}],
+        sanctions_data=merge_screenings([r for n, r in results if n == "check_sanctions"]),
+        missing_core=[
+            t
+            for t in (*CORE_CHECKS, "check_sanctions")
+            if (t in CORE_CHECKS or any(n == t for n, _ in results))
+            and not any(n == t and r.ok for n, r in results)
+        ],
     )
     tracer.end_span(trace_id, risk_span_id, {"risk_level": str(risk_assessment.risk_level)})
 
