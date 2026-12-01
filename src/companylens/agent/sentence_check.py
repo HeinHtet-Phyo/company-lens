@@ -90,15 +90,27 @@ _ABBREVIATION = re.compile(r"(?:\b(?:Co|Ltd|Inc|No|St|Plc)|\b[A-Z])\.$", re.I)
 _CLAIM_CHECK_FALLBACK = "No claim in the generated summary could be verified"
 
 
+_BULLET = re.compile(r"^\s*(?:[-*\u2022\u2013\u2014]+|\d{1,2}[.)])\s+")
+
+
 def split_sentences(text: str) -> list[str]:
-    """Split a summary into sentences, keeping trailing citations with their sentence."""
-    parts = re.split(r"(?<=[.!?\]])\s+(?=[A-Z0-9])", text.strip())
+    """Split a summary into sentences, keeping trailing citations with their sentence.
+
+    Each line is split on its own (bullet markers such as ``-`` or ``1.`` are dropped), so a
+    summary written one sentence per line or as a list never turns into one long sentence.
+    """
     out: list[str] = []
-    for part in (p.strip() for p in parts if p.strip()):
-        if out and _ABBREVIATION.search(out[-1]):
-            out[-1] = f"{out[-1]} {part}"
-        else:
-            out.append(part)
+    for line in text.splitlines():
+        line = _BULLET.sub("", line).strip()
+        if not line:
+            continue
+        parts = re.split(r"(?<=[.!?\]])\s+(?=[A-Z0-9\"\u201c])", line)
+        start = len(out)
+        for part in (p.strip() for p in parts if p.strip()):
+            if len(out) > start and _ABBREVIATION.search(out[-1]):
+                out[-1] = f"{out[-1]} {part}"
+            else:
+                out.append(part)
     return out
 
 
@@ -184,22 +196,63 @@ def check_sentence(
     return f"{text} {''.join(f'[{i}]' for i in cites)}.", ""
 
 
-def fallback_summary(facts: list[Fact]) -> str:
-    """A plain restatement of the structured facts, used when no sentence survives."""
-    labels = {
-        "status": "Company status is {}",
-        "accounts_overdue": "Accounts overdue: {}",
-        "active_directors": "Active directors: {}",
-        "resignations_last_12m": "Director resignations in the last 12 months: {}",
-        "psc_count": "Persons with significant control: {}",
-        "outstanding_charges": "Outstanding charges: {}",
-    }
-    out = [
-        f"{labels[f.field].format(f.value)} {''.join(f'[{i}]' for i in f.evidence_ids)}."
-        for f in facts
-        if f.field in labels and f.evidence_ids
-    ]
-    return " ".join(out[:5]) or "No summary sentence could be verified against the evidence."
+_IN_STATUS = {"liquidation", "administration", "receivership", "insolvency proceedings"}
+
+
+def _count(n: int, one: str, many: str) -> str:
+    return f"{'no' if n == 0 else n} {one if n == 1 else many}"
+
+
+def _fact_sentence(f: Fact, subject: str) -> str | None:
+    """One plain sentence for a structured fact, or None if the field has no wording."""
+    value = f.value.strip()
+    if f.field == "status":
+        status = value.replace("-", " ").lower()
+        if status in _IN_STATUS:
+            return f"{subject} is in {status}"
+        if status in {"active", "dissolved", "closed"}:
+            return f"{subject} is {status}"
+        return f'{subject} has status "{value}"'
+    if f.field == "accounts_overdue" and value.lower() in {"true", "false"}:
+        return "Its accounts are " + ("overdue" if value.lower() == "true" else "not overdue")
+    if not value.isdigit():
+        return None
+    n = int(value)
+    if f.field == "active_directors":
+        return f"It has {_count(n, 'active director', 'active directors')}"
+    if f.field == "resignations_last_12m":
+        if n == 0:
+            return "No director has resigned in the last 12 months"
+        return f"{_count(n, 'director', 'directors')} resigned in the last 12 months"
+    if f.field == "psc_count":
+        who = _count(n, "person", "people")
+        return f"It has {who} with significant control recorded"
+    if f.field == "outstanding_charges":
+        return f"It has {_count(n, 'outstanding charge', 'outstanding charges')}"
+    return None
+
+
+def fallback_summary(
+    facts: list[Fact], company: str = "", evidence: dict[str, Evidence] | None = None
+) -> str:
+    """Plain sentences restating the structured facts, used when no sentence survives.
+
+    When *evidence* is given each sentence must also pass :func:`check_sentence`.
+    """
+    subject = company.strip() or "The company"
+    out: list[str] = []
+    for f in facts:
+        body = _fact_sentence(f, subject) if f.evidence_ids else None
+        if body is None:
+            continue
+        sentence = f"{body} {''.join(f'[{i}]' for i in f.evidence_ids)}."
+        if evidence is not None:
+            checked = check_sentence(sentence, evidence, company)[0]
+            if checked is None:
+                continue
+            sentence = checked
+        out.append(sentence)
+    return " ".join(out[:6]) or "No summary sentence could be verified against the evidence."
 
 
 def gate_summary(
@@ -221,7 +274,8 @@ def gate_summary(
             repaired += _CITE.sub("", out).split() != _CITE.sub("", sentence).split()
     if kept:
         return GateResult(" ".join(kept), removed, repaired)
-    return GateResult(fallback_summary(facts), removed, repaired, used_fallback=True)
+    fallback = fallback_summary(facts, company, by_id)
+    return GateResult(fallback, removed, repaired, used_fallback=True)
 
 
 def apply_gate(report: Report) -> Report:

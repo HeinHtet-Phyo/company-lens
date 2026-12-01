@@ -62,13 +62,17 @@ def _plain(flag: RedFlag) -> str:
     if flag.rule_id == "R3":
         return f"The recorded company status is '{name}'"
     if flag.rule_id == "R4":
-        return f"There are {value} outstanding charge(s) registered"
+        return (
+            f"There is {value} outstanding charge registered"
+            if value == "1"
+            else f"There are {value} outstanding charges registered"
+        )
     if flag.rule_id == "R5":
         return "Insolvency history is recorded for the company"
     if flag.rule_id == "R6":
         return f"The company was incorporated on {value}, less than 12 months ago"
     if flag.rule_id == "R7":
-        return f"There are {value} director resignation(s) recorded in the past 12 months"
+        return f"There are {value} director resignations recorded in the past 12 months"
     if flag.rule_id == "R9":
         return "A corporate person with significant control is registered overseas"
     if flag.rule_id == "R11":

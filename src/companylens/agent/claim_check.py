@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from companylens.agent.sentence_check import split_sentences
 from companylens.models import Evidence, Fact, Report
 
 # ---------------------------------------------------------------------------
@@ -94,23 +95,79 @@ def check_facts_against_evidence(
 
 _SENTENCE_CHECK_SYSTEM = (
     "You are a fact-checking assistant. "
-    "You will be given summary sentences and evidence excerpts. "
+    "You will be given numbered summary sentences and evidence excerpts. "
     "For EVERY sentence, determine whether it is supported by the evidence. "
-    'Respond with one JSON object: {"results": [{"sentence": "<exact sentence>", '
+    'Respond with one JSON object: {"results": [{"index": <sentence number>, '
     '"verdict": "supported"|"unsupported"|"not_a_claim"}, ...]} with one entry per sentence. '
     "Only mark as 'not_a_claim' if the sentence is a boilerplate disclaimer or contains no factual claim."
 )
 
+_KEEP = ("supported", "not_a_claim")
+
 
 def _norm(text: str) -> str:
-    return " ".join(text.lstrip("- ").split())
+    """Comparable form of a sentence: no bullet, citations, quotes, punctuation or case."""
+    text = re.sub(r"\[[^\]]*\]", " ", text)
+    text = re.sub(r"[^\w\s]", " ", text.lower())
+    return " ".join(text.split())
 
 
 def _split_sentences(text: str) -> list[str]:
-    """Split text into sentences (simple heuristic)."""
-    # Split on ". ", "! ", "? " followed by an uppercase letter
-    raw = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text.strip())
-    return [s.strip() for s in raw if s.strip()]
+    """Split text into sentences, the same way the deterministic gate does."""
+    return split_sentences(text)
+
+
+def _parse_items(raw: str) -> list[Any]:
+    """Return the list of verdict objects in a checker reply, or ``[]`` if it is unreadable."""
+    text = raw.strip()
+    fence = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    if fence:
+        text = fence.group(1).strip()
+    try:
+        parsed: Any = json.loads(text)
+    except json.JSONDecodeError:
+        # Salvage a JSON object or array embedded in prose.
+        m = re.search(r"[\[{].*[\]}]", text, re.S)
+        try:
+            parsed = json.loads(m.group(0)) if m else []
+        except json.JSONDecodeError:
+            return []
+    if isinstance(parsed, dict) and "verdict" in parsed:
+        return [parsed]
+    if isinstance(parsed, dict):
+        for key in ("results", "sentences", "items", "verdicts"):
+            if isinstance(parsed.get(key), list):
+                return list(parsed[key])
+        return next((list(v) for v in parsed.values() if isinstance(v, list)), [])
+    return list(parsed) if isinstance(parsed, list) else []
+
+
+def _match_verdicts(sentences: list[str], items: list[Any]) -> list[str | None]:
+    """Give each sentence the checker's verdict, or ``None`` when the reply has none for it.
+
+    Matching is by the 1-based ``index`` first, then by normalised sentence text, then by
+    position when the reply has exactly one entry per sentence and no usable keys.
+    """
+    out: list[str | None] = [None] * len(sentences)
+    by_text = {_norm(s): i for i, s in enumerate(sentences)}
+    dicts = [it for it in items if isinstance(it, dict) and "verdict" in it]
+    unmatched: list[str] = []
+    for item in dicts:
+        verdict = str(item.get("verdict", "")).strip().lower()
+        idx = item.get("index", item.get("id"))
+        pos: int | None = None
+        if isinstance(idx, (int, str)) and str(idx).strip().isdigit():
+            n = int(str(idx).strip()) - 1
+            pos = n if 0 <= n < len(sentences) else None
+        if pos is None:
+            pos = by_text.get(_norm(str(item.get("sentence", ""))))
+        if pos is None:
+            unmatched.append(verdict)
+        elif out[pos] is None:
+            out[pos] = verdict
+    if unmatched and len(dicts) == len(sentences) and len(unmatched) == len(dicts):
+        out = list(unmatched)
+    return out
 
 
 async def check_summary_against_evidence(
@@ -119,26 +176,23 @@ async def check_summary_against_evidence(
     llm_client: Any,  # companylens.llm.LLMClient
     model: str,
 ) -> tuple[list[str], list[str]]:
-    """Split summary into sentences.
+    """Ask the checker model which summary sentences the evidence supports.
 
-    For each sentence, ask the LLM: is this sentence supported by the evidence?
-    Returns ``(supported_sentences, unsupported_sentences)``.
-
-    Uses structured output: JSON list of
-    ``{"sentence": ..., "verdict": "supported"|"unsupported"|"not_a_claim"}``.
+    Returns ``(supported_sentences, unsupported_sentences)``. Only a sentence the checker
+    explicitly marks ``unsupported`` (or with an unknown verdict word) is unsupported. A
+    sentence the reply does not cover, or a reply that cannot be read at all, leaves the
+    sentence in place: the deterministic gate in ``sentence_check`` still checks every one.
     """
     sentences = _split_sentences(summary)
     if not sentences:
         return [], []
 
     evidence_text = "\n\n".join(f"[{ev.id}] ({ev.tool}) {ev.for_model}" for ev in evidence)
-
-    sentences_block = "\n".join(f"- {s}" for s in sentences)
-
+    sentences_block = "\n".join(f"{n}. {s}" for n, s in enumerate(sentences, 1))
     user_content = (
         f"Evidence:\n{evidence_text}\n\n"
         f"Sentences to check:\n{sentences_block}\n\n"
-        "Return a JSON array with one object per sentence."
+        "Return the JSON object with one result per sentence number."
     )
 
     message, *_ = await llm_client.chat(
@@ -151,46 +205,14 @@ async def check_summary_against_evidence(
         model=model,
     )
 
-    raw_content = message.content or "{}"
-    try:
-        parsed = json.loads(raw_content)
-        # The model may wrap the array in a key
-        if isinstance(parsed, dict) and "verdict" in parsed:
-            parsed = [parsed]
-        elif isinstance(parsed, dict):
-            # Try common wrapper keys
-            for key in ("results", "sentences", "items", "verdicts"):
-                if key in parsed and isinstance(parsed[key], list):
-                    parsed = parsed[key]
-                    break
-            else:
-                # Fall back to first list value
-                for v in parsed.values():
-                    if isinstance(v, list):
-                        parsed = v
-                        break
-                else:
-                    parsed = []
-    except json.JSONDecodeError:
-        parsed = []
-
+    verdicts = _match_verdicts(sentences, _parse_items(message.content or ""))
     supported: list[str] = []
     unsupported: list[str] = []
-
-    verdict_map: dict[str, str] = {}
-    for item in parsed:
-        if isinstance(item, dict):
-            sent = _norm(str(item.get("sentence", "")))
-            verdict = str(item.get("verdict", "unsupported")).lower()
-            verdict_map[sent] = verdict
-
-    for sentence in sentences:
-        verdict = verdict_map.get(_norm(sentence), "unsupported")
-        if verdict in ("supported", "not_a_claim"):
+    for sentence, verdict in zip(sentences, verdicts, strict=True):
+        if verdict is None or verdict in _KEEP:
             supported.append(sentence)
         else:
             unsupported.append(sentence)
-
     return supported, unsupported
 
 
@@ -249,6 +271,9 @@ async def run_claim_check(
             model=model,
         )
         repaired_summary: str = (repair_message.content or "").strip()
+        if not _split_sentences(repaired_summary):
+            # An empty repair must not wipe the summary: keep what the checker accepted.
+            repaired_summary = " ".join(supported_sents)
 
         # Step 4 - check the repaired summary
         _, still_unsupported = await check_summary_against_evidence(
