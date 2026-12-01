@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-01",
+ "commit": "0b24ba0",
+ "reports": [
+  {
+   "query": "00502851",
+   "company": "GREGGS PLC",
+   "risk": "Medium",
+   "seconds": 60.2,
+   "stop": "complete",
+   "news_called": true,
+   "news_ok": false,
+   "news_source": null,
+   "articles": null,
+   "news_limitation": [
+    "search_news unavailable: GDELT: HTTP 429 (gave up after 40 s); Guardian: not configured"
+   ],
+   "resignations": "2"
+  },
+  {
+   "query": "09446231",
+   "company": "MONZO BANK LIMITED",
+   "risk": "Medium",
+   "seconds": 57.0,
+   "stop": "complete",
+   "news_called": true,
+   "news_ok": false,
+   "news_source": null,
+   "articles": null,
+   "news_limitation": [
+    "search_news unavailable: GDELT: HTTP 429 (gave up after 40 s); Guardian: not configured"
+   ],
+   "resignations": "8"
+  },
+  {
+   "query": "Rightmove plc",
+   "company": "RIGHTMOVE PLC",
+   "risk": "Low",
+   "seconds": 46.6,
+   "stop": "complete",
+   "news_called": true,
+   "news_ok": true,
+   "news_source": "GDELT",
+   "articles": 3,
+   "news_limitation": [],
+   "resignations": "1",
+   "excerpt_start": "{\"source\": \"GDELT\", \"articles\": [{\"url\": \"https://www.cityam.com/high-mortgage-rates-to-push-house-prices-to-25-year-low/\", \"title\": \"High mortgage rates to push house prices to 25 - year low\", \"seendate\": \"20261130T041500Z\", \"domain\": \"cityam.com\"}, {\"url\": \"https://timesofindia.indiatimes.com/world/uk/a-world-war-ii-control-tower-in-yorkshire-that-once-supported-halifax-bomber-operations-has-been-converted-into-a-f"
+  }
+ ]
+}

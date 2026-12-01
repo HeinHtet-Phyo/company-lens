@@ -55,6 +55,11 @@ Read this and CLAUDE.md first after any compaction. Never print key values.
 - Approval prompt lists the disabled FCA lookup; number searches fetch the profile twice; summaries are terse.
 - Test split describes the old code; a new held-out set would be needed to measure the current code.
 
+## News fix (2026-12-01, commit 0b24ba0)
+- [x] GDELT retry/backoff/24 h cache; Guardian headline fallback (ADR-007); live check 1 of 3 with news (`eval/results/live_news_check.json`)
+- [x] Monzo 09446231: 8 director resignations in 12 months matches the register; no change
+- Open: add GUARDIAN_API_KEY on Render; check Guardian terms; reports can take about 60 s when GDELT is throttled.
+
 ## Rules that still apply
 - Test and fresh run files are write-once. Never re-run the test split.
 - Decisions: `docs/decisions.md`. Results: `eval/results/`.
