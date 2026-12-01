@@ -1,13 +1,18 @@
-"""Company news: GDELT DOC 2.0 first, the Guardian Open Platform as an optional fallback.
+"""Company news: the Guardian Open Platform first, GDELT DOC 2.0 as the fallback.
 
-GDELT asks for at most one request every 5 seconds and throttles heavily, so requests are
-spaced, retried with backoff inside a time budget, and successful results are cached for
-24 hours. The Guardian is asked when GDELT fails or finds nothing, if ``GUARDIAN_API_KEY`` is set.
-Its headlines are shown unedited with attribution and are never sent to a language model
-(see :mod:`companylens.privacy`).
+The Guardian is asked first when ``GUARDIAN_API_KEY`` is set: last 12 months, the company name
+(legal suffix removed) in the headline or standfirst, business, money and technology first.
+Its headlines are shown unedited with a link to the original article and are never sent to a
+language model (see :mod:`companylens.privacy`).
+
+GDELT is asked only when the Guardian is not configured, fails, or finds no matching article.
+GDELT throttles heavily, so it gets one short attempt inside a total budget of about 10 s.
 
 A successful result means some source answered; ``articles`` may be empty ("no recent news
-found"). ``failed`` names any source that did not answer. ok=False means none answered.
+found"). ``failed`` names a source that did not answer when that leaves the check incomplete.
+When the Guardian answered with nothing and only the GDELT backup failed, the check is complete:
+the backup failure goes in ``backup_failed`` instead. ok=False means no source answered.
+Found results and clean "no news" results are cached for at most 24 hours.
 """
 
 from __future__ import annotations
@@ -31,6 +36,7 @@ _HEADERS = {"User-Agent": "CompanyLens/1.0"}
 _SUFFIX = re.compile(r"[\s,]+(?:public limited company|limited|ltd\.?|plc|llp)\s*$", re.I)
 
 MIN_INTERVAL_S = 6.0  # GDELT: one request per 5 seconds, with a margin
+GDELT_BUDGET_S = 10.0  # GDELT is only the backup: one short attempt
 CACHE_TTL_S = 24 * 3600
 
 
@@ -66,9 +72,9 @@ class NewsClient:
         self,
         guardian_api_key: str = "",
         min_interval_s: float = MIN_INTERVAL_S,
-        attempts: int = 2,
-        timeout_s: float = 20.0,
-        budget_s: float = 20.0,
+        attempts: int = 1,
+        timeout_s: float = 10.0,
+        budget_s: float = GDELT_BUDGET_S,
     ) -> None:
         self._guardian_key = guardian_api_key
         self._interval = min_interval_s
@@ -104,33 +110,42 @@ class NewsClient:
         name = search_name(company_name)
         key = ("search_news", name.lower())
         if (cached := await self._cache.get(key)) is not None:
-            data, url = cached
-            return self._result(args, url, data=data)
+            return self._result(args, cached[1], data=cached[0])
 
         failed: dict[str, str] = {}
         checked: list[str] = []
-        data, url, error = await self._gdelt(name, days, limit)
-        if data is None:
-            failed["GDELT"] = error
-        else:
-            checked.append("GDELT")
-        if not (data and data["articles"]):
-            if self._guardian_key:
-                guardian, g_url, g_error = await self._guardian(name, limit)
-                if guardian is None:
-                    failed["The Guardian"] = g_error
-                else:
-                    checked.append("The Guardian")
-                    if guardian["articles"] or data is None:
-                        data, url = guardian, g_url
+        data: dict[str, Any] | None = None
+        url = ""
+        if self._guardian_key:
+            data, url, g_error = await self._guardian(name, limit)
+            if data is None:
+                failed["The Guardian"] = g_error
             else:
-                failed["The Guardian"] = "not configured"
+                checked.append("The Guardian")
+        else:
+            failed["The Guardian"] = "not configured"
 
-        if not checked or data is None:
+        backup_failed: dict[str, str] = {}
+        if not (data and data["articles"]):
+            gdelt, gd_url, gd_error = await self._gdelt(name, days, limit)
+            if gdelt is None:
+                if data is not None:
+                    # The Guardian answered: the check is complete, only the backup is missing.
+                    backup_failed["GDELT"] = gd_error
+                else:
+                    failed["GDELT"] = gd_error
+            else:
+                checked.append("GDELT")
+                if gdelt["articles"] or data is None:
+                    data, url = gdelt, gd_url
+
+        if data is None:
             return self._result(args, url, error="; ".join(f"{k}: {v}" for k, v in failed.items()))
         # A source that was simply not set up is not an outage.
         down = {k: v for k, v in failed.items() if v != "not configured"}
         data = {**data, "checked": checked, "failed": down}
+        if backup_failed:
+            data["backup_failed"] = backup_failed
         if data["articles"] or not down:
             await self._cache.set(key, (data, url))
         return self._result(args, url, data=data)
@@ -155,7 +170,7 @@ class NewsClient:
     async def _gdelt(
         self, name: str, days: int, limit: int
     ) -> tuple[dict[str, Any] | None, str, str]:
-        """(data, source url, error) from GDELT, with spacing, retries and a time budget."""
+        """(data, source url, error) from GDELT, with spacing and a short total time budget."""
         params = {
             "mode": "artlist",
             "format": "json",

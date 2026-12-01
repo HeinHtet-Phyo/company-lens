@@ -165,3 +165,24 @@ Full-text search returned passing mentions, so only headlines are searched: prec
 - Officers, PSCs and filing history are fetched at the end if the model skipped them. The checklist needs them, but it means the model's tool choice now matters less, and flag recall is by construction.
 - Individual controllers are named on screen as the register publishes them (nature of control only). Their names, and lender names that do not look like organisations, are withheld from the model, MCP clients and the eval snapshot. This replaces the earlier claim that such names are never collected.
 - News: GDELT gets about 20 s; the Guardian is asked when GDELT fails or finds nothing; "no recent news" and "service unavailable" are separate states.
+
+---
+
+## ADR-009 — Guardian first, GDELT as backup
+
+**Date:** 2026-12-01. **Status:** Accepted. Supersedes the source order in ADR-007 and ADR-008.
+
+### Evidence
+- With GDELT first, all five live reports on 1 Dec had no news: GDELT answered HTTP 429 or did not answer within 20 s (`eval/results/live_check_v10.json`).
+- With the Guardian first, measured locally with the project key: Greggs 5 articles in 0.09 s, Rightmove 5 in 0.08 s, Carillion 4 in 0.03 s, Monzo Bank 0 articles in 10.0 s (the wait is the GDELT backup timing out).
+
+### Decision
+Ask the Guardian first. Ask GDELT only if the Guardian is not configured, fails or finds nothing, with one attempt in a 10 s budget.
+
+### States
+- Guardian answered with nothing and only the GDELT backup failed: "No recent news found". Not a limitation.
+- Guardian failed: a limitation naming it, whether or not GDELT answered.
+- Neither answered: "News service unavailable", naming both.
+
+### Consequences
+Fast for companies the Guardian covers. One outlet and a strict exact-name rule mean low recall: "Monzo Bank" finds nothing because headlines say "Monzo". Companies with no Guardian coverage cost an extra 10 s.
