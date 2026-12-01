@@ -51,7 +51,7 @@ def test_supported_sentences_are_kept(sentence: str) -> None:
     [
         ("This may signal governance instability [e2].", "opinion or inference"),
         ("The company has significant secured debt [e5].", "opinion or inference"),
-        ("No adverse media was found [e4].", "check not run"),
+        ("No news was found [e4].", "check not run"),
         ("No sanctions matches were found [e1].", "check not run"),
         ("There are 11 active directors [e2].", "number or date not in cited evidence"),
         ("It was incorporated in May 2014 [e1].", "number or date not in cited evidence"),

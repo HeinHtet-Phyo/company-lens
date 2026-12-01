@@ -22,6 +22,9 @@ R8 = "R8"  # FCA "no longer authorised" or missing when regulated SIC
 R9 = "R9"  # corporate PSC registered overseas
 R10 = "R10"  # possible match on the UK Sanctions List (for human review)
 
+R11 = "R11"  # dormant / not trading, from the company's own filings
+R12 = "R12"  # 2+ name changes in the last 3 years
+
 # Without all of these a company cannot be rated Low or Medium.
 CORE_CHECKS = ("get_company_profile", "get_charges", "get_insolvency")
 
@@ -242,6 +245,44 @@ def assess_risk(
                         f"less than 12 months ago. Limited trading history available."
                     ),
                     evidence_ids=_ev(R6, evidence_map),
+                )
+            )
+
+    if profile_data:
+        # ------------------------------------------------------------------
+        # R11 - Dormant / not trading (information only)
+        # ------------------------------------------------------------------
+        sics = profile_data.get("sic_codes") or []
+        if profile_data.get("last_accounts_type") == "dormant" or "99999" in sics:
+            basis = (
+                "the last accounts were filed as dormant"
+                if profile_data.get("last_accounts_type") == "dormant"
+                else "its SIC code is 99999 (dormant company)"
+            )
+            flags.append(
+                RedFlag(
+                    rule_id=R11,
+                    severity=RedFlagSeverity.INFO,
+                    explanation=f"The company appears dormant: {basis}.",
+                    evidence_ids=_ev(R11, evidence_map),
+                )
+            )
+
+        # ------------------------------------------------------------------
+        # R12 - Frequent name changes
+        # ------------------------------------------------------------------
+        changes = [
+            n
+            for n in profile_data.get("previous_company_names") or []
+            if _months_since(n.get("ceased_on") or "") < 36
+        ]
+        if len(changes) >= 2:
+            flags.append(
+                RedFlag(
+                    rule_id=R12,
+                    severity=RedFlagSeverity.WARNING,
+                    explanation=f"The company changed its name {len(changes)} times in 3 years.",
+                    evidence_ids=_ev(R12, evidence_map),
                 )
             )
 

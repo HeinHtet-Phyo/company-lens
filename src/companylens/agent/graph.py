@@ -24,11 +24,11 @@ from companylens.agent.baseline import (
 )
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
+from companylens.agent.details import build_details, news_limitations
 from companylens.agent.guards import AgentGuards, GuardConfig
 from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
 from companylens.agent.state import AgentState
-from companylens.clients.news import excerpt_for_model
 from companylens.config import AgentConfig
 from companylens.llm import LLMClient
 from companylens.models import (
@@ -39,6 +39,7 @@ from companylens.models import (
     ToolResult,
 )
 from companylens.observability import Tracer
+from companylens.privacy import model_safe
 from companylens.tools.registry import ToolRegistry
 
 _NUMBER_RE = re.compile(r"^(?=(?:.*\d){6})[A-Za-z0-9]{8}$")
@@ -59,7 +60,11 @@ _RULE_TOOL = {
     "R8": "check_fca_register",
     "R9": "get_psc",
     "R10": "check_sanctions",
+    "R11": "get_company_profile",
+    "R12": "get_company_profile",
 }
+# Companies House calls the report sections need; made at the end if the model skipped them.
+_DETAIL_TOOLS = ("get_officers", "get_psc", "get_filing_history")
 # Run by the graph before the model's loop, so they cannot be forgotten or budgeted away.
 _MANDATORY = (*CORE_CHECKS, "check_sanctions")
 
@@ -95,7 +100,7 @@ def _short(res: ToolResult) -> str:
 
 def _wrap(result: ToolResult) -> str:
     """Wrap tool output as delimited data so the model treats it as untrusted."""
-    data = excerpt_for_model(result.data) or result.data
+    data = model_safe(result.tool, result.data)
     body = json.dumps({"ok": result.ok, "data": data, "error": result.error}, default=str)
     return f'<tool_result tool="{result.tool}">\n{body[:6000]}\n</tool_result>'
 
@@ -527,8 +532,26 @@ class CompanyAgent:
     def _after_decide(self, state: AgentState) -> Literal["act", "report"]:
         return "report" if state["should_stop"] else "act"
 
+    async def _complete(self, state: AgentState) -> list[ToolResult]:
+        """Fetch what the report sections need and the model did not ask for.
+
+        News is only added when no approval is required, so a lookup the user must approve
+        is never made without asking.
+        """
+        number = state["company_number"] or ""
+        have = {r.tool for r in state["tool_results"] if r.ok}
+        tried = {r.tool for r in state["tool_results"]}
+        calls: list[tuple[str, dict[str, Any]]] = [
+            (t, {"company_number": number}) for t in _DETAIL_TOOLS if t not in have
+        ]
+        if not self.require_approval and "search_news" not in tried:
+            calls.append(("search_news", {"company_name": state["company_name"] or number}))
+        calls = [(n, a) for n, a in calls if n in self.allowed]
+        return list(await asyncio.gather(*(self._tool(n, **a) for n, a in calls)))
+
     async def _report(self, state: AgentState) -> dict[str, Any]:
-        results = [(r.tool, r) for r in state["tool_results"] if r.tool != "search_companies"]
+        everything = [*state["tool_results"], *await self._complete(state)]
+        results = [(r.tool, r) for r in everything if r.tool != "search_companies"]
         number = state["company_number"] or ""
         name = state["company_name"] or number
         evidence = _build_evidence(results)
@@ -571,9 +594,7 @@ class CompanyAgent:
                 limitations.append(f"Check not performed: {t}.")
         limitations.extend(
             dict.fromkeys(
-                limitation_for(r)
-                for r in state["tool_results"]
-                if not r.ok and r.tool not in succeeded
+                limitation_for(r) for r in everything if not r.ok and r.tool not in succeeded
             )
         )
         if sanctions and sanctions.get("stale"):
@@ -608,7 +629,7 @@ class CompanyAgent:
             evidence=evidence,
             stats=RunStats(
                 steps=rounds,
-                tool_calls=state["tool_calls_count"],
+                tool_calls=len(results),
                 llm_rounds=rounds,
                 input_tokens=state["input_tokens"] + i,
                 output_tokens=state["output_tokens"] + o,
@@ -632,4 +653,7 @@ class CompanyAgent:
             st.latency_ms = int((time.monotonic() - state["start_time"]) * 1000)
             st.claim_check_path = cc.path_taken
             st.claim_check_failed_sentences = len(cc.failed_sentences)
-        return {"report": apply_gate(report)}
+        report = apply_gate(report)
+        report.details = build_details(number, everything, ev_by_tool, report.red_flags)
+        report.limitations.extend(news_limitations(report.details.news))
+        return {"report": report}

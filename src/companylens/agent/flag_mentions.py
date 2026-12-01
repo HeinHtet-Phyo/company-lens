@@ -30,6 +30,8 @@ _MENTION: dict[str, str] = {
     r"resignations?[^.]*\b(?:[2-9]|[1-9]\d+)\b",
     "R8": r"\bFCA\b",
     "R9": r"overseas",
+    "R11": r"dormant",
+    "R12": r"changed its name|name changes?",
     "R10": r"sanctions? list.*match|match.*sanctions? list|possible[^.]*sanctions? match",
 }
 
@@ -69,6 +71,10 @@ def _plain(flag: RedFlag) -> str:
         return f"There are {value} director resignation(s) recorded in the past 12 months"
     if flag.rule_id == "R9":
         return "A corporate person with significant control is registered overseas"
+    if flag.rule_id == "R11":
+        return "The company appears to be dormant according to its own filings"
+    if flag.rule_id == "R12":
+        return f"The company changed its name {value} times in the last 3 years"
     if flag.rule_id == "R10":
         listed = re.search(r"Listed name '(.*?)', match score", text)
         return (

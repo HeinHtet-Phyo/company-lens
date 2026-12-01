@@ -35,7 +35,20 @@
   .err { background:#fdecea; border-color:#f3b6b0; color:#7a1812; }
   .opts button { display:block; width:100%; text-align:left; margin:6px 0; background:#fff; color:var(--ink); border:1px solid var(--line); }
   footer { margin-top:32px; font-size:12px; color:var(--mute); }
-  @media (max-width:520px){ td:first-child{width:45%} h1{font-size:22px} }
+  .tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+  .tools a { color:var(--accent); } .tools button { padding:6px 12px; font-size:14px; }
+  .mark { white-space:nowrap; font-weight:600; width:1%; }
+  .triggered .mark { color:var(--high);} .passed .mark { color:var(--low);} .not_checked .mark { color:var(--mute);}
+  .checks td:first-child { color:var(--ink); width:1%; } .mute { color:var(--mute); font-size:13px; }
+  .due { color:var(--med); font-weight:600; } .card ul { margin:0; padding-left:18px; }
+  .by { font-size:13px; font-weight:600; }
+  @media (max-width:520px){ td:first-child{width:45%} h1{font-size:22px} .checks td:first-child{width:1%} }
+  @media print {
+    body { background:#fff; font-size:12px; } main { max-width:none; padding:0; }
+    form, label.sub, .chips, #timeline-card, button { display:none !important; }
+    .card { break-inside:avoid; border-color:#bbb; } a { color:inherit; }
+    .badge, .mark { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
 </style>
 </head>
 <body>
@@ -65,6 +78,49 @@ function cite(text, evidence) {
   const ids = new Set(evidence.map(e => e.id));
   return esc(text).replace(/\[(e\d+)\]/g, (m, id) => ids.has(id) ? `<sup><a href="#ev-${id}">[${id.slice(1)}]</a></sup>` : "");
 }
+const marks = ids => (ids || []).map(i => `<sup><a href="#ev-${esc(i)}">[${esc(i.slice(1))}]</a></sup>`).join("");
+const link = (url, text) => /^https?:\/\//.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>` : esc(text);
+const card = (title, body) => body ? `<div class="card"><h2>${esc(title)}</h2>${body}</div>` : "";
+const rows = items => items.length ? `<table>${items.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(i.value)} ${marks(i.evidence_ids)}${i.note ? ` <span class="${/^(Due|Overdue)/.test(i.note) ? "due" : "mute"}">${esc(i.note)}</span>` : ""}</td></tr>`).join("")}</table>` : "";
+
+function checklist(list) {
+  const label = { triggered: "✗ Triggered", passed: "✓ Passed", not_checked: "– Not checked" };
+  return `<table class="checks">${list.map(c => `<tr class="${esc(c.status)}"><td class="mark">${label[c.status]}</td><td><b>${esc(c.rule_id)}</b> ${esc(c.title)}${c.severity ? ` <span class="mute">(${esc(c.severity)})</span>` : ""} ${marks(c.evidence_ids)}<div class="mute">${esc(c.meaning)}</div></td></tr>`).join("")}</table>`;
+}
+
+function nextSteps(list) {
+  const items = list.filter(c => c.status === "triggered");
+  return items.length ? `<ul>${items.map(c => `<li><b>${esc(c.rule_id)}</b>: ${esc(c.next_step)} ${link(c.link, "Open")}</li>`).join("")}</ul>` : "";
+}
+
+function newsCard(n) {
+  if (!n || n.status === "not_searched") return card("News", "<p>News was not searched.</p>");
+  if (n.status === "unavailable") return card("News", `<p><b>News service unavailable.</b> ${esc(n.failed.join("; "))}</p>`);
+  const partial = n.failed.length ? `<p class="mute">Only partly checked: ${esc(n.failed.join("; "))}</p>` : "";
+  if (n.status === "none") return card("News", `<p>No recent news found.</p><p class="mute">Checked: ${esc(n.checked.join(", ") || "news search")}</p>${partial}`);
+  const items = n.articles.map(a => `<li>${link(a.url, a.title)} <span class="mute">${esc(a.date)} · ${esc(a.domain)}</span></li>`).join("");
+  const by = n.source === "The Guardian"
+    ? `<p class="by">${link("https://www.theguardian.com", "Powered by The Guardian")}</p><p class="mute">Headlines are shown as published and are not used in the summary or the risk level.</p>`
+    : `<p class="mute">Source: ${link("https://www.gdeltproject.org/", "GDELT Project")}. A mention is not a finding about the company.</p>`;
+  return card("News", `<ul>${items}</ul>${by}${partial}`);
+}
+
+function details(d) {
+  if (!d) return "";
+  return card("Why this risk level", checklist(d.checklist))
+    + card("What to check next", nextSteps(d.checklist))
+    + card("Key dates", rows(d.key_dates))
+    + card("What the company does (SIC 2007)", rows(d.activities))
+    + card("Accounts", rows(d.accounts))
+    + card("Previous company names", rows(d.previous_names))
+    + card("Ownership and control", d.owners.length ? rows(d.owners) : "<p>No current person with significant control is listed.</p>")
+    + card("Outstanding charges: who holds them", rows(d.charge_holders))
+    + card("Recent filings", rows(d.filings))
+    + newsCard(d.news);
+}
+
+window.addEventListener("beforeprint", () => document.querySelectorAll("#out details").forEach(d => d.open = true));
+
 function showError(msg) { $("out").innerHTML = `<div class="card err">${esc(msg)}</div>`; }
 function line(text, cls) { const d = document.createElement("div"); d.className = cls || ""; d.textContent = text; $("timeline").appendChild(d); return d; }
 
@@ -138,13 +194,18 @@ function render(r) {
     <div class="card"><div class="head"><div><h2 style="font-size:20px">${esc(c.name)}</h2>
       <div class="stats">${esc(c.number)} · ${esc(c.company_type)} · ${esc(c.status)}${c.incorporated ? " · inc. " + esc(c.incorporated) : ""}</div></div>
       <div><span class="badge ${esc(p.risk_level)}">${p.risk_level === "Incomplete" ? "Incomplete: not rated" : esc(p.risk_level) + " risk"}</span></div></div>
-      <p>${p.risk_reasons.map(esc).join("<br>")}</p></div>
+      <p>${p.risk_reasons.map(esc).join("<br>")}</p>
+      <div class="tools">${p.details ? link(p.details.companies_house_url, "Official Companies House page") : ""}
+        <button type="button" id="pdf">Save as PDF</button>
+        <span class="mute">Data fetched ${esc(new Date(p.generated_at.endsWith("Z") || /[+-]\d\d:\d\d$/.test(p.generated_at) ? p.generated_at : p.generated_at + "Z").toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" }))}</span></div></div>
     <div class="card"><h2>Summary</h2><p>${cite(p.summary, p.evidence)}</p></div>
     <div class="card"><h2>Red flags</h2>${flags}</div>
+    ${details(p.details)}
     <div class="card"><h2>Facts</h2><table>${facts}</table></div>
     ${p.limitations.length ? `<div class="card"><h2>Limitations</h2><ul>${p.limitations.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>` : ""}
     <div class="card"><h2>Evidence</h2>${ev}</div>
     <div class="stats">${s.tool_calls} tool calls · ${s.llm_rounds} LLM rounds · ${s.input_tokens + s.output_tokens} tokens · ~£${s.cost_gbp.toFixed(4)} · ${(s.latency_ms / 1000).toFixed(1)}s · ${esc(s.model)} · ${esc(s.stop_reason)}</div>`;
+  $("pdf").onclick = () => window.print();
 }
 </script>
 </body>

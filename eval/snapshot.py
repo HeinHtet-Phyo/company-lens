@@ -10,6 +10,7 @@ from typing import Any
 from companylens.clients.sanctions import SanctionsClient
 from companylens.config import get_settings
 from companylens.models import ToolResult
+from companylens.privacy import model_safe
 from companylens.tools.company_tools import build_registry
 from companylens.tools.registry import ToolDefinition, ToolRegistry
 
@@ -81,6 +82,8 @@ class Store:
                     error="not in snapshot",
                 )
             res = await self.live.get(tool).fn(**args)
+            # Individuals' names are never written to the committed snapshot.
+            res.data = model_safe(tool, res.data)
             self.data[k] = json.loads(res.model_dump_json())
         return ToolResult.model_validate(self.data[k])
 

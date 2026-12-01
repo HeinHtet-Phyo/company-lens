@@ -10,9 +10,9 @@ from typing import Any
 
 from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
+from companylens.agent.details import build_details, news_limitations
 from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
-from companylens.clients.news import excerpt_for_model
 from companylens.config import AgentConfig
 from companylens.llm import LLMClient
 from companylens.models import (
@@ -24,6 +24,7 @@ from companylens.models import (
     ToolResult,
 )
 from companylens.observability import Tracer
+from companylens.privacy import model_safe
 from companylens.tools.registry import ToolRegistry
 
 # ---------------------------------------------------------------------------
@@ -61,6 +62,8 @@ def limitation_for(result: ToolResult) -> str:
             "FCA Register check not performed: FCA API credentials are not configured, "
             "so regulatory standing (rule R8) is not assessed."
         )
+    if result.tool == "search_news" and "skipped by user" not in (result.error or ""):
+        return f"News service unavailable ({result.error})."
     return f"{result.tool} unavailable: {result.error}"
 
 
@@ -78,15 +81,21 @@ def _build_evidence(results: list[tuple[str, ToolResult]]) -> list[Evidence]:
     """Convert tool results to Evidence objects with sequential IDs."""
     evidence: list[Evidence] = []
     for idx, (_, result) in enumerate(results, start=1):
+        safe = model_safe(result.tool, result.data)
+        changed = safe is not result.data
+        shown = result
+        if changed and (result.data or {}).get("llm_restricted"):
+            # Restricted headlines appear only, and unedited, in the news section.
+            shown = result.model_copy(update={"data": safe})
         evidence.append(
             Evidence(
                 id=f"e{idx}",
                 tool=result.tool,
                 source_url=result.source_url,
                 retrieved_at=result.retrieved_at,
-                excerpt=_tool_excerpt(result),
+                excerpt=_tool_excerpt(shown),
                 model_excerpt=(
-                    json.dumps(short) if (short := excerpt_for_model(result.data)) else None
+                    _tool_excerpt(result.model_copy(update={"data": safe})) if changed else None
                 ),
             )
         )
@@ -319,6 +328,8 @@ async def run_baseline(
         "R8": ev_by_tool.get("check_fca_register", ""),
         "R9": ev_by_tool.get("get_psc", ""),
         "R10": ev_by_tool.get("check_sanctions", ""),
+        "R11": ev_by_tool.get("get_company_profile", ""),
+        "R12": ev_by_tool.get("get_company_profile", ""),
     }
     # Remove empty strings
     rule_evidence_map = {k: v for k, v in rule_evidence_map.items() if v}
@@ -431,5 +442,9 @@ async def run_baseline(
         total_cost_gbp = st.cost_gbp
 
     report = apply_gate(report)
+    report.details = build_details(
+        company_number, [r for _, r in results], ev_by_tool, report.red_flags
+    )
+    report.limitations.extend(news_limitations(report.details.news))
     tracer.end_trace(trace_id, {"risk_level": str(report.risk_level), "cost_gbp": total_cost_gbp})
     return report

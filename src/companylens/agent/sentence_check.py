@@ -20,7 +20,7 @@ _OPINION = re.compile(
     r"\b(may|might|could|likely|possibly|potential(?:ly)?|suggest\w*|indicat\w*|signal\w*|"
     r"impl(?:y|ies|ying)|concern\w*|caution\w*|advis\w*|significant(?:ly)?|stable|stability|"
     r"instability|healthy|sound|strong|weak|transparen\w*|opacity|opaque|risks?|despite|"
-    r"however|recent(?:ly)?|notabl[ey]|typical\w*|reflect\w*|support\w*|meaning)\b",
+    r"adverse|however|recent(?:ly)?|notabl[ey]|typical\w*|reflect\w*|support\w*|meaning)\b",
     re.I,
 )
 # Trailing clauses that only interpret the fact before them.

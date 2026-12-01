@@ -97,6 +97,63 @@ class RunStats(BaseModel):
     claim_check_failed_sentences: int = 0
 
 
+class RuleCheck(BaseModel):
+    """One rule in the "why this risk level" checklist."""
+
+    rule_id: str
+    title: str
+    meaning: str
+    status: str  # "triggered" | "passed" | "not_checked"
+    severity: str | None = None  # set when triggered
+    next_step: str | None = None  # set when triggered
+    link: str | None = None
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class DetailItem(BaseModel):
+    """One line of company detail, tied to its evidence."""
+
+    label: str
+    value: str
+    note: str | None = None
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class Article(BaseModel):
+    """A news item, shown exactly as the source published its headline."""
+
+    title: str
+    url: str
+    date: str = ""
+    domain: str = ""
+
+
+class NewsSection(BaseModel):
+    """What the news search found."""
+
+    status: str  # "found" | "none" | "unavailable" | "not_searched"
+    source: str | None = None
+    articles: list[Article] = Field(default_factory=list)
+    checked: list[str] = Field(default_factory=list)
+    failed: list[str] = Field(default_factory=list)  # "source: error"
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class ReportDetails(BaseModel):
+    """Deterministic company details; nothing here is written by a model."""
+
+    companies_house_url: str
+    checklist: list[RuleCheck] = Field(default_factory=list)
+    activities: list[DetailItem] = Field(default_factory=list)
+    key_dates: list[DetailItem] = Field(default_factory=list)
+    accounts: list[DetailItem] = Field(default_factory=list)
+    previous_names: list[DetailItem] = Field(default_factory=list)
+    charge_holders: list[DetailItem] = Field(default_factory=list)
+    owners: list[DetailItem] = Field(default_factory=list)
+    filings: list[DetailItem] = Field(default_factory=list)
+    news: NewsSection = Field(default_factory=lambda: NewsSection(status="not_searched"))
+
+
 class Report(BaseModel):
     """Full due-diligence report for one company."""
 
@@ -110,6 +167,7 @@ class Report(BaseModel):
     stats: RunStats
     limitations: list[str] = Field(default_factory=list)
     generated_at: datetime = Field(default_factory=datetime.utcnow)
+    details: ReportDetails | None = None
 
 
 class ClarificationOption(BaseModel):
