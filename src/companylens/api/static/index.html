@@ -349,7 +349,7 @@ function glanceCard(p, d) {
   const keys = arr(d && d.glance && d.glance.facts).filter(k => byKey[k]).slice(0, 3);
   const tiles = keys.length ? `<ul class="tiles">${keys.map(k => { const f = byKey[k];
     return `<li class="tile"><div class="k">${esc(f.label)}</div><div class="v">${esc(f.value)}</div>${pill(f.status)}</li>`; }).join("")}</ul>` : "";
-  const meta = [c.number && "Company no. " + c.number, c.company_type, c.status, c.incorporated && "incorporated " + c.incorporated].filter(Boolean).map(esc).join(" · ");
+  const meta = [c.number && "Company no. " + c.number, c.company_type, c.status, c.incorporated && "incorporated " + day(c.incorporated)].filter(Boolean).map(esc).join(" · ");
   const ch = d && safeUrl(d.companies_house_url);
   return `<section class="card glance ${esc(rl)}-b" aria-labelledby="glance-h">
     <p class="eyebrow">At a glance</p>
