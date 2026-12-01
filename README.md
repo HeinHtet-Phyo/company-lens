@@ -19,7 +19,7 @@ A KYC / due-diligence screening agent for UK companies: it decides which officia
 
 | At a glance | Red flags and why this risk level |
 |:---:|:---:|
-| <img src="docs/screenshots/glance.png" width="420" alt="At-a-glance card: High risk verdict and the three key facts for Carillion PLC"> | <img src="docs/screenshots/flags_gallery.png" width="420" alt="Plain-English red flags above the checklist of 12 rules"> |
+| <img src="docs/screenshots/glance.png" width="420" alt="At-a-glance card: High risk verdict and the three key facts for Carillion PLC"> | <img src="docs/screenshots/flags_checklist_crop.png" width="420" alt="Plain-English red flags above the checklist of 12 rules"> |
 | <sub>Verdict and the three facts that matter, built by code.</sub> | <sub>What was found, why it matters, and every rule's status.</sub> |
 | **"Which company did you mean?"** | **On a phone** |
 | <img src="docs/screenshots/which_gallery.png" width="420" alt="Choice buttons for the ambiguous name Acme"> | <img src="docs/screenshots/phone.png" width="210" alt="Phone view of the at-a-glance card for Monzo Bank"> |
