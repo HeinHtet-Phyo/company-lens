@@ -1,5 +1,5 @@
 {
- "total_gbp_est": 3.718,
+ "total_gbp_est": 3.7701,
  "entries": [
   {
    "config": "baseline_fixed",
@@ -310,6 +310,21 @@
    "config": "agent_mistral",
    "split": "kyc",
    "gbp_est": 0.0225
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0242
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0066
+  },
+  {
+   "config": "agent_mistral",
+   "split": "kyc",
+   "gbp_est": 0.0213
   }
  ],
  "note": "Estimated from token counts and a price table in llm.py, not provider invoices."

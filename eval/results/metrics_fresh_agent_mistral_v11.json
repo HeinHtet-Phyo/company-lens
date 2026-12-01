@@ -1,0 +1,257 @@
+{
+ "summary": {
+  "config": "agent_mistral_v11",
+  "split": "fresh",
+  "n": 15,
+  "route_acc": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "route_by_category": {
+   "ambiguous": 1.0,
+   "nonexistent": 1.0,
+   "unique_name": 1.0
+  },
+  "risk_agree": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "flag_recall": 1.0,
+  "flag_precision": 1.0,
+  "unsupported_sentence_rate": 0.0,
+  "reports_with_unsupported_sentence": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "unsupported_number_rate": 0.0,
+  "cost_gbp_mean": [
+   0.0013224,
+   0.0012430880000000003,
+   0.001401712
+  ],
+  "latency_s_mean": [
+   12.4332,
+   10.346,
+   14.142599999999998
+  ],
+  "latency_s_p95": 14.122,
+  "tool_calls_mean": [
+   8.0,
+   8.0,
+   8.0
+  ],
+  "llm_rounds_mean": [
+   5.0,
+   5.0,
+   5.0
+  ],
+  "complete_rate": 1.0,
+  "exceptions": 0,
+  "claim_check_paths": {
+   "passed": 5,
+   "repaired": 0,
+   "dropped": 0
+  },
+  "judge_cost_gbp": 0.0025388
+ },
+ "per_item": [
+  {
+   "id": "f000",
+   "category": "unique_name",
+   "route_ok": true,
+   "type": "report",
+   "exception": false,
+   "wall_s": 13.38,
+   "cost": 0.0013308,
+   "latency": 13.371,
+   "tools": 8,
+   "rounds": 5,
+   "complete": true,
+   "cc_path": "passed",
+   "risk_ok": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "num_bad": 0,
+   "num_tot": 10,
+   "sent_bad": 0,
+   "sent_tot": 5,
+   "judge_cost": 0.000486
+  },
+  {
+   "id": "f001",
+   "category": "unique_name",
+   "route_ok": true,
+   "type": "report",
+   "exception": false,
+   "wall_s": 8.75,
+   "cost": 0.0011876800000000002,
+   "latency": 8.742,
+   "tools": 8,
+   "rounds": 5,
+   "complete": true,
+   "cc_path": "passed",
+   "risk_ok": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "num_bad": 0,
+   "num_tot": 7,
+   "sent_bad": 0,
+   "sent_tot": 4,
+   "judge_cost": 0.00047840000000000003
+  },
+  {
+   "id": "f002",
+   "category": "unique_name",
+   "route_ok": true,
+   "type": "report",
+   "exception": false,
+   "wall_s": 11.4,
+   "cost": 0.0012546400000000002,
+   "latency": 11.382,
+   "tools": 8,
+   "rounds": 5,
+   "complete": true,
+   "cc_path": "passed",
+   "risk_ok": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "num_bad": 0,
+   "num_tot": 8,
+   "sent_bad": 0,
+   "sent_tot": 5,
+   "judge_cost": 0.0004892000000000001
+  },
+  {
+   "id": "f003",
+   "category": "unique_name",
+   "route_ok": true,
+   "type": "report",
+   "exception": false,
+   "wall_s": 14.13,
+   "cost": 0.0014027200000000003,
+   "latency": 14.122,
+   "tools": 8,
+   "rounds": 5,
+   "complete": true,
+   "cc_path": "passed",
+   "risk_ok": true,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "num_bad": 0,
+   "num_tot": 11,
+   "sent_bad": 0,
+   "sent_tot": 5,
+   "judge_cost": 0.0004828
+  },
+  {
+   "id": "f004",
+   "category": "unique_name",
+   "route_ok": true,
+   "type": "report",
+   "exception": false,
+   "wall_s": 14.62,
+   "cost": 0.0014361600000000001,
+   "latency": 14.549,
+   "tools": 8,
+   "rounds": 5,
+   "complete": true,
+   "cc_path": "passed",
+   "risk_ok": true,
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "num_bad": 0,
+   "num_tot": 8,
+   "sent_bad": 0,
+   "sent_tot": 5,
+   "judge_cost": 0.0006024
+  },
+  {
+   "id": "f005",
+   "category": "ambiguous",
+   "route_ok": true,
+   "type": "clarification",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f006",
+   "category": "ambiguous",
+   "route_ok": true,
+   "type": "clarification",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f007",
+   "category": "ambiguous",
+   "route_ok": true,
+   "type": "clarification",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f008",
+   "category": "ambiguous",
+   "route_ok": true,
+   "type": "clarification",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f009",
+   "category": "ambiguous",
+   "route_ok": true,
+   "type": "clarification",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f010",
+   "category": "nonexistent",
+   "route_ok": true,
+   "type": "not_found",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f011",
+   "category": "nonexistent",
+   "route_ok": true,
+   "type": "not_found",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f012",
+   "category": "nonexistent",
+   "route_ok": true,
+   "type": "not_found",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f013",
+   "category": "nonexistent",
+   "route_ok": true,
+   "type": "not_found",
+   "exception": false,
+   "wall_s": 0.01
+  },
+  {
+   "id": "f014",
+   "category": "nonexistent",
+   "route_ok": true,
+   "type": "not_found",
+   "exception": false,
+   "wall_s": 0.01
+  }
+ ]
+}

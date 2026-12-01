@@ -77,3 +77,8 @@ def test_sentence_starting_with_a_digit_is_its_own_sentence() -> None:
     text = "No insolvency cases are recorded [e4]. 3 director resignations are recorded [e6]."
     assert mentions(text, "R7")
     assert len(split_sentences(text)) == 2
+
+
+def test_zero_satisfied_does_not_negate_outstanding_charges() -> None:
+    assert mentions("There are 6 outstanding charges with 0 satisfied [e2].", "R4")
+    assert not mentions("There are 0 outstanding charges [e2].", "R4")

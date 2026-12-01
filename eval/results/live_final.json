@@ -1,0 +1,60 @@
+{
+ "url": "https://companylens-j7zl.onrender.com",
+ "run_at": "2026-12-01T12:02:29.093765+00:00",
+ "reports": [
+  {
+   "kind": "report",
+   "query": "Carillion plc",
+   "seconds": 23.4,
+   "verdict": "High risk: 5 things to check - the company is in liquidation, insolvency history, overdue accounts and 2 more",
+   "risk": "High risk",
+   "news_state": "found",
+   "news_source": "The Guardian",
+   "articles": 4,
+   "red_flags": 5,
+   "horizontal_scroll": false,
+   "log_open_after_report": false
+  },
+  {
+   "kind": "report",
+   "query": "Rightmove plc",
+   "seconds": 10.9,
+   "verdict": "Low risk: no warning signs found in the checks that ran",
+   "risk": "Low risk",
+   "news_state": "found",
+   "news_source": "The Guardian",
+   "articles": 5,
+   "red_flags": 0,
+   "horizontal_scroll": false,
+   "log_open_after_report": false
+  },
+  {
+   "kind": "report",
+   "query": "09446231 (iPhone 13)",
+   "seconds": 28.0,
+   "verdict": "Medium risk: 2 things to check - unpaid secured loans and several director resignations",
+   "risk": "Medium risk",
+   "news_state": "none",
+   "news_source": null,
+   "articles": 0,
+   "red_flags": 2,
+   "horizontal_scroll": false,
+   "log_open_after_report": false
+  }
+ ],
+ "trace": [
+  ""
+ ],
+ "ambiguous_choices": 5,
+ "page_errors": [],
+ "refusal": "We can't run that search\n\nCompanyLens covers UK companies only. It can't look up private individuals, personal details, or follow instructions that change its rules.",
+ "news_summary": "Carillion plc: 4 from The Guardian; Rightmove plc: 5 from The Guardian; 09446231 (iPhone 13): none",
+ "health": {
+  "status": "ok",
+  "tracing": {
+   "enabled": true,
+   "last_status": 200
+  },
+  "news_fallback_configured": true
+ }
+}

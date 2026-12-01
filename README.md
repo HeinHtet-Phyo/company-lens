@@ -1,17 +1,25 @@
-# CompanyLens - a KYC / due-diligence screening agent for UK companies
+# CompanyLens
 
-Give it a UK company name or number and get a cited screening report: Companies House records, a UK Sanctions List screen, a rule-by-rule checklist and a risk level set by fixed rules, not by the model.
+**A KYC / due-diligence screening agent for UK companies.**
 
 **Live demo: https://companylens-j7zl.onrender.com**
-Free Render plan: after about 15 minutes idle the first request has to wake the service (22 s in one measurement). A report then takes about 30 s. Limit: 10 requests per minute per IP and a daily budget cap.
+Free Render plan: after about 15 minutes idle the first request has to wake the service (22 s in one measurement). A report then took 11-28 s in 3 live runs (`eval/results/live_final.json`). Limit: 10 requests per minute per IP and a daily budget cap.
 
-![Demo: agent steps stream, a report with a possible sanctions flag appears, then an ambiguous name offers choices](docs/demo.gif)
+![Demo: agent steps stream, the at-a-glance card and plain-English red flags appear, news is shown, then an ambiguous name offers choices](docs/demo.gif)
 
 ## The problem
 
 Checking a UK company before doing business means reading several registers and a sanctions list by hand.
 An LLM can do the reading, but it can also state things the records do not say.
 CompanyLens collects the records, decides risk with rules, and filters the model's text against the evidence.
+
+## What you get in a report
+
+- **At a glance:** the risk level, a one-line verdict built from the triggered rules, and the three facts that matter most.
+- **Red flags in plain English:** what was found, why it matters, what to check next, with a link to the official record.
+- **Key facts** with OK / Check / Serious labels, each linked to its evidence: filings, secured loans and lenders, directors, owners, insolvency, sanctions screen.
+- **Why this risk level:** all 12 rules shown as passed, triggered or not checked. The model does not set the level.
+- **Recent news** with attribution, a filing timeline, a short evidence-checked summary, and Save as PDF.
 
 ## Results
 
@@ -28,20 +36,17 @@ CompanyLens collects the records, decides risk with rules, and filters the model
 | Agent, no claim check | 54 / 35 | 87% [78%–94%] | 91% [80%–100%] | 88% [76%–95%] | 33% [19%–48%] | £0.0073 † |
 | Agent, 3-tool budget | 54 / 35 | 87% [78%–94%] | 74% [60%–89%] | 65% [49%–76%] | 71% [57%–86%] | £0.0019 † |
 
-### Final code: dev + fresh + kyc (not the test split)
-
-| Config | Items / scored reports | Routing | Risk matches rules | Flag recall | Reports with an unsupported sentence (judge v1) | Cost/report (est.) |
-|---|---|---|---|---|---|---|
-| dev: Mistral Small (live) | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0015 |
-| dev: Qwen3.8-27B | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 12% [0%–29%] | £0.0078 † |
-| fresh: Mistral Small (live) | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0013 |
-| fresh: Qwen3.8-27B | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0077 † |
-| kyc: Mistral Small (live) | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0014 |
-| kyc: Qwen3.8-27B | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0074 † |
-
 † Qwen3.8-27B was priced with a placeholder rate (`llm.py`), so these costs are not comparable with the others.
 
-Stricter judge v2 on the same final-code runs (reports with an unsupported sentence): dev Mistral 0% [0%–0%], Qwen 24% [6%–41%]; fresh Mistral 0% [0%–0%], Qwen 0% [0%–0%]; kyc Mistral 0% [0%–0%], Qwen 12% [0%–31%] (`eval/results/faithfulness.json`).
+### Final code, live config (Mistral Small): dev + fresh + kyc, not the test split
+
+| Set | Items / scored reports | Routing | Risk matches rules | Flag recall | Reports with an unsupported sentence (judge v1) | Summaries naming every flag | Median report time (replayed data) | Mean cost/report (est.) |
+|---|---|---|---|---|---|---|---|---|
+| dev | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 12 | 12.9 s [11.8–14.8] | £0.0014 [0.0014–0.0015] |
+| fresh | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 1 | 13.4 s [8.7–14.5] | £0.0013 [0.0012–0.0014] |
+| kyc | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 12 | 11.8 s [11.2–12.4] | £0.0013 [0.0013–0.0014] |
+
+Stricter judge v2 on the same runs (reports with an unsupported sentence): dev 0% [0%–0%]; fresh 0% [0%–0%]; kyc 6% [0%–19%] (`eval/results/faithfulness.json`). Report time in the table is from replayed tool data; live timings are above.
 
 
 How to read these:
@@ -64,7 +69,8 @@ flowchart LR
     MCPC[MCP client, e.g. Claude Desktop] --> MCP[MCP server] --> REG
     REG --> CH[Companies House]
     REG --> SL[UK Sanctions List]
-    REG --> GD[GDELT news]
+    REG --> NG[Guardian news]
+    REG -. backup .-> GD[GDELT news]
     REG -.-> FCA[FCA Register: disabled]
     AG --> G[Guards: tool, round, time and cost limits]
     AG --> R[Risk rules R1-R12]
@@ -83,23 +89,11 @@ The agent calls the tool registry in-process. The MCP server exposes the same to
 5. **Report sections** are built by code, each cited to evidence: why this risk level (every rule passed, triggered or not checked), what to check next, key dates, SIC activities, accounts, previous names, ownership, charge holders, recent filings and news. Companies House calls the model skipped are made at this point. The page links to the official record and can be saved as PDF.
 6. **Summary**: the model writes a summary; the claim check and a deterministic sentence gate remove what the evidence does not support; any red flag the summary leaves out is added as a plain sentence.
 
-### Example trace (live run, company number 06679031)
+### Example trace (live run, Carillion plc)
 
 ```text
-get_company_profile(06679031) — company_name=ROSNEFT MARINE (UK) LIMITED, status=liquidation, type=ltd, date_of_creation=2008-08-21
-Resolved: ROSNEFT MARINE (UK) LIMITED (06679031)
-Plan: (the model's short plan)
-get_company_profile(06679031) — company_name=ROSNEFT MARINE (UK) LIMITED, status=liquidation, type=ltd, date_of_creation=2008-08-21
-get_charges(06679031) — total=0, outstanding=0, satisfied=0, latest_created_on=None
-get_insolvency(06679031) — ok
-check_sanctions(ROSNEFT MARINE (UK) LIMITED, 06679031) — possible_match=True, threshold=0.92, list_published=2026-11-26, entries_screened=1685
-get_officers(06679031) — active_directors=0, active_secretaries=0, resignations_last_12m=0
-get_filing_history(06679031, 20) — total_count=57
-get_psc(06679031) — total_count=1, ceased_count=0
-search_news(ROSNEFT MARINE (UK) LIMITED, 180, 5) — HTTP 429
-Decision: gather more
-Decision: stop
-=> High risk; flags R1, R2, R3, R5, R10
+
+=> High risk: 5 things to check - the company is in liquidation, insolvency history, overdue accounts and 2 more
 ```
 
 More: [`docs/architecture.md`](docs/architecture.md).
@@ -110,7 +104,7 @@ More: [`docs/architecture.md`](docs/architecture.md).
 |---|---|
 | `search_companies`, `get_company_profile`, `get_officers`, `get_filing_history`, `get_psc`, `get_charges`, `get_insolvency` | Companies House public API |
 | `check_sanctions` | UK Sanctions List (FCDO), downloaded and cached daily |
-| `search_news` | GDELT DOC 2.0; the Guardian Open Platform when GDELT fails or finds nothing (cached 24 h) |
+| `search_news` | Guardian Open Platform; GDELT as a 10 s backup (cached 24 h) |
 | `check_fca_register` | FCA Register (disabled: no credentials) |
 
 Claude Desktop (`claude_desktop_config.json`), after `make setup`; keys are read from the project's `.env`:
@@ -164,7 +158,7 @@ Mistral Small also ran on the test split: routing 87%, risk and recall 100%. It 
 
 **Ambiguous names** were the main test failure (6 of 7 answered with a report). A new rule (ask whenever a bare name has several active matches) took routing on a 15-name fresh set from 67% [40–87] to 100%. This is not a test-split result.
 
-**Flag mentions.** The summary must mention every red flag shown. Before this check, the share of flagged reports whose summary mentioned every flag was low (Mistral: dev 17% of 12, kyc 8% of 13; Qwen: dev 8% of 12, kyc 0% of 13; the detector is strict, so these may be low estimates). With the append step it is 100% on dev, fresh and kyc, which is by construction (`eval/results/flag_coverage.json`).
+**Flag mentions.** The summary must mention every red flag shown. Before this check, few flagged reports had a summary mentioning every flag (dev 17% of 12, kyc 8% of 13; the detector is strict, so these may be low). With the append step it is dev 100% of 12, kyc 100% of 12 (by construction; `eval/results/flag_coverage.json`).
 
 ## The hand check: the judge was too lenient
 
@@ -197,6 +191,16 @@ False-positive handling:
 
 Real failures, including ones found by an independent code review (the sentence gate first passed "no outstanding charges" when two were outstanding) and a long-standing bug where company-number searches screened the number instead of the name: [`docs/failure_analysis.md`](docs/failure_analysis.md).
 
+## Data sources and licences
+
+| Source | Terms |
+|---|---|
+| Companies House public data API | Open Government Licence |
+| UK Sanctions List (FCDO) | Open Government Licence v3.0; entity records only |
+| SIC 2007 condensed list (bundled) | Open Government Licence v3.0 |
+| Guardian Open Platform | Developer key, non-commercial. Headlines shown unedited with "Powered by The Guardian" and a link; cached at most 24 h; never sent to the model. Based on a copy of the terms that may be out of date: verify on open-platform.theguardian.com |
+| GDELT DOC 2.0 | Cited with a link to the [GDELT Project](https://www.gdeltproject.org/) |
+
 ## Safety and privacy
 
 - Tool output is treated as data, never as instructions (E5 above).
@@ -209,11 +213,11 @@ Real failures, including ones found by an independent code review (the sentence 
 
 ## Engineering
 
-- **Tests:** 294 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
+- **Tests:** 365 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
 - **Memory:** 161 MiB peak (cgroup) under `docker run --memory=512m` across 4 full reports in the container, no out-of-memory kill (`eval/results/memory.json`).
 - **Cost:** about £0.001 per report with the live model at list price (estimated from token counts, not invoices; the account is on a free tier).
 - **Cold start:** 22 s, one measurement (`eval/results/cold_start.json`).
-- **Live checks:** on the current report page, 5 live reports (`eval/results/live_check_v10.json`): Greggs Medium in 43 s, Monzo Bank Medium in 37 s, Rightmove Low in 35 s, Small company Low in 34 s, Carillion High in 34 s. News was unavailable on all five because the live service did not yet have the Guardian key and GDELT throttled. Earlier sessions (`eval/results/live_check.json`) checked the ambiguous-name choices, approval, refusal, the 429 limit and Langfuse. Render's event log was not checked.
+- **Live checks:** `eval/results/live_final.json` (Playwright, live site): 3 reports, the ambiguous name gave 5 choices, a person-centred request was refused, news came from Carillion plc: 4 from The Guardian; Rightmove plc: 5 from The Guardian; 09446231 (iPhone 13): none. Earlier sessions (`eval/results/live_check.json`) checked approval, the 429 limit and Langfuse. Render's logs were not checked.
 
 ## How to run
 
@@ -232,32 +236,29 @@ API: `GET /health`, `GET /configs`, `POST /report`, `GET /report/stream?q=...[&a
 
 ## Screenshots (from the live site)
 
-| Why this risk level, and key dates |
+| At a glance | Key facts |
+|---|---|
+| ![At-a-glance card](docs/screenshots/glance.png) | ![Facts table](docs/screenshots/facts.png) |
+
+| Red flags and the risk checklist | "Which company did you mean?" |
+|---|---|
+| ![Red flags](docs/screenshots/flags.png) | ![Choice buttons](docs/screenshots/which_company.png) |
+
+| Phone |
 |---|
-| ![Rule checklist and key dates](docs/screenshots/checklist.png) |
-
-The other screenshots and the GIF were taken before these report sections were added.
-
-| Report with a possible sanctions match | "Which company did you mean?" |
-|---|---|
-| ![Red-flag report](docs/screenshots/red_flag_sanctions.png) | ![Choice buttons](docs/screenshots/which_company.png) |
-
-The approval prompt also lists the FCA lookup although that check is disabled.
-
-| Approval before a third-party lookup | Phone |
-|---|---|
-| ![Approval prompt](docs/screenshots/approval.png) | <img src="docs/screenshots/phone.png" width="260" alt="Phone view"> |
+| <img src="docs/screenshots/phone.png" width="280" alt="Phone view of a report"> |
 
 ## Limitations
 
 - A screening aid, not advice or a clearance. UK companies only.
 - **FCA Register is disabled.** No credentials. On 30 Nov 2026 the FCA's own page said "The Register is currently unavailable due to technical issues". The endpoint is unverified.
-- No Gazette notices.
+- No Gazette notices (deferred on The Gazette's terms of use).
+- Small samples, and the automated faithfulness judge is lenient.
 - Sanctions screening misses some typos, does not screen non-Latin names or people, and flags identical names.
 - Summaries are terse and can be thin.
 - Withholding names from the model relies on a keyword rule to tell organisations from people.
 - At most 20 outstanding charges are listed.
-- News is limited. GDELT throttles heavily and is given about 20 s. The Guardian is one outlet, and only articles naming the company in the headline or standfirst count, so "No recent news found" is not evidence of no coverage. Guardian headlines are never sent to the model. News is never part of the risk level.
+- News coverage is narrow. The Guardian is one outlet and only articles naming the company in the headline or standfirst count (a search for "Monzo Bank" finds nothing because headlines say "Monzo"); the GDELT backup usually times out or throttles. "No recent news found" is not evidence of no coverage. News is never part of the risk level.
 - Tracing is thin: tool names from the streaming endpoint only, with no model, token or cost spans.
 - Mistral runs on a free tier; heavy use could make runs fail. There is no mid-run fallback.
 - Approval is opt-in and was not evaluated.

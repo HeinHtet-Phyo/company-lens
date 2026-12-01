@@ -110,7 +110,10 @@ def record(browser: Browser, url: str, results: dict[str, Any]) -> None:
     page.wait_for_selector("#pdf", timeout=180_000)
     mark("report")
     results["reports"].append(report_facts(page, "Carillion plc", marks["report"] - marks["click"]))
-    results["trace"] = page.evaluate("document.getElementById('timeline').innerText").split("\n")
+    # textContent, because the log is collapsed once the report is ready
+    results["trace"] = page.evaluate(
+        "[...document.querySelectorAll('#timeline > *')].map(e => e.textContent)"
+    )
     smooth(page, ".glance")
     page.wait_for_timeout(3200)
     smooth(page, "#flags")

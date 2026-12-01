@@ -43,7 +43,10 @@ def mentions(summary: str, rule_id: str) -> bool:
         return False
     for sentence in re.split(r"(?<=[.!?\]])\s+(?=[A-Z0-9])", summary):
         text = _BOILERPLATE.sub(" ", sentence)
-        if re.search(pattern, text, re.I) and not _NEGATED.search(text):
+        # R4's pattern already requires a non-zero count, so "6 outstanding and 0 satisfied"
+        # is a mention.
+        negated = rule_id != "R4" and _NEGATED.search(text)
+        if re.search(pattern, text, re.I) and not negated:
             return True
     return False
 

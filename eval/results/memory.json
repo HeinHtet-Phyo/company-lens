@@ -1,12 +1,12 @@
 {
   "full_reports_completed": 4,
-  "peak_cgroup_mib": 161.1,
-  "idle_mib": 103.6,
-  "peak_mib": 125.3,
+  "peak_cgroup_mib": 160.9,
+  "idle_mib": 103.8,
+  "peak_mib": 125.1,
   "oom_killed": false,
   "limit_mib": 512,
   "cold_start_s": 0.8,
-  "image_mb": 435,
+  "image_mb": 436,
   "queries": [
     "Monzo Bank Limited",
     "00445790",

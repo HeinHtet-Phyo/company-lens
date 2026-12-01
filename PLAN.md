@@ -1,7 +1,7 @@
 # CompanyLens — Plan and status
 
 **Last updated:** 2026-12-01 · **Branch:** main · **Live:** https://companylens-j7zl.onrender.com
-**Spend:** about £3.72 estimated (`eval/results/spend.json`); Nebius budget $15.
+**Spend:** about £3.77 estimated (`eval/results/spend.json`); Nebius budget $15.
 
 Read this and CLAUDE.md first after any compaction. Never print key values.
 
@@ -65,6 +65,13 @@ Read this and CLAUDE.md first after any compaction. Never print key values.
 - [x] Checklist, next steps, key dates, SIC, accounts, previous names, owners, charge holders, filings, news, PDF; rules R11, R12; individuals' names kept from models
 - [x] dev + fresh + kyc `_v10`; memory 161 MiB with 4 full reports; 5 live reports
 - Open: GUARDIAN_API_KEY not visible to the live service (check `/health` news_fallback_configured); verify Guardian terms; Render Events
+
+## Final round (2026-12-01)
+- [x] Guardian first, GDELT 10 s backup (ADR-009); `/health` news flag true on Render
+- [x] At-a-glance card, labelled facts, plain flags, tooltips, collapsed log, plain errors
+- [x] Summary fallback bug fixed (unreadable checker reply dropped every sentence)
+- [x] dev/fresh/kyc `_v11`; memory 161 MiB; new GIF and screenshots from the live site
+- [ ] Independent review and fixes; final commit, CI, deploy
 
 ## Rules that still apply
 - Test and fresh run files are write-once. Never re-run the test split.
