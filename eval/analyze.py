@@ -120,9 +120,9 @@ def charts(split: str) -> None:
 
 
 FINAL = {
-    "dev": ["agent_qwen_v2", "agent_qwen_v10", "agent_mistral", "agent_mistral_v10"],
-    "fresh": ["agent_qwen_v2", "agent_qwen_v10", "agent_mistral_v10"],
-    "kyc": ["agent_qwen_v10", "agent_mistral_v10"],
+    "dev": ["agent_mistral", "agent_mistral_v11"],
+    "fresh": ["agent_mistral_v11"],
+    "kyc": ["agent_mistral_v11"],
 }
 
 
@@ -139,11 +139,11 @@ def _faith_row(name: str, m: dict[str, Any]) -> str:
 
 def final_upgrade() -> str:
     """The post-test upgrade, reported apart from the original test numbers."""
-    if not load("dev", "agent_qwen_v10"):
+    if not load("dev", "agent_mistral_v11"):
         return ""
     out = (
         "\n## Final upgrade (dev, fresh, kyc only; the test split was NOT re-run)\n\n"
-        "`_v10` = mandatory core checks, Incomplete level, sanctions tool (R10), strict summary prompt and "
+        "`_v11` = live config (Mistral), mandatory core checks, Incomplete level, sanctions tool (R10), strict summary prompt and "
         "sentence gate. Earlier columns are the previous code, scored against the previous oracle. "
         "Dev was used while designing the changes, so read dev and fresh as development evidence. "
         "(`_v3` runs crashed on a tool-argument bug; `_v4` and `_v5` ran before later fixes (code review findings; company name missing from profiles; short sanctions aliases). None of these are reported.)\n"
