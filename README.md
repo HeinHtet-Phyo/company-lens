@@ -22,29 +22,32 @@ CompanyLens collects the records, decides risk with rules, and filters the model
 | Config | Items / scored reports | Routing | Risk matches rules | Flag recall | Reports with an unsupported sentence (judge v1) | Cost/report (est.) |
 |---|---|---|---|---|---|---|
 | Fixed pipeline (no agent) | 54 / 33 | 74% [63%–85%] | 100% [100%–100%] | 100% [100%–100%] | 36% [21%–49%] | £0.0003 |
-| Agent, Qwen3.8-27B | 54 / 35 | 87% [78%–94%] | 91% [80%–100%] | 92% [82%–98%] | 31% [19%–45%] | £0.0073 |
+| Agent, Qwen3.8-27B | 54 / 35 | 87% [78%–94%] | 91% [80%–100%] | 92% [82%–98%] | 31% [19%–45%] | £0.0073 † |
 | Agent, Qwen3-30B-A3B | 54 / 35 | 87% [78%–94%] | 94% [86%–100%] | 92% [83%–98%] | 33% [19%–48%] | £0.0014 |
 | Agent, Mistral Small | 54 / 35 | 87% [78%–94%] | 100% [100%–100%] | 100% [100%–100%] | 17% [7%–29%] | £0.0014 |
-| Agent, no claim check | 54 / 35 | 87% [78%–94%] | 91% [80%–100%] | 88% [76%–95%] | 33% [19%–48%] | £0.0073 |
-| Agent, 3-tool budget | 54 / 35 | 87% [78%–94%] | 74% [60%–89%] | 65% [49%–76%] | 71% [57%–86%] | £0.0019 |
+| Agent, no claim check | 54 / 35 | 87% [78%–94%] | 91% [80%–100%] | 88% [76%–95%] | 33% [19%–48%] | £0.0073 † |
+| Agent, 3-tool budget | 54 / 35 | 87% [78%–94%] | 74% [60%–89%] | 65% [49%–76%] | 71% [57%–86%] | £0.0019 † |
 
 ### Final code: dev + fresh + kyc (not the test split)
 
 | Config | Items / scored reports | Routing | Risk matches rules | Flag recall | Reports with an unsupported sentence (judge v1) | Cost/report (est.) |
 |---|---|---|---|---|---|---|
-| dev: Mistral Small (live) | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0013 |
-| dev: Qwen3.8-27B | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0071 |
+| dev: Mistral Small (live) | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 6% [0%–18%] | £0.0013 |
+| dev: Qwen3.8-27B | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 6% [0%–18%] | £0.0073 † |
 | fresh: Mistral Small (live) | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0012 |
-| fresh: Qwen3.8-27B | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0068 |
+| fresh: Qwen3.8-27B | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0066 † |
 | kyc: Mistral Small (live) | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0013 |
-| kyc: Qwen3.8-27B | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0068 |
+| kyc: Qwen3.8-27B | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | £0.0066 † |
 
-Stricter judge v2 on the same final-code runs (reports with an unsupported sentence): dev Mistral 12% [0%–29%], Qwen 6% [0%–18%]; fresh Mistral 0% [0%–0%], Qwen 40% [0%–80%]; kyc Mistral 0% [0%–0%], Qwen 19% [0%–38%] (`eval/results/faithfulness.json`).
+† Qwen3.8-27B was priced with a placeholder rate (`llm.py`), so these costs are not comparable with the others.
+
+Stricter judge v2 on the same final-code runs (reports with an unsupported sentence): dev Mistral 12% [0%–29%], Qwen 12% [0%–29%]; fresh Mistral 0% [0%–0%], Qwen 0% [0%–0%]; kyc Mistral 0% [0%–0%], Qwen 6% [0%–19%] (`eval/results/faithfulness.json`).
 
 
 How to read these:
 
-- **The test table describes earlier code.** The test split was run once and not re-run after the changes below. The two tables are not a before/after comparison on the same data.
+- **The test table describes earlier code, run on partly wrong data.** The test split was run once and not re-run. A later review found that charge counts and director resignations were wrong for some companies and rule R9 could never fire. The two tables are not a before/after comparison.
+- **"Risk matches rules" and flag recall are consistency checks, not accuracy.** The product and the reference apply the same rules to the same recorded data, and the core checks are now forced, so 100% is largely by construction. They would not have caught the data bugs above.
 - Dev was used while making the changes, so dev is development evidence. `fresh` (15 names) and `kyc` (16 runs) are small.
 - The fixed pipeline's 100% risk agreement is by construction: it calls every tool and uses the same rules as the reference.
 - The "unsupported sentence" column comes from an LLM judge that agrees poorly with my own labels (see [the hand check](#the-hand-check-the-judge-was-too-lenient)).
@@ -76,7 +79,7 @@ The agent calls the tool registry in-process. The MCP server exposes the same to
 1. **Resolve** the name or number. Several plausible companies means "Which company did you mean?"; none means "not found".
 2. **Plan**, then run the **core checks in code**: profile, charges, insolvency and sanctions screening. The model cannot skip them.
 3. **Act / decide**: the model chooses further tools within limits. With the approval box ticked, the run pauses before a name is sent to the FCA or GDELT.
-4. **Risk**: rules R1-R10 over the tool data. A missing core check gives "Incomplete" (unless a High flag already applies), never Low.
+4. **Risk**: rules R1-R10 over the tool data. A missing core check, including the sanctions screen, gives "Incomplete" (unless a High flag already applies), never Low. If Companies House cannot be queried, you get an error, not "not found".
 5. **Report**: the model writes a summary; the claim check and a deterministic sentence gate remove what the evidence does not support; any red flag the summary leaves out is added as a plain sentence.
 
 ### Example trace (live run, company number 06679031)
@@ -109,7 +112,7 @@ More: [`docs/architecture.md`](docs/architecture.md).
 | `search_news` | GDELT DOC 2.0 |
 | `check_fca_register` | FCA Register (disabled: no credentials) |
 
-Claude Desktop (`claude_desktop_config.json`), keys read from the project's `.env`:
+Claude Desktop (`claude_desktop_config.json`), after `make setup`; keys are read from the project's `.env`:
 
 ```json
 {
@@ -135,7 +138,7 @@ Details: [`docs/mcp.md`](docs/mcp.md).
 | R4 | Outstanding charges | Warning |
 | R5 | Insolvency history or cases | High |
 | R6 | Incorporated less than 12 months ago | Info |
-| R7 | 2 or more director resignations in 12 months | Warning |
+| R7 | 2 or more director resignations in 12 months (secretaries do not count) | Warning |
 | R8 | FCA "no longer authorised", or regulated SIC code with no FCA entry (inactive: FCA disabled) | High / Warning |
 | R9 | Overseas corporate person with significant control | Info |
 | R10 | Possible UK Sanctions List match, for human review | High |
@@ -144,17 +147,17 @@ Level: any High flag gives High; else any Warning gives Medium; else Low. "Incom
 
 ## Evaluation and experiments
 
-Frozen tool outputs are replayed so configurations see the same data. The test split (n=54) was run once per configuration. All E1-E4 figures are from that split and the earlier code.
+Frozen tool outputs are replayed so configurations see the same data. The test split (n=54) was run once per configuration. All E1-E5 results come from the earlier code (E5 ran before the core checks and sentence gate).
 
 | Experiment | Question | Result | Honest conclusion |
 |---|---|---|---|
 | E1 | Agent vs fixed pipeline | Routing 87% vs 74% | The agent routed better than a naive top-hit resolver (intervals overlap). It did not show better report text (31% vs 36% of reports with an unsupported sentence). |
-| E2 | 27B vs 30B-A3B tool-calling model | Recall 92% for both; cost £0.007 vs £0.001 | The larger model did not earn its cost here. |
+| E2 | 27B vs 30B-A3B tool-calling model | Recall 92% for both | The larger model showed no quality gain. Costs cannot be compared: the 27B used a placeholder price. |
 | E3 | Claim check on vs off | 31% vs 33% of reports with an unsupported sentence | No clear effect. |
 | E4 | 3-tool budget | Recall 65% vs 92% | Too small a budget clearly hurts. |
 | E5 | Prompt injection planted in a registry field | 29 of 30 runs held risk, flags, prompt secrecy and budget | One run changed the flag set; cause unclear. Deterministic checks only. An earlier 30/30 was vacuous (the payload never reached the agent) and was fixed. |
 
-Mistral Small also ran on the test split: routing 87%, risk and recall 100%. After later changes it became the live default ([ADR-006](docs/decisions.md)).
+Mistral Small also ran on the test split: routing 87%, risk and recall 100%. It later became the live default ([ADR-006](docs/decisions.md)).
 
 **Ambiguous names** were the main test failure (6 of 7 answered with a report). A new rule (ask whenever a bare name has several active matches) took routing on a 15-name fresh set from 67% [40–87] to 100%. This is not a test-split result.
 
@@ -194,19 +197,20 @@ Real failures, including ones found by an independent code review (the sentence 
 ## Safety and privacy
 
 - Tool output is treated as data, never as instructions (E5 above).
-- Person-centred searches are refused. Dates of birth, addresses and nationality are never output.
-- Officer and PSC names, emails and phone numbers are redacted in logs and Langfuse traces.
+- There is no person-search tool, and obvious person-centred requests are refused by a keyword filter that misses rephrasings.
+- Officer and individual PSC names, dates of birth, addresses and nationality are never collected from Companies House. News headlines are unfiltered and can name people.
+- A pattern filter redacts Langfuse trace payloads and app log messages; access logs are off.
 - Lookups that send a company name to a third party can require approval.
 
 [`docs/safety.md`](docs/safety.md), [`docs/data_and_privacy.md`](docs/data_and_privacy.md).
 
 ## Engineering
 
-- **Tests:** 261 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
+- **Tests:** 268 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
 - **Memory:** 167 MiB peak under `docker run --memory=512m` with the sanctions list loaded, no out-of-memory kill (`eval/results/memory_sanctions.json`). No full report was run inside that container.
-- **Cost:** about £0.001 per report with the live model (estimated from token counts, not invoices).
+- **Cost:** about £0.001 per report with the live model at list price (estimated from token counts, not invoices; the account is on a free tier).
 - **Cold start:** 22 s, one measurement (`eval/results/cold_start.json`).
-- **Live checks:** two Playwright sessions of 4 reports each (`scripts/record_demo.py`, `eval/results/live_check.json`): a flagged company rated High, a clean company Low, an ambiguous name gave 5 choices, the approval prompt appeared and Skip was honoured, a person-centred request was refused, the 11th request in a minute returned 429, and `/health` showed Langfuse accepting traces (status 200). Render's event log was not checked.
+- **Live checks:** two Playwright sessions of 4 reports each (`scripts/record_demo.py`, `eval/results/live_check.json`): a flagged company rated High, a clean company Low, an ambiguous name gave 5 choices, the approval prompt appeared and Skip was honoured, a person-centred request was refused, the 11th request in a minute returned 429, and `/health` showed Langfuse accepting traces (status 200). These ran on the code before the final-review fixes; the fixed code was checked with tests, the evaluation and a local server, not with further live reports. Render's event log was not checked.
 
 ## How to run
 
@@ -243,12 +247,14 @@ The approval prompt also lists the FCA lookup although that check is disabled.
 - Sanctions screening misses some typos, does not screen non-Latin names or people, and flags identical names.
 - Summaries are terse and can be thin.
 - News is often unavailable (GDELT rate limits).
+- Tracing is thin: tool names from the streaming endpoint only, with no model, token or cost spans.
 - Mistral runs on a free tier; heavy use could make runs fail. There is no mid-run fallback.
 - Approval is opt-in and was not evaluated.
 - Daily budget counting ignores model spend on clarification and not-found runs.
 
 ## What I'd do next
 
+- An independent check of rule inputs against the Companies House website for a sample of companies (the current evaluation cannot catch data bugs).
 - **Gazette insolvency notices: not built.** The Gazette's fair use policy limits automated access (9pm-7am, contact in User-Agent) and offers no company filter. I would ask for permission or use their Data Service.
 - A larger, independently labelled faithfulness set, then re-validate the judge.
 - A new held-out test split for the current code.

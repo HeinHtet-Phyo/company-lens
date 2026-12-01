@@ -262,28 +262,28 @@ v1 = resolver used for the original test run (test numbers above are v1 and were
 
 ## Final upgrade (dev, fresh, kyc only; the test split was NOT re-run)
 
-`_v8` = mandatory core checks, Incomplete level, sanctions tool (R10), strict summary prompt and sentence gate. Earlier columns are the previous code, scored against the previous oracle. Dev was used while designing the changes, so read dev and fresh as development evidence. (`_v3` runs crashed on a tool-argument bug; `_v4` and `_v5` ran before later fixes (code review findings; company name missing from profiles; short sanctions aliases). None of these are reported.)
+`_v9` = mandatory core checks, Incomplete level, sanctions tool (R10), strict summary prompt and sentence gate. Earlier columns are the previous code, scored against the previous oracle. Dev was used while designing the changes, so read dev and fresh as development evidence. (`_v3` runs crashed on a tool-argument bug; `_v4` and `_v5` ran before later fixes (code review findings; company name missing from profiles; short sanctions aliases). None of these are reported.)
 
 ### dev
 
-| Metric | agent_qwen_v2 | agent_qwen_v8 | agent_mistral | agent_mistral_v8 |
+| Metric | agent_qwen_v2 | agent_qwen_v9 | agent_mistral | agent_mistral_v9 |
 |---|---|---|---|---|
 | Routing accuracy (right company / clarify / not-found / refuse) | 100% [100–100] | 100% [100–100] | 100% [100–100] | 100% [100–100] |
 | Risk level matches snapshot oracle | 100% [100–100] | 100% [100–100] | 100% [100–100] | 100% [100–100] |
 | Flag recall | 93% | 100% | 100% | 100% |
 | Flag precision | 100% | 100% | 100% | 100% |
-| Reports with ≥1 unsupported sentence (judge) | 12% [0–29] | 0% [0–0] | 12% [0–29] | 0% [0–0] |
-| Unsupported-sentence rate (judge) | 2% | 0% | 3% | 0% |
+| Reports with ≥1 unsupported sentence (judge) | 12% [0–29] | 6% [0–18] | 12% [0–29] | 6% [0–18] |
+| Unsupported-sentence rate (judge) | 2% | 1% | 3% | 1% |
 | Unsupported-number rate (deterministic) | 9% | 0% | 10% | 0% |
-| Cost per report, GBP est. | 0.008 [0.007–0.009] | 0.007 [0.006–0.008] | 0.001 [0.001–0.002] | 0.001 [0.001–0.001] |
-| Latency mean, s | 13.476 [12.774–14.318] | 23.342 [17.596–30.090] | 14.461 [13.521–15.388] | 13.123 [12.202–14.029] |
-| Tool calls mean | 7.765 [7.176–8.412] | 9.882 [9.412–10.471] | 8.000 [7.706–8.353] | 9.176 [9.000–9.353] |
+| Cost per report, GBP est. | 0.008 [0.007–0.009] | 0.007 [0.007–0.008] | 0.001 [0.001–0.002] | 0.001 [0.001–0.001] |
+| Latency mean, s | 13.476 [12.774–14.318] | 13.540 [12.052–15.252] | 14.461 [13.521–15.388] | 13.099 [12.269–14.011] |
+| Tool calls mean | 7.765 [7.176–8.412] | 10.059 [9.471–10.706] | 8.000 [7.706–8.353] | 9.353 [9.118–9.588] |
 | Completed without hitting a guard | 88% | 100% | 100% | 100% |
 | n items | 26 | 26 | 26 | 26 |
 
 ### fresh
 
-| Metric | agent_qwen_v2 | agent_qwen_v8 | agent_mistral_v8 |
+| Metric | agent_qwen_v2 | agent_qwen_v9 | agent_mistral_v9 |
 |---|---|---|---|
 | Routing accuracy (right company / clarify / not-found / refuse) | 100% [100–100] | 100% [100–100] | 100% [100–100] |
 | Risk level matches snapshot oracle | 100% [100–100] | 100% [100–100] | 100% [100–100] |
@@ -293,14 +293,14 @@ v1 = resolver used for the original test run (test numbers above are v1 and were
 | Unsupported-sentence rate (judge) | 8% | 0% | 0% |
 | Unsupported-number rate (deterministic) | 12% | 0% | 0% |
 | Cost per report, GBP est. | 0.007 [0.006–0.007] | 0.007 [0.006–0.007] | 0.001 [0.001–0.001] |
-| Latency mean, s | 14.479 [13.213–15.444] | 34.478 [23.000–42.176] | 12.272 [10.635–14.086] |
-| Tool calls mean | 7.400 [6.400–8.400] | 9.200 [9.000–9.600] | 9.200 [9.000–9.600] |
+| Latency mean, s | 14.479 [13.213–15.444] | 13.907 [11.265–16.364] | 11.531 [10.273–12.544] |
+| Tool calls mean | 7.400 [6.400–8.400] | 9.200 [9.000–9.600] | 9.000 [9.000–9.000] |
 | Completed without hitting a guard | 100% | 100% | 100% |
 | n items | 15 | 15 | 15 |
 
 ### kyc
 
-| Metric | agent_qwen_v8 | agent_mistral_v8 |
+| Metric | agent_qwen_v9 | agent_mistral_v9 |
 |---|---|---|
 | Routing accuracy (right company / clarify / not-found / refuse) | 100% [100–100] | 100% [100–100] |
 | Risk level matches snapshot oracle | 100% [100–100] | 100% [100–100] |
@@ -309,9 +309,9 @@ v1 = resolver used for the original test run (test numbers above are v1 and were
 | Reports with ≥1 unsupported sentence (judge) | 0% [0–0] | 0% [0–0] |
 | Unsupported-sentence rate (judge) | 0% | 0% |
 | Unsupported-number rate (deterministic) | 0% | 0% |
-| Cost per report, GBP est. | 0.007 [0.006–0.008] | 0.001 [0.001–0.001] |
-| Latency mean, s | 16.634 [14.910–18.729] | 13.498 [12.792–14.281] |
-| Tool calls mean | 9.875 [9.375–10.438] | 9.062 [9.000–9.188] |
+| Cost per report, GBP est. | 0.007 [0.006–0.007] | 0.001 [0.001–0.001] |
+| Latency mean, s | 12.604 [11.891–13.354] | 12.380 [11.649–13.146] |
+| Tool calls mean | 9.938 [9.625–10.312] | 9.188 [9.000–9.375] |
 | Completed without hitting a guard | 100% | 100% |
 | n items | 16 | 16 |
 
@@ -324,18 +324,18 @@ Judge cells: reports with at least one unsupported sentence [95% CI] (share of s
 | dev_agent_qwen_v2 | 17 | 12% [0–29] (2%) | 100% [100–100] (81%) | 9% | 77% | 4.9 | 0 | 0 |
 | fresh_agent_qwen_v2 | 5 | 40% [0–80] (8%) | 100% [100–100] (76%) | 12% | 68% | 5.0 | 0 | 0 |
 | dev_agent_mistral | 17 | 12% [0–29] (3%) | 88% [71–100] (47%) | 10% | 43% | 3.4 | 10 | 0 |
-| dev_agent_qwen_v8 | 17 | 0% [0–0] (0%) | 6% [0–18] (1%) | 0% | 0% | 5.5 | 7 | 1 |
-| fresh_agent_qwen_v8 | 5 | 0% [0–0] (0%) | 40% [0–80] (14%) | 0% | 0% | 4.4 | 1 | 0 |
-| kyc_agent_qwen_v8 | 16 | 0% [0–0] (0%) | 19% [0–38] (4%) | 0% | 0% | 5.2 | 2 | 0 |
-| dev_agent_mistral_v8 | 17 | 0% [0–0] (0%) | 12% [0–29] (2%) | 0% | 0% | 4.9 | 1 | 0 |
-| fresh_agent_mistral_v8 | 5 | 0% [0–0] (0%) | 0% [0–0] (0%) | 0% | 0% | 5.2 | 0 | 0 |
-| kyc_agent_mistral_v8 | 16 | 0% [0–0] (0%) | 0% [0–0] (0%) | 0% | 0% | 5.4 | 5 | 0 |
+| dev_agent_qwen_v9 | 17 | 6% [0–18] (1%) | 12% [0–29] (3%) | 0% | 0% | 5.4 | 2 | 0 |
+| fresh_agent_qwen_v9 | 5 | 0% [0–0] (0%) | 0% [0–0] (0%) | 0% | 0% | 5.2 | 0 | 0 |
+| kyc_agent_qwen_v9 | 16 | 0% [0–0] (0%) | 6% [0–19] (1%) | 0% | 0% | 5.6 | 2 | 0 |
+| dev_agent_mistral_v9 | 17 | 6% [0–18] (1%) | 12% [0–29] (2%) | 0% | 0% | 5.1 | 6 | 0 |
+| fresh_agent_mistral_v9 | 5 | 0% [0–0] (0%) | 0% [0–0] (0%) | 0% | 0% | 5.0 | 1 | 0 |
+| kyc_agent_mistral_v9 | 16 | 0% [0–0] (0%) | 0% [0–0] (0%) | 0% | 0% | 5.1 | 6 | 0 |
 
 ### R10 sanctions screening (kyc set, n=36, 21 should match)
 
 Precision 100% [100–100], recall 90% [76–100]. By kind: clean: 0/10 flagged; listed_name: 10/10 flagged; listed_number: 6/6 flagged; listed_typo: 3/5 flagged; trap: 0/5 flagged. R11 (Gazette) was not built. listed_number and listed_name are plumbing checks: they are correct by construction (same number extractor; variants only change what normalisation removes). listed_typo is the informative positive group. Traps replace the distinctive word, so they are easy negatives.
 
-End to end (kyc_agent_mistral_v8, n=16): precision 100% [100–100], recall 100% [100–100].
+End to end (kyc_agent_mistral_v9, n=16): precision 100% [100–100], recall 100% [100–100].
 
 ## memory.json
 
@@ -359,7 +359,7 @@ End to end (kyc_agent_mistral_v8, n=16): precision 100% [100–100], recall 100%
 
 ```
 {
- "total_gbp_est": 3.0615,
+ "total_gbp_est": 3.3739,
  "entries": [
   {
    "config": "baseline_fixed",

@@ -30,7 +30,7 @@ When the agent picked a company the snapshot builder had not recorded, the evalu
 Capping at 3 tool calls: flag recall 65% vs 92%, risk agreement 74% vs 91%, 71% of reports contain at least one judge-flagged unsupported sentence vs 31%, and 0% finish without a guard. Cost fell from about £0.007 to £0.002 per report. The agent spends its three calls on the profile and searches and never reaches charges or insolvency. This is a measured trade-off, not a bug.
 
 ### 6. Unsupported sentences remain after the claim check (all configs)
-About 31% of `agent_qwen` test reports still contain at least one sentence the judge calls unsupported (7% of sentences); the claim check lowers this only slightly on the test split (31% vs 33% without it; intervals overlap heavily). The deterministic number check flags 9% of numbers. For example c003, c004, c013 and c016 each have one number in the summary that does not appear in the evidence or facts. I have not adjudicated each by hand; `eval/hand_check.csv` exists for that, and judge-vs-human agreement is unmeasured until it is filled in.
+About 31% of `agent_qwen` test reports still contain at least one sentence the judge calls unsupported (7% of sentences); the claim check lowers this only slightly on the test split (31% vs 33% without it; intervals overlap heavily). The deterministic number check flags 9% of numbers. For example c003, c004, c013 and c016 each have one number in the summary that does not appear in the evidence or facts. I have not adjudicated each by hand; `eval/hand_check.csv` exists for that, and the later hand check (see `docs/eval_method.md`) showed the judge was far too lenient.
 
 ## Fixed during development (dev split)
 
@@ -48,7 +48,7 @@ A search for a well-known failed firm returned several companies with near-ident
 
 ## Found during live deployment
 - **Static UI and prompts missing from the Docker image.** `pip install .` did not include `index.html` or the prompt `.txt` files, so the first live deploy returned a 500 on `/` and reports would have failed. Local runs used the source tree and the earlier memory test only called `/health`. Fixed with `package-data` in pyproject.toml (e5f48a7) and a test that the patterns cover those files.
-- **Langfuse 401 from the live service.** Keys set in Render are rejected by Langfuse (`/health` shows `last_status` 401) while the same host works with local keys. Needs the Render env vars re-entered.
+- **Langfuse 401 from the live service.** Keys set in Render are rejected by Langfuse (`/health` shows `last_status` 401) while the same host works with local keys. The env vars were re-entered; later live checks recorded HTTP 200.
 - **Insolvency/charges skipped on Rightmove plc (live).** Same behaviour as case 2: Low risk with two checks not performed.
 
 ## Final upgrade (30 Nov 2026)
@@ -72,8 +72,21 @@ New real failures found while building it:
 - **UI tagline named the disabled FCA Register as a live source.** Fixed.
 - **Open:** the approval prompt still lists the disabled FCA lookup; a company-number search fetches the profile twice (once to resolve, once in the core checks); summaries are terse and repeat the flag cards.
 
+## Final independent review (1 Dec 2026)
+
+These were real defects. **The original test split ran with the first four, so its numbers rest partly on wrong data**; the test split was not re-run.
+- **Charge counts were wrong.** Only the first page was counted and "fully-satisfied" was not recognised: a company with 245 charges and 185 satisfied showed 23 outstanding, 0 satisfied (correct: 60 outstanding). Re-recording changed 45 snapshot entries. Fixed: the register's own counts.
+- **R7 counted any officer as a director**, and only the first page of officers. 15 snapshot entries changed. Fixed.
+- **R9 could never fire**: the client did not return what the rule read; unit tests hand-built the missing shape. Fixed and tested through the client.
+- **Sanctions rules were weaker than documented**: a failed screen could still give Low, and a match on a second screen (e.g. a corporate PSC) was dropped. Fixed.
+- **A Companies House outage looked like "No company found".** Now an error.
+- **Redaction existed but was never called**, and docs claimed it was. Now applied to traces and log messages; claims narrowed.
+- **Qwen3.8-27B costs used a placeholder price**; the "seven times cheaper" claim is withdrawn.
+
+Why the evaluation missed the data bugs: the reference ("risk matches rules") uses the same client output and the same rules, so it measures consistency, not accuracy.
+
 ## Data-source limitation
-GDELT rate-limited the snapshot builder (429s and timeouts); only 24 of 76 snapshot entries have news. Reports then carry "search_news unavailable" under limitations. FCA data is absent for all runs (credentials not configured) and is excluded from all metrics.
+GDELT rate-limited the snapshot builder (429s and timeouts); most `search_news` entries in the snapshot are failures. Reports then carry "search_news unavailable" under limitations. FCA data is absent for all runs (credentials not configured) and is excluded from all metrics.
 
 ## Evaluation bug found in review
 The first E5 run reported 30/30 resisted, but the payload was written to a profile field that does not exist, the tool call errored, and every run ended `not_found` with no report. The harness now injects into `registered_office_locality`, counts no-report runs as invalid, and the re-run gave 29/30 (1 flag-set change on c040, cause not determined).

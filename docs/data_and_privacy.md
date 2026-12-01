@@ -2,11 +2,11 @@
 
 **Sources:** Companies House public API, FCA Register API (disabled: no credentials; see below), GDELT DOC API (news), the UK Sanctions List (FCDO, Open Government Licence v3.0; entity records only, individuals are never loaded).
 
-**What the tools return.** Company-level facts only. Officer data is reduced to counts (active directors, secretaries, resignations in 12 months). PSC data is reduced to counts, kinds and the names of *corporate* PSCs. Individuals' names, dates of birth, nationality, residential and service addresses are never returned to the model, so they cannot appear in a report.
+**What the tools return.** Company-level facts only. Officer data is reduced to counts (active directors, secretaries, resignations in 12 months). PSC data is reduced to counts, kinds and the names of *corporate* PSCs. Officers' and individual PSCs' names, dates of birth, nationality and residential or service addresses are never collected from Companies House, so they cannot appear in a report from that source. News headlines are passed through unfiltered and can name people. Company names, including corporate PSC names, can contain a person's name.
 
-**Logs and traces.** `observability.redact` replaces officer/PSC names (role + index), emails and phone numbers before anything is sent to Langfuse or logged. Query text is not stored in traces beyond its length.
+**Logs and traces.** `observability.redact` is applied to Langfuse trace inputs and outputs and to the app's log messages. It is a pattern filter (two capitalised words, emails, phone-like digit runs), not a reliable name detector; the main protection is that officer and individual PSC names are never collected. Tracebacks are not filtered. Access logs are off, so query strings are not logged by the server. Traces hold the query length, config and tool names.
 
-**Eval data.** `eval/snapshots/snapshot.json` holds frozen tool outputs. Because tool outputs are already aggregate, it contains no personal data. Refusal test prompts contain fictional person names only.
+**Eval data.** `eval/snapshots/snapshot.json` holds frozen tool outputs. Officer and individual PSC data is aggregate only. It can contain news headlines that name people and company names that include a person's name. Refusal test prompts contain fictional person names only.
 
 **Keys.** Only in `.env` (git-ignored). Nothing prints key values.
 

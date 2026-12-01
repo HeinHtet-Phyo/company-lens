@@ -1,7 +1,7 @@
 # CompanyLens — Plan and status
 
 **Last updated:** 2026-12-01 · **Branch:** main · **Live:** https://companylens-j7zl.onrender.com
-**Spend:** about £3.06 estimated (`eval/results/spend.json`); Nebius budget $15.
+**Spend:** about £3.37 estimated (`eval/results/spend.json`); Nebius budget $15.
 
 Read this and CLAUDE.md first after any compaction. Never print key values.
 
@@ -45,12 +45,13 @@ Read this and CLAUDE.md first after any compaction. Never print key values.
 - [x] Live checks (8 live reports used, limit reached)
 - [x] Repo description, website, topics
 - [x] private/interview_notes.md
-- [ ] Final independent review and fixes
+- [x] Final independent review and fixes (data bugs: charges, R7, R9; sanctions rules; redaction; claims)
 - [ ] Final commit, CI green, Render deploy
 
 ## Open items
 - Render Events not checked for "Out of memory" (needs the dashboard).
 - FCA key, if the developer portal returns.
+- Fixed code not exercised with live reports (limit of 8 reached).
 - Approval prompt lists the disabled FCA lookup; number searches fetch the profile twice; summaries are terse.
 - Test split describes the old code; a new held-out set would be needed to measure the current code.
 

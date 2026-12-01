@@ -1,5 +1,5 @@
 {
- "total_gbp_est": 3.0615,
+ "total_gbp_est": 3.3739,
  "entries": [
   {
    "config": "baseline_fixed",
@@ -250,6 +250,36 @@
    "config": "agent_mistral",
    "split": "kyc",
    "gbp_est": 0.021
+  },
+  {
+   "config": "agent_qwen",
+   "split": "dev",
+   "gbp_est": 0.1236
+  },
+  {
+   "config": "agent_qwen",
+   "split": "fresh",
+   "gbp_est": 0.0331
+  },
+  {
+   "config": "agent_qwen",
+   "split": "kyc",
+   "gbp_est": 0.1064
+  },
+  {
+   "config": "agent_mistral",
+   "split": "dev",
+   "gbp_est": 0.0225
+  },
+  {
+   "config": "agent_mistral",
+   "split": "fresh",
+   "gbp_est": 0.0062
+  },
+  {
+   "config": "agent_mistral",
+   "split": "kyc",
+   "gbp_est": 0.0206
   }
  ],
  "note": "Estimated from token counts and a price table in llm.py, not provider invoices."

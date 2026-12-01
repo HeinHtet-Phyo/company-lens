@@ -8,7 +8,7 @@ Browser (static UI, SSE) ──► FastAPI ──► gate ──► LangGraph ag
                                           │            ├─ claim check    └─ same tools exposed over MCP
                                           │            └─ risk rules R1–R10 (deterministic)
                                           └─ rate limit · daily budget · refusal · config check
-Langfuse (OTLP) ◄── redacted traces from every run
+Langfuse (OTLP) ◄── tool-name traces from the streaming endpoint (no model or token spans)
 ```
 
 ## Request path
@@ -16,7 +16,7 @@ Langfuse (OTLP) ◄── redacted traces from every run
 1. **Gate** (`api/main.py`, `api/safety.py`): unknown config → 400, per-IP limit (first `X-Forwarded-For` entry, 10/min) → 429, person-centred request → refusal, daily budget spent → 503. A global handler turns any exception into JSON with the exception class, never an empty 500.
 2. **Resolve**: search Companies House, pick a unique live exact match, otherwise ask for clarification or return `not_found`. An overlap guard stops the agent from picking an unrelated company for a nonexistent name.
 3. **Plan / act / decide**: the LLM chooses tools (profile, officers, PSC, charges, insolvency, FCA, sanctions, news) within `max_tool_calls` and `max_llm_rounds`. Tool outputs are treated as data, never as instructions (ADR-004).
-**Core checks** run in code between plan and act: profile, charges, insolvency and sanctions screening, each retried once. A missing core check gives "Incomplete".
+**Core checks** run in code between plan and act: profile, charges, insolvency and sanctions screening, each retried once. A missing core check gives "Incomplete" unless a High flag applies. If Companies House cannot be queried during resolution the API returns an error, not "not found".
 4. **Risk**: `agent/risk.py` applies rules R1–R10 to tool output. The LLM does not decide the risk level (ADR-003).
 5. **Report**: the LLM writes a summary from the evidence only.
 6. **Sentence gate** (`agent/sentence_check.py`, `agent/contradictions.py`): always on; drops opinion wording, unsupported numbers and contradictions of recorded values.
@@ -38,7 +38,7 @@ Langfuse (OTLP) ◄── redacted traces from every run
 
 ## Runtime constraints
 
-One uvicorn worker, `OMP_NUM_THREADS=1`, no LangChain or LiteLLM model wrappers. Measured peak memory under `docker run --memory=512m` is in `eval/results/memory.json`.
+One uvicorn worker, `OMP_NUM_THREADS=1`, no LangChain or LiteLLM model wrappers. Measured peak memory under `docker run --memory=512m` is in `eval/results/memory_sanctions.json` (no full report was run in that container).
 
 ## Known gaps
 

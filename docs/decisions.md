@@ -67,7 +67,7 @@ The agent uses an LLM to investigate the company and write the summary. We need 
 
 ### Decision
 
-The risk level is computed by `risk.py` from deterministic rules (R1–R9) applied to the tool results. The LLM never sets the risk level; it only explains it in the summary.
+The risk level is computed by `risk.py` from deterministic rules (R1–R10) applied to the tool results. The LLM never sets the risk level; it only explains it in the summary.
 
 ### Why
 
@@ -125,13 +125,13 @@ R11 does not exist and is not evaluated. Insolvency still comes from Companies H
 | Cost per report (est.) | £0.007 | £0.001 |
 | Mean latency, dev / fresh | 11.0 s / 9.9 s | 13.5 s / 14.1 s |
 
-These are the `_v6` metrics files used for the decision; the later `_v8` re-run (`eval/results/headline.md`) did not change it.
+These are the `_v6` metrics files used for the decision; the later `_v9` re-run (`eval/results/headline.md`, after the data fixes) did not change it.
 
 ### Decision
 `agent_mistral` is the live default. If no Mistral key is configured, the API uses `agent_qwen`.
 
 ### Why, and what this does not show
-Mistral is about seven times cheaper with equal routing and risk results and no worse on faithfulness. The faithfulness intervals overlap, both judges agree poorly with human labels, and dev was used while building the changes, so this is not evidence that Mistral writes better reports. Its summaries are terser and read more like a field list.
+Mistral has equal routing and risk results and is no worse on faithfulness. A cost advantage was originally claimed here; it is withdrawn, because Qwen3.8-27B was priced with a placeholder rate. The choice rests on faithfulness not being worse and on Mistral costing nothing on its free tier. The faithfulness intervals overlap, both judges agree poorly with human labels, and dev was used while building the changes, so this is not evidence that Mistral writes better reports. Its summaries are terser and read more like a field list.
 
 ### Consequences
 About 2-4 s slower per report. The Mistral key is on a free tier: under load it can rate limit, which would surface as a failed run (there is no mid-run fallback). Mistral's higher unsupported-number rate on the original test run (19% vs 9%) is now caught by the deterministic gate.
