@@ -1,8 +1,8 @@
 {
   "full_reports_completed": 4,
-  "peak_cgroup_mib": 160.9,
-  "idle_mib": 103.8,
-  "peak_mib": 125.1,
+  "peak_cgroup_mib": 164.8,
+  "idle_mib": 105.6,
+  "peak_mib": 126.7,
   "oom_killed": false,
   "limit_mib": 512,
   "cold_start_s": 0.8,

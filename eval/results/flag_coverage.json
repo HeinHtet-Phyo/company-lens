@@ -2,20 +2,20 @@
  "dev_agent_mistral_v6": {
   "flagged_reports": 12,
   "all_flags_mentioned": [
-   0.16666666666666666,
-   0.0,
-   0.4166666666666667
+   0.3333333333333333,
+   0.08333333333333333,
+   0.5833333333333334
   ]
  },
  "kyc_agent_mistral_v6": {
   "flagged_reports": 13,
   "all_flags_mentioned": [
-   0.07692307692307693,
+   0.15384615384615385,
    0.0,
-   0.23076923076923078
+   0.38461538461538464
   ]
  },
- "dev_agent_mistral_v11": {
+ "dev_agent_mistral_v12": {
   "flagged_reports": 12,
   "all_flags_mentioned": [
    1.0,
@@ -23,7 +23,7 @@
    1.0
   ]
  },
- "fresh_agent_mistral_v11": {
+ "fresh_agent_mistral_v12": {
   "flagged_reports": 1,
   "all_flags_mentioned": [
    1.0,
@@ -31,7 +31,7 @@
    1.0
   ]
  },
- "kyc_agent_mistral_v11": {
+ "kyc_agent_mistral_v12": {
   "flagged_reports": 12,
   "all_flags_mentioned": [
    1.0,

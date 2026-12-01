@@ -3,7 +3,7 @@
 **A KYC / due-diligence screening agent for UK companies.**
 
 **Live demo: https://companylens-j7zl.onrender.com**
-Free Render plan: after about 15 minutes idle the first request has to wake the service (22 s in one measurement). A report then took 11-28 s in 3 live runs (`eval/results/live_final.json`). Limit: 10 requests per minute per IP and a daily budget cap.
+Free Render plan: after about 15 minutes idle the first request has to wake the service (22 s in one measurement). A report then took 16-26 s in 3 live runs (`eval/results/live_final.json`). Limit: 10 requests per minute per IP and a daily budget cap.
 
 ![Demo: agent steps stream, the at-a-glance card and plain-English red flags appear, news is shown, then an ambiguous name offers choices](docs/demo.gif)
 
@@ -42,11 +42,11 @@ CompanyLens collects the records, decides risk with rules, and filters the model
 
 | Set | Items / scored reports | Routing | Risk matches rules | Flag recall | Reports with an unsupported sentence (judge v1) | Summaries naming every flag | Median report time (replayed data) | Mean cost/report (est.) |
 |---|---|---|---|---|---|---|---|---|
-| dev | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 12 | 12.9 s [11.8–14.8] | £0.0014 [0.0014–0.0015] |
-| fresh | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 1 | 13.4 s [8.7–14.5] | £0.0013 [0.0012–0.0014] |
-| kyc | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 12 | 11.8 s [11.2–12.4] | £0.0013 [0.0013–0.0014] |
+| dev | 26 / 17 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 12 | 12.2 s [10.7–13.5] | £0.0014 [0.0013–0.0014] |
+| fresh | 15 / 5 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 1 | 11.1 s [10.4–12.5] | £0.0013 [0.0013–0.0014] |
+| kyc | 16 / 16 | 100% [100%–100%] | 100% [100%–100%] | 100% [100%–100%] | 0% [0%–0%] | 100% [100%–100%] of 12 | 11.5 s [10.2–12.6] | £0.0013 [0.0013–0.0014] |
 
-Stricter judge v2 on the same runs (reports with an unsupported sentence): dev 0% [0%–0%]; fresh 0% [0%–0%]; kyc 6% [0%–19%] (`eval/results/faithfulness.json`). Report time in the table is from replayed tool data; live timings are above.
+Stricter judge v2 on the same runs (reports with an unsupported sentence): dev 0% [0%–0%]; fresh 0% [0%–0%]; kyc 0% [0%–0%] (`eval/results/faithfulness.json`). Report time in the table is from replayed tool data; live timings are above.
 
 
 How to read these:
@@ -92,7 +92,19 @@ The agent calls the tool registry in-process. The MCP server exposes the same to
 ### Example trace (live run, Carillion plc)
 
 ```text
-
+Searched Companies House - done
+Found the company: CARILLION PLC (03782379)
+Planned the checks
+Read the Companies House record - done
+Checked secured loans (charges) - done
+Checked insolvency records - done
+Checked the UK Sanctions List - done
+Checked directors - done
+Checked recent filings - done
+Checked who controls the company - done
+Searched the news - 4 headlines
+Decided to gather more
+Had enough to write the report
 => High risk: 5 things to check - the company is in liquidation, insolvency history, overdue accounts and 2 more
 ```
 
@@ -158,7 +170,7 @@ Mistral Small also ran on the test split: routing 87%, risk and recall 100%. It 
 
 **Ambiguous names** were the main test failure (6 of 7 answered with a report). A new rule (ask whenever a bare name has several active matches) took routing on a 15-name fresh set from 67% [40–87] to 100%. This is not a test-split result.
 
-**Flag mentions.** The summary must mention every red flag shown. Before this check, few flagged reports had a summary mentioning every flag (dev 17% of 12, kyc 8% of 13; the detector is strict, so these may be low). With the append step it is dev 100% of 12, kyc 100% of 12 (by construction; `eval/results/flag_coverage.json`).
+**Flag mentions.** The summary must mention every red flag shown. Before this check, few flagged reports had a summary mentioning every flag (dev 33% of 12, kyc 15% of 13; the detector is strict, so these may be low). With the append step it is dev 100% of 12, kyc 100% of 12 (by construction; `eval/results/flag_coverage.json`).
 
 ## The hand check: the judge was too lenient
 
@@ -213,8 +225,8 @@ Real failures, including ones found by an independent code review (the sentence 
 
 ## Engineering
 
-- **Tests:** 365 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
-- **Memory:** 161 MiB peak (cgroup) under `docker run --memory=512m` across 4 full reports in the container, no out-of-memory kill (`eval/results/memory.json`).
+- **Tests:** 461 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
+- **Memory:** 165 MiB peak (cgroup) under `docker run --memory=512m` across 4 full reports in the container, no out-of-memory kill (`eval/results/memory.json`).
 - **Cost:** about £0.001 per report with the live model at list price (estimated from token counts, not invoices; the account is on a free tier).
 - **Cold start:** 22 s, one measurement (`eval/results/cold_start.json`).
 - **Live checks:** `eval/results/live_final.json` (Playwright, live site): 3 reports, the ambiguous name gave 5 choices, a person-centred request was refused, news came from Carillion plc: 4 from The Guardian; Rightmove plc: 5 from The Guardian; 09446231 (iPhone 13): none. Earlier sessions (`eval/results/live_check.json`) checked approval, the 429 limit and Langfuse. Render's logs were not checked.
@@ -256,9 +268,9 @@ API: `GET /health`, `GET /configs`, `POST /report`, `GET /report/stream?q=...[&a
 - Small samples, and the automated faithfulness judge is lenient.
 - Sanctions screening misses some typos, does not screen non-Latin names or people, and flags identical names.
 - Summaries are terse and can be thin.
-- Withholding names from the model relies on a keyword rule to tell organisations from people.
+- Withholding names from the model relies on rules that tell organisations from people. Unclear entries are treated as people; an address written without a house number or postcode could slip into the on-screen lender name.
 - At most 20 outstanding charges are listed.
-- News coverage is narrow. The Guardian is one outlet and only articles naming the company in the headline or standfirst count (a search for "Monzo Bank" finds nothing because headlines say "Monzo"); the GDELT backup usually times out or throttles. "No recent news found" is not evidence of no coverage. News is never part of the risk level.
+- News coverage is narrow. The Guardian is one outlet and only articles naming the company in the headline or standfirst count (a search for "Monzo Bank" finds nothing because headlines say "Monzo"; for dictionary-word names such as Next only clearly corporate uses count, and some will be missed or let through); the GDELT backup usually times out or throttles. "No recent news found" is not evidence of no coverage. News is never part of the risk level.
 - Tracing is thin: tool names from the streaming endpoint only, with no model, token or cost spans.
 - Mistral runs on a free tier; heavy use could make runs fail. There is no mid-run fallback.
 - Approval is opt-in and was not evaluated.

@@ -25,7 +25,7 @@ TEST = [
     ("Agent, no claim check", "agent_qwen_noclaimcheck"),
     ("Agent, 3-tool budget", "agent_qwen_tight"),
 ]
-FINAL = "agent_mistral_v11"  # the live config
+FINAL = "agent_mistral_v12"  # the live config
 
 
 def items(split: str, config: str) -> list[dict[str, Any]]:

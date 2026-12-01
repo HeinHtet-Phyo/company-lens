@@ -1,7 +1,7 @@
 # CompanyLens — Plan and status
 
 **Last updated:** 2026-12-01 · **Branch:** main · **Live:** https://companylens-j7zl.onrender.com
-**Spend:** about £3.77 estimated (`eval/results/spend.json`); Nebius budget $15.
+**Spend:** about £3.82 estimated (`eval/results/spend.json`); Nebius budget $15.
 
 Read this and CLAUDE.md first after any compaction. Never print key values.
 
@@ -48,30 +48,28 @@ Read this and CLAUDE.md first after any compaction. Never print key values.
 - [x] Final independent review and fixes (data bugs: charges, R7, R9; sanctions rules; redaction; claims)
 - [ ] Final commit, CI green, Render deploy
 
-## Open items
-- Render Events not checked for "Out of memory" (needs the dashboard).
-- FCA key, if the developer portal returns.
-- Fixed code not exercised with live reports (limit of 8 reached).
-- Approval prompt lists the disabled FCA lookup; number searches fetch the profile twice; summaries are terse.
+## Open items (current)
+- Render logs not checked for "Out of memory" (needs the dashboard).
+- Guardian terms not verified from the official site.
+- FCA key, if the developer portal returns. No Gazette (deferred, ADR-005).
 - Test split describes the old code; a new held-out set would be needed to measure the current code.
+- Number searches fetch the profile twice; news recall is low.
 
 ## News fix (2026-12-01, commit 0b24ba0)
 - [x] GDELT retry/backoff/24 h cache; Guardian headline fallback (ADR-007); live check 1 of 3 with news (`eval/results/live_news_check.json`)
 - [x] Monzo 09446231: 8 director resignations in 12 months matches the register; no change
-- Open: add GUARDIAN_API_KEY on Render; check Guardian terms; reports can take about 60 s when GDELT is throttled.
 
 ## News and report upgrade (2026-12-01)
 - [x] GDELT 20 s, Guardian on failure or empty, strict matching, none vs unavailable, attribution
 - [x] Checklist, next steps, key dates, SIC, accounts, previous names, owners, charge holders, filings, news, PDF; rules R11, R12; individuals' names kept from models
 - [x] dev + fresh + kyc `_v10`; memory 161 MiB with 4 full reports; 5 live reports
-- Open: GUARDIAN_API_KEY not visible to the live service (check `/health` news_fallback_configured); verify Guardian terms; Render Events
 
 ## Final round (2026-12-01)
 - [x] Guardian first, GDELT 10 s backup (ADR-009); `/health` news flag true on Render
 - [x] At-a-glance card, labelled facts, plain flags, tooltips, collapsed log, plain errors
 - [x] Summary fallback bug fixed (unreadable checker reply dropped every sentence)
 - [x] dev/fresh/kyc `_v11`; memory 161 MiB; new GIF and screenshots from the live site
-- [ ] Independent review and fixes; final commit, CI, deploy
+- [x] Independent review and fixes (news matching, lender names, privacy, lookup pinning, checklist wording, PDF, traces); `_v12`; memory 165 MiB
 
 ## Rules that still apply
 - Test and fresh run files are write-once. Never re-run the test split.
