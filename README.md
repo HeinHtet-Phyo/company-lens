@@ -244,9 +244,9 @@ API: `GET /health`, `GET /configs`, `POST /report`, `GET /report/stream?q=...[&a
 |---|---|
 | ![Red flags](docs/screenshots/flags.png) | ![Choice buttons](docs/screenshots/which_company.png) |
 
-| Phone |
-|---|
-| <img src="docs/screenshots/phone.png" width="280" alt="Phone view of a report"> |
+| News, with attribution | Phone |
+|---|---|
+| ![Guardian headlines with attribution](docs/screenshots/news.png) | <img src="docs/screenshots/phone.png" width="260" alt="Phone view of a report"> |
 
 ## Limitations
 
