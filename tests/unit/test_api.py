@@ -37,6 +37,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
 def test_health(client: TestClient) -> None:
     body = client.get("/health").json()
     assert body["status"] == "ok" and isinstance(body["tracing"]["enabled"], bool)
+    assert isinstance(body["news_fallback_configured"], bool)
 
 
 def test_report_ok(client: TestClient) -> None:

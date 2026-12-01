@@ -108,10 +108,11 @@ def _gate(request: Request, query: str, config: str) -> JSONResponse | None:
 
 @app.get("/health")
 async def health() -> dict[str, Any]:
-    """Liveness check, plus whether tracing is on and the last Langfuse HTTP status."""
+    """Liveness, tracing state, and whether the news fallback has a key (never the key)."""
     return {
         "status": "ok",
         "tracing": {"enabled": _tracer._enabled, "last_status": _tracer.last_status},
+        "news_fallback_configured": bool(_settings.guardian_api_key),
     }
 
 

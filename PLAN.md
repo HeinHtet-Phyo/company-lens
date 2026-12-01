@@ -1,7 +1,7 @@
 # CompanyLens — Plan and status
 
 **Last updated:** 2026-12-01 · **Branch:** main · **Live:** https://companylens-j7zl.onrender.com
-**Spend:** about £3.37 estimated (`eval/results/spend.json`); Nebius budget $15.
+**Spend:** about £3.72 estimated (`eval/results/spend.json`); Nebius budget $15.
 
 Read this and CLAUDE.md first after any compaction. Never print key values.
 
@@ -59,6 +59,12 @@ Read this and CLAUDE.md first after any compaction. Never print key values.
 - [x] GDELT retry/backoff/24 h cache; Guardian headline fallback (ADR-007); live check 1 of 3 with news (`eval/results/live_news_check.json`)
 - [x] Monzo 09446231: 8 director resignations in 12 months matches the register; no change
 - Open: add GUARDIAN_API_KEY on Render; check Guardian terms; reports can take about 60 s when GDELT is throttled.
+
+## News and report upgrade (2026-12-01)
+- [x] GDELT 20 s, Guardian on failure or empty, strict matching, none vs unavailable, attribution
+- [x] Checklist, next steps, key dates, SIC, accounts, previous names, owners, charge holders, filings, news, PDF; rules R11, R12; individuals' names kept from models
+- [x] dev + fresh + kyc `_v10`; memory 161 MiB with 4 full reports; 5 live reports
+- Open: GUARDIAN_API_KEY not visible to the live service (check `/health` news_fallback_configured); verify Guardian terms; Render Events
 
 ## Rules that still apply
 - Test and fresh run files are write-once. Never re-run the test split.

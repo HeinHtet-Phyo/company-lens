@@ -89,6 +89,13 @@ Why the evaluation missed the data bugs: the reference ("risk matches rules") us
 - News failed on almost every live report: GDELT throttling (429) plus a timeout shorter than its response time. See ADR-007.
 - The query used the full legal name ("MONZO BANK LIMITED"), which news rarely prints. The legal suffix is now dropped.
 
+## Report upgrade (1 Dec 2026)
+- **Guardian fallback did not run on the live site:** all five live reports said "The Guardian: not configured" although the key had been set in the host's settings, so every one showed "News service unavailable". `/health` now reports `news_fallback_configured`.
+- **A summary fell back to "recorded values only" on one live run** (Greggs): its sentence was removed by the gate. Two local runs of the same company were normal, so it is intermittent.
+- **Guardian matches can be passing mentions.** A company named in a standfirst is not necessarily the subject (seen for Rightmove in market stories).
+- **Lender entries carried postal addresses**, which could be a person's home. Only the name is kept now.
+- **R11 and R12 never fired** on dev, fresh or kyc, so they are covered by unit tests only.
+
 ## Data-source limitation
 GDELT rate-limited the snapshot builder (429s and timeouts); most `search_news` entries in the snapshot are failures. Reports then carry "search_news unavailable" under limitations. FCA data is absent for all runs (credentials not configured) and is excluded from all metrics.
 
