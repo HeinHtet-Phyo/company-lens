@@ -119,9 +119,10 @@
   .due { color:var(--warn); font-weight:600; }
   .ev { margin:6px 0; } .ev summary { cursor:pointer; }
   .ex { font-size:13px; color:var(--mute); white-space:pre-wrap; margin:4px 0 8px 16px; }
-  #timeline div { font-size:13px; color:var(--mute); padding:2px 0; font-family:ui-monospace,Menlo,monospace; }
+  #timeline div { font-size:13px; color:var(--mute); padding:2px 0; }
+  #timeline .code { font-size:11px; color:var(--mute); font-family:ui-monospace,Menlo,monospace; margin-left:6px; }
   #timeline .ok::before { content:"✓ "; color:var(--ok);} #timeline .bad::before { content:"✗ "; color:var(--bad);}
-  #timeline .run::before { content:"… ";}
+  #timeline .run::before { content:"• "; color:var(--accent);}
   #runstats { margin-top:8px; }
   dl.gloss { margin:0; } dl.gloss dt { font-weight:600; margin-top:8px; } dl.gloss dd { margin:2px 0 0; color:var(--mute); }
 
@@ -146,10 +147,16 @@
   }
   @media print {
     body { background:#fff; font-size:12px; } main { max-width:none; padding:0; }
-    form, .askme, .chips, #timeline-card, button, .actions button, .tip summary, #progress { display:none !important; }
-    .card, details.fold, .flag { break-inside:avoid; border-color:#bbb; } a { color:inherit; }
+    form, .askme, .chips, #timeline-card, button, .actions button, .tip, #progress, .ex, #announce { display:none !important; }
+    .card, details.fold { border-color:#bbb; } a { color:inherit; }
+    .glance, .flag, .facts li, .checks li, tr, .ev, dl.gloss dt, dl.gloss dd { break-inside:avoid; }
+    h2, h3, .sub-h, details.fold > summary { break-after:avoid; }
+    details.fold > summary { list-style:none; } details.fold > summary::-webkit-details-marker { display:none; }
+    .ev summary { list-style:none; } .ev summary::-webkit-details-marker { display:none; }
     .badge, .st, .flag { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    .tipbody { display:block !important; }
+    .actions a.btn { background:none; color:var(--ink); padding:0; text-decoration:underline; }
+    .actions a.btn::after { content:" (" attr(href) ")"; font-size:11px; text-decoration:none; color:var(--mute); }
+    .glance-head, .glance .tiles { break-inside:avoid; }
   }
 </style>
 </head>
@@ -162,13 +169,14 @@
     <button id="go">Check</button></form>
   <label class="askme"><input id="ask" type="checkbox"> <span>Ask me before looking up news (this sends the company name to a news service)</span></label>
   <div class="chips" id="chips" aria-label="Example searches"></div>
+  <div id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="out"></div>
   <div id="logslot-top"></div>
   <details id="timeline-card" class="fold" hidden><summary>Show how the agent worked</summary>
     <div class="body"><div id="timeline"></div><div id="runstats" class="mute"></div></div></details>
   <footer>CompanyLens is a screening aid, not advice. It uses public registry data that may be incomplete or out of date,
     and its risk level comes from fixed rules, not a prediction. It covers UK companies only and does not look up private individuals.
-    News comes from the <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a> or, as a fallback, the Guardian (<a href="https://www.theguardian.com/" target="_blank" rel="noopener noreferrer">Powered by The Guardian</a>).</footer>
+    News comes from the Guardian (<a href="https://www.theguardian.com/" target="_blank" rel="noopener noreferrer">Powered by The Guardian</a>) or, as a backup, the <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a>.</footer>
 </main>
 <script>
 "use strict";
@@ -204,16 +212,43 @@ const HTTP_MSG = {
 };
 const TECHNICAL = /(Error|Exception|Timeout|Traceback|HTTP\s?\d{3}|\b[45]\d\d\b|\w+\.\w+\(|ConnectTimeout)/;
 const plain = (msg, fallback) => (msg && !TECHNICAL.test(msg)) ? msg : fallback;
-const STEP = { search_companies: "Finding the company", get_company_profile: "Reading the Companies House record",
-  get_officers: "Checking directors", get_filing_history: "Checking recent filings", get_psc: "Checking who controls the company",
-  get_charges: "Checking secured loans (charges)", get_insolvency: "Checking insolvency records", check_fca_register: "Checking the FCA Register",
-  search_news: "Looking for recent news", check_sanctions: "Checking the UK Sanctions List" };
+// [while running, when done]
+const STEP = {
+  search_companies: ["Finding the company", "Searched Companies House"],
+  get_company_profile: ["Reading the Companies House record", "Read the Companies House record"],
+  get_officers: ["Checking directors", "Checked directors"],
+  get_filing_history: ["Checking recent filings", "Checked recent filings"],
+  get_psc: ["Checking who controls the company", "Checked who controls the company"],
+  get_charges: ["Checking secured loans (charges)", "Checked secured loans (charges)"],
+  get_insolvency: ["Checking insolvency records", "Checked insolvency records"],
+  check_fca_register: ["Checking the FCA Register", "Checked the FCA Register"],
+  search_news: ["Searching the news", "Searched the news"],
+  check_sanctions: ["Checking the UK Sanctions List", "Checked the UK Sanctions List"] };
+const stepName = (n, done) => (STEP[n] || ["Running a check", "Ran a check"])[done ? 1 : 0];
+// Short technical code for small print in the log, e.g. "ConnectTimeout" or "HTTP 503".
+const errCode = msg => { const m = String(msg || "");
+  const h = m.match(/HTTP\s?(\d{3})/); if (h) return "HTTP " + h[1];
+  const c = m.match(/\b([A-Z][A-Za-z]+(?:Error|Exception|Timeout|Disabled|Exceeded|Limited))\b/); if (c) return c[1];
+  const w = m.split(":")[0].trim(); return /^[A-Za-z_]{2,40}$/.test(w) ? w : ""; };
+const headlineCount = d => { if (Number.isInteger(d.count)) return d.count;
+  const m = String(d.summary || "").match(/\b(?:articles|headlines|count|total)=(\d+)/); return m ? Number(m[1]) : null; };
 
-function notice(kind, title, text) {
-  $("out").innerHTML = `<div class="notice ${kind}" role="${kind === "bad" ? "alert" : "status"}"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
+let announceTimer = 0;
+function announce(text) {
+  const a = $("announce"); a.textContent = ""; clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => { a.textContent = text; }, 50);
 }
-function line(text, cls) {
-  const d = document.createElement("div"); d.className = cls || ""; d.textContent = text; $("timeline").appendChild(d); return d;
+function notice(kind, title, text) {
+  $("out").innerHTML = `<div class="notice ${kind}"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
+  announce(`${title}. ${text}`);
+}
+function setLine(d, text, cls, code) {
+  d.className = cls || ""; d.textContent = text;
+  if (code) { const c = document.createElement("span"); c.className = "code"; c.textContent = code; d.appendChild(c); }
+  return d;
+}
+function line(text, cls, code) {
+  const d = document.createElement("div"); $("timeline").appendChild(d); return setLine(d, text, cls, code);
 }
 function progress(text) {
   const p = $("progress"); if (p) p.querySelector("span.t").textContent = text;
@@ -233,20 +268,30 @@ async function run() {
   logToTop(true);
   $("timeline").innerHTML = ""; $("runstats").textContent = "";
   $("out").innerHTML = `<div class="card" id="progress"><div class="progress"><div class="spin" aria-hidden="true"></div>
-    <div><span class="t">Starting the check…</span><div class="mute">This usually takes 20–60 seconds.</div></div></div></div>`;
+    <div><span class="t">Starting the check…</span><div class="mute">This usually takes 10–30 seconds.</div></div></div></div>`;
   const pending = {};
-  let finished = false;
+  let finished = false, planned = false;
+  $("out").setAttribute("aria-busy", "true");
+  announce("Checking. This usually takes 10 to 30 seconds.");
   const handle = (ev, d) => {
-    if (ev === "resolve") { line(`Resolved: ${d.company_name} (${d.company_number})`, "ok"); progress(`Found ${d.company_name}`); }
-    else if (ev === "plan") line("Plan: " + String(d.text || "").replace(/[*#`]+/g, "").slice(0, 200), "ok");
-    else if (ev === "tool_call") { pending[d.name] = line(`${d.name}(${Object.values(d.args || {}).join(", ")})`, "run"); progress((STEP[d.name] || "Checking") + "…"); }
-    else if (ev === "tool_result") { const el = pending[d.name]; if (el) { el.className = d.ok ? "ok" : "bad"; el.textContent += " — " + (d.summary ?? ""); } }
-    else if (ev === "decision") line(d.action === "stop" ? "Decision: stop" + (d.reason ? " (" + d.reason + ")" : "") : "Decision: gather more", "ok");
+    if (ev === "resolve") { line(`Found the company: ${d.company_name} (${d.company_number})`, "ok"); progress(`Found ${d.company_name}`); }
+    else if (ev === "plan") { if (!planned) { planned = true; line("Planned the checks", "ok"); } }
+    else if (ev === "tool_call") { pending[d.name] = line(stepName(d.name, false) + "…", "run"); progress(stepName(d.name, false) + "…"); }
+    else if (ev === "tool_result") {
+      const el = pending[d.name] || line("", ""); delete pending[d.name];
+      if (!d.ok) setLine(el, `${stepName(d.name, true)} - could not be completed`, "bad", errCode(d.summary));
+      else if (d.name === "search_news") { const n = headlineCount(d);
+        setLine(el, `${stepName(d.name, true)} - ${n === null ? "done" : n === 0 ? "no headlines" : n === 1 ? "1 headline" : n + " headlines"}`, "ok"); }
+      else setLine(el, `${stepName(d.name, true)} - done`, "ok");
+    }
+    else if (ev === "decision") line(d.action === "stop"
+      ? (d.reason ? "Stopped gathering: a safety limit was reached" : "Had enough to write the report")
+      : "Decided to gather more", "ok", d.action === "stop" && d.reason ? String(d.reason) : "");
     else if (ev === "approval_required") askApproval(d);
     else if (ev === "report") { finished = true; render(d); }
     else if (ev === "error") {
       finished = true;
-      line(`Error: ${d.exception || "unknown"}: ${d.message || ""}`, "bad");
+      line("The check stopped because of an error", "bad", d.exception || errCode(d.message));
       notice("bad", "The check could not be finished", "Something went wrong while gathering the records. Please try again in a minute. Technical details are in “Show how the agent worked”.");
       $("timeline-card").open = false;
     }
@@ -256,7 +301,11 @@ async function run() {
     if (!r.ok || !(r.headers.get("content-type") || "").includes("text/event-stream")) {
       finished = true;
       const j = await r.json().catch(() => ({}));
-      line(`Request failed: HTTP ${r.status}${j.exception ? " " + j.exception : ""}${j.message ? ": " + j.message : ""}`, "bad");
+      const LOG = { refused: "Declined: CompanyLens only checks companies", not_found: "No matching company was found",
+        clarification: "Several companies matched: waiting for you to pick one" };
+      if (r.ok && LOG[j.type]) line(LOG[j.type], "ok");
+      else line(r.ok ? "The server sent an unexpected answer" : "The request was turned down", "bad",
+        [!r.ok && "HTTP " + r.status, j.exception].filter(Boolean).join(" "));
       if (j.type === "refused" || j.type === "not_found" || j.type === "clarification") render(j);
       else if (HTTP_MSG[r.status]) notice(r.status === 429 || r.status === 503 ? "warn" : "bad", ...HTTP_MSG[r.status]);
       else if (r.status >= 400 && r.status < 500) notice("warn", "Please check what you typed", plain(j.message, "Enter a UK company name or company number."));
@@ -284,10 +333,10 @@ async function run() {
       }
     }
   } catch (e) {
-    line(`Connection error: ${e && e.name ? e.name : "unknown"}`, "bad");
+    line("Could not reach CompanyLens", "bad", e && e.name ? e.name : "");
     notice("bad", "Connection lost", "We could not reach CompanyLens. Check your internet connection and try again.");
   }
-  running = false; $("go").disabled = false;
+  running = false; $("go").disabled = false; $("out").removeAttribute("aria-busy");
 }
 
 function askApproval(d) {
@@ -303,8 +352,8 @@ function askApproval(d) {
     try {
       const r = await fetch("/report/approve", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ run_id: d.run_id, approve: a === "1" }) });
-      ok = r.ok; if (!ok) line(`Approval request failed: HTTP ${r.status}`, "bad");
-    } catch (err) { line(`Approval request failed: ${err && err.name}`, "bad"); }
+      ok = r.ok; if (!ok) line("Your answer could not be sent", "bad", "HTTP " + r.status);
+    } catch (err) { line("Your answer could not be sent", "bad", err && err.name ? err.name : ""); }
     line(a === "1" ? "You approved the lookup" : "You skipped the lookup", "ok");
     box.remove();
     if (!ok) notice("warn", "That question has expired", "Please start the check again.");
@@ -332,9 +381,12 @@ const cite = text => esc(text).replace(/\[(e\d+)\]/g, (m, id) => EVIDS.has(id)
   ? `<sup><a href="#ev-${id}" class="evl" aria-label="Evidence ${evNum(id)}">[${evNum(id)}]</a></sup>` : "");
 
 let GLOSS = {};
-function tip(term, label) {
+// Spoken name of a glossary term: acronyms in capitals, other words in lower case ("charge", "PSC").
+const ACRONYMS = new Set(["psc", "sic", "fca", "uk", "ltd", "plc", "llp", "cic"]);
+const tipName = k => String(k).replace(/_/g, " ").split(" ").map(w => ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : w.toLowerCase()).join(" ");
+function tip(term) {
   const def = term && GLOSS[term]; if (!def) return "";
-  return `<details class="tip"><summary aria-label="What does ${esc(label || term)} mean?" title="What does this mean?">ⓘ</summary><span class="tipbody">${esc(def)}</span></details>`;
+  return `<details class="tip"><summary aria-label="What does ${esc(tipName(term))} mean?" title="What does this mean?">ⓘ</summary><span class="tipbody">${esc(def)}</span></details>`;
 }
 const card = (title, body, id) => body ? `<section class="card"${id ? ` id="${id}"` : ""}><h2>${esc(title)}</h2>${body}</section>` : "";
 const rows = items => arr(items).length ? `<table>${arr(items).map(i => `<tr><td>${esc(i.label)}</td><td>${esc(i.value)} ${marks(i.evidence_ids)}${i.note ? ` <span class="${/^(Due|Overdue)/.test(i.note) ? "due" : "mute"}">${esc(i.note)}</span>` : ""}</td></tr>`).join("")}</table>` : "";
@@ -372,7 +424,7 @@ function flagsCard(p, d) {
   if (d) {
     const fl = arr(d.flags);
     body = fl.length ? fl.map(f => `<article class="flag ${esc(f.status)}">
-        <h3>${pill(f.status)} <span>${esc(f.title)}</span> ${tip(f.term, f.title)}</h3>
+        <h3>${pill(f.status)} <span>${esc(f.title)}</span> ${tip(f.term)}</h3>
         <p>${esc(f.what)} ${marks(f.evidence_ids)}</p>
         <p><span class="lab">Why it matters:</span> ${esc(f.why)}</p>
         <p><span class="lab">What to check next:</span> ${esc(f.next_step)}${safeUrl(f.link) ? " " + link(f.link, "Open the source") : ""}</p>
@@ -391,7 +443,7 @@ function factsCard(p, d) {
   const list = arr(d && d.facts);
   if (list.length) {
     return card("Key facts", `<ul class="facts">${list.map(f => `<li>
-      <div class="label">${esc(f.label)} ${tip(f.term, f.label)}</div>
+      <div class="label">${esc(f.label)} ${tip(f.term)}</div>
       <div class="val">${esc(f.value)} ${marks(f.evidence_ids)}${f.detail ? `<span class="detail">${esc(f.detail)}</span>` : ""}</div>
       <div class="stc">${pill(f.status)}</div></li>`).join("")}</ul>`, "facts");
   }
@@ -406,7 +458,7 @@ function newsCard(n) {
   if (!n || n.status === "not_searched")
     return card("News", `<p class="newsnone"><span class="ic" aria-hidden="true">–</span><span>News was not checked for this report.</span></p>`, "news");
   const failed = arr(n.failed);
-  failed.forEach(f => line(`News source problem: ${f}`, "bad"));
+  failed.forEach(f => line(`Could not reach the news source ${srcName(f)}`, "bad", errCode(String(f).split(":").slice(1).join(":"))));
   const failedNames = [...new Set(failed.map(srcName))].join(", ");
   if (n.status === "unavailable")
     return card("News", `<div class="newswarn" role="note"><b>⚠ News service unavailable.</b> We could not reach ${esc(failedNames || "the news search")}, so news was <b>not</b> checked. This is not the same as “no news”. Try again later.</div>`, "news");
@@ -469,11 +521,12 @@ function render(r) {
   const log = $("timeline-card");
   if (r.type === "refused") { notice("warn", "We can't run that search", plain(r.message, "CompanyLens checks companies, not people. Enter a UK company name or number.")); log.open = false; return; }
   if (r.type === "not_found") { notice("warn", "No matching company found", plain(r.message, "Check the spelling, or try the 8-character company number from Companies House.")); log.open = false; return; }
-  if (r.type === "error") { line(`Agent error: ${r.message || ""}`, "bad"); notice("bad", "The check could not be finished", plain(r.message, "Something went wrong while gathering the records. Please try again in a minute.")); log.open = false; return; }
+  if (r.type === "error") { line("The check could not be finished", "bad", errCode(r.message)); notice("bad", "The check could not be finished", plain(r.message, "Something went wrong while gathering the records. Please try again in a minute.")); log.open = false; return; }
   if (r.type === "clarification") {
     $("out").innerHTML = `<section class="card opts"><h2>Which company did you mean?</h2><p class="mute">Several companies match. Pick one:</p>` + arr(r.clarification_options).map(o =>
-      `<button type="button" data-n="${esc(o.company_number)}"><b>${esc(o.company_name)}</b><br><span class="mute">${esc(o.company_number)} · ${esc(o.status)}${o.incorporated ? " · incorporated " + esc(o.incorporated) : ""}${o.address_locality ? " · " + esc(o.address_locality) : ""}</span></button>`).join("") + `</section>`;
+      `<button type="button" data-n="${esc(o.company_number)}"><b>${esc(o.company_name)}</b><br><span class="mute">${esc(o.company_number)} · ${esc(o.status)}${o.incorporated ? " · incorporated " + esc(day(o.incorporated)) : ""}${o.address_locality ? " · " + esc(o.address_locality) : ""}</span></button>`).join("") + `</section>`;
     $("out").querySelectorAll(".opts button").forEach(b => b.onclick = () => { $("q").value = b.dataset.n; run(); });
+    announce(`Several companies match. ${arr(r.clarification_options).length} options are listed. Pick one.`);
     log.open = false;
     return;
   }
@@ -494,6 +547,7 @@ function render(r) {
     + `<div id="logslot"></div>`
     + glossaryCard();
   $("logslot").appendChild(log); log.open = false;
+  announce(`Report ready for ${p.company && p.company.name}: ${p.risk_level === "Incomplete" ? "incomplete, not rated" : p.risk_level + " risk"}. ${arr(d && d.flags).length || arr(p.red_flags).length} red flags.`);
   if (s.tool_calls !== undefined)
     $("runstats").textContent = `${s.tool_calls} tool calls · ${s.llm_rounds} model rounds · ${(s.input_tokens || 0) + (s.output_tokens || 0)} tokens · ~£${Number(s.cost_gbp || 0).toFixed(4)} · ${((s.latency_ms || 0) / 1000).toFixed(1)}s · ${s.model || ""} · ${s.stop_reason || ""}`;
   $("pdf").onclick = () => window.print();
@@ -522,7 +576,8 @@ window.addEventListener("hashchange", () => openEvidence(location.hash));
 
 let printOpen = [];
 window.addEventListener("beforeprint", () => {
-  printOpen = [...document.querySelectorAll("#out details:not([open])")];
+  // Only the report folds; tooltips, single evidence records and the agent log stay closed.
+  printOpen = [...document.querySelectorAll("#out details.fold:not([open]):not(#timeline-card)")];
   printOpen.forEach(d => d.open = true);
 });
 window.addEventListener("afterprint", () => { printOpen.forEach(d => d.open = false); printOpen = []; });

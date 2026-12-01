@@ -122,8 +122,23 @@ class Tracer:
                 meta["end_time"] = self._now_iso()
 
         if self._enabled:
-            t = threading.Thread(target=self._flush, args=(trace_id,), daemon=True)
+            t = threading.Thread(target=self._send_and_forget, args=(trace_id,), daemon=True)
             t.start()
+        else:
+            self._forget(trace_id)
+
+    def _send_and_forget(self, trace_id: str) -> None:
+        try:
+            self._flush(trace_id)
+        finally:
+            self._forget(trace_id)
+
+    def _forget(self, trace_id: str) -> None:
+        """Drop a finished trace so memory does not grow with every run."""
+        with self._lock:
+            for span in self._traces.pop(trace_id, []):
+                self._span_data.pop(span.get("id", ""), None)
+            self._trace_meta.pop(trace_id, None)
 
     def _flush(self, trace_id: str) -> None:
         """Send one trace to Langfuse via OTLP/JSON (/api/public/otel). Swallows all errors."""

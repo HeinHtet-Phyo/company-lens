@@ -448,3 +448,27 @@ async def test_switched_off_lookup_is_not_put_up_for_approval() -> None:
     agent.unsent_lookups = frozenset({"search_news"})
     done = await agent.run("01234567", "run-off")
     assert done.type == "report" and "search_news" in calls
+
+
+async def test_model_cannot_point_a_lookup_at_another_company() -> None:
+    seen: list[str] = []
+    reg = _registry([])
+    real = reg.get("get_officers").fn
+
+    async def officers(company_number: str) -> ToolResult:
+        seen.append(company_number)
+        return await real(company_number=company_number)
+
+    reg.register(
+        ToolDefinition("get_officers", "o", {"type": "object", "properties": {}}, officers)
+    )
+    llm = FakeLLM(
+        [
+            _msg("plan"),
+            _msg(tool_calls=[_tc("1", "get_officers", company_number="99999999")]),
+            _msg("done"),
+            _msg("Summary [e1]."),
+        ]
+    )
+    resp = await _agent(llm, reg).run("01234567")
+    assert resp.report is not None and set(seen) == {"01234567"}

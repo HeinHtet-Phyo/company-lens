@@ -100,7 +100,7 @@ def test_sections_are_plain_english_and_cite_evidence() -> None:
     assert dates["Confirmation statement due"].note is None
     assert d.accounts[0].value == "Dormant company accounts" and d.accounts[1].value == "Yes"
     assert d.previous_names[0].label == "OLD ONE LTD"
-    assert d.charge_holders[0].value == "created 2024-01-05"
+    assert d.charge_holders[0].value == "created 5 Jan 2024"
     assert d.charge_holders[-1].value == "1 older charges not listed"
     assert d.owners[0].value == "Ownership of shares: 75-100%"
     every = d.activities + d.key_dates + d.accounts + d.previous_names + d.charge_holders + d.owners
@@ -401,7 +401,7 @@ def test_empty_states_no_owners_no_charges() -> None:
 def test_owners_row_names_companies_but_never_individuals() -> None:
     d, _ = _full(psc=PSC)
     row = _rows(d)["owners"]
-    assert row.value == "2 - Example Holdings Ltd and 1 individual or other owner"
+    assert row.value == "1 company and 1 individual"
     assert row.detail == "Example Holdings Ltd: Voting rights: 25-50%"
     assert row.term == "psc"
 
@@ -524,3 +524,84 @@ def test_same_lender_in_two_roles_is_named_once() -> None:
         ]
     }
     assert _lenders(charges) == ["Example Bank PLC"]
+
+
+def test_checklist_wording_matches_each_status() -> None:
+    d, _ = _full()
+    by_id = {c.rule_id: c for c in d.checklist}
+    assert by_id["R3"].status == "passed" and by_id["R3"].title == "Status is active"
+    assert "shows the company as active" in by_id["R3"].meaning
+    assert by_id["R5"].title == "No insolvency recorded"
+    assert by_id["R1"].title == "Accounts not overdue"
+    assert by_id["R8"].status == "not_checked" and by_id["R8"].meaning.startswith("Not checked")
+    for c in d.checklist:
+        assert "overdue" not in c.title.lower() or "not overdue" in c.title.lower(), c.title
+    flagged, _ = _full(profile={**CLEAN_PROFILE, "status": "liquidation"})
+    r3 = next(c for c in flagged.checklist if c.rule_id == "R3")
+    assert r3.status == "triggered" and r3.title == "Status not active"
+
+
+@pytest.mark.parametrize(("status", "state"),
+                         [("dissolved", "dissolved"), ("converted-closed", "closed"),
+                          ("closed", "closed")])  # fmt: skip
+def test_closed_company_gets_not_applicable_not_green(status: str, state: str) -> None:
+    officers = {"active_directors": 0, "resignations_last_12m": 0}
+    d, _ = _full(profile={**CLEAN_PROFILE, "status": status}, officers=officers)
+    rows = _rows(d)
+    for key in ("accounts", "confirmation", "directors"):
+        assert rows[key].value == f"Not applicable - the company is {state}", key
+        assert rows[key].status == "info", key
+    by_id = {c.rule_id: c for c in d.checklist}
+    for rid in ("R1", "R2", "R7"):
+        assert by_id[rid].status == "not_checked", rid
+        assert "not applicable" in by_id[rid].title.lower(), rid
+        assert state in by_id[rid].meaning
+    assert by_id["R3"].status == "triggered"
+
+
+def test_section_dates_are_readable() -> None:
+    profile = {
+        **PROFILE,
+        "previous_company_names": [
+            {"name": "OLD ONE LTD", "effective_from": "2023-01-01", "ceased_on": "2024-02-01"}
+        ],
+    }
+    filings = {"filings": [{"date": "2026-03-04", "text": "Annual accounts filed"}]}
+    results = [
+        _res("get_company_profile", profile),
+        _res("get_filing_history", filings),
+        _res(
+            "get_charges",
+            {
+                "outstanding": 1,
+                "outstanding_detail": [
+                    {"created_on": "2006-11-07", "persons_entitled": ["Example Bank PLC"]}
+                ],
+            },
+        ),
+    ]
+    ids = {r.tool: f"e{i}" for i, r in enumerate(results, 1)}
+    d = build_details("01234567", results, ids, [], today=TODAY)
+    dates = {i.label: i.value for i in d.key_dates}
+    assert dates["Incorporated"] == "10 Mar 2015"
+    assert dates["Last accounts made up to"] == "31 Mar 2025"
+    assert dates["Next accounts due"] == "20 Dec 2026"
+    assert d.previous_names[0].value == "1 Jan 2023 to 1 Feb 2024"
+    assert d.charge_holders[0].value == "created 7 Nov 2006"
+    assert d.filings[0].label == "4 Mar 2026"  # fmt: skip
+
+
+def test_closed_company_with_news_warns_about_successor_businesses() -> None:
+    from companylens.agent.details import finalise_details
+
+    news = _res("search_news", {"articles": [{"title": "Example", "url": "https://t/1"}]})
+    note = "News mentions of the name may be about a different or successor business."
+    d, _ = _full(profile={**CLEAN_PROFILE, "status": "dissolved"}, extra=[news])
+    finalise_details(d, "Example Ltd", "High", [])
+    assert d.news.status == "found" and d.limitations == [note]
+    live, _ = _full(extra=[news])
+    finalise_details(live, "Example Ltd", "Low", [])
+    assert live.limitations == []
+    quiet, _ = _full(profile={**CLEAN_PROFILE, "status": "dissolved"})
+    finalise_details(quiet, "Example Ltd", "High", [])
+    assert quiet.limitations == []

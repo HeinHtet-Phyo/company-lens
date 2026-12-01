@@ -72,6 +72,71 @@ RULES: dict[str, tuple[str, str, tuple[str, ...], str, str]] = {
             (_PROFILE,), "Search under the previous names too.", "{ch}"),
 }  # fmt: skip
 
+# Checklist wording when a rule did not trigger: (title, meaning). RULES holds the triggered
+# wording; a passed rule must never read like the problem it checks for.
+_PASSED: dict[str, tuple[str, str]] = {
+    "R1": ("Accounts not overdue", "The annual accounts are not past their legal deadline."),
+    "R2": ("Confirmation statement not overdue",
+           "The yearly check of company details is not past its deadline."),
+    "R3": ("Status is active", "The register shows the company as active."),
+    "R4": ("No unpaid secured loans",
+           "No lender holds outstanding security over the company's assets."),
+    "R5": ("No insolvency recorded", "No insolvency proceedings are recorded for the company."),
+    "R6": ("Over 12 months old", "The company has at least a year of history."),
+    "R7": ("Board is stable", "Fewer than 2 directors resigned in the last 12 months."),
+    "R8": ("No FCA authorisation concern", "No sign that the firm needs FCA permission it lacks."),
+    "R9": ("No overseas corporate controller",
+           "No controlling company is registered outside the UK."),
+    "R10": ("No sanctions match", "The name does not resemble an entry on the UK Sanctions List."),
+    "R11": ("No sign of dormancy", "The company's filings do not say it is dormant."),
+    "R12": ("Fewer than 2 name changes in 3 years", "The company has not renamed itself often."),
+}  # fmt: skip
+
+# Checklist wording when a rule could not be checked: (title, meaning).
+_UNCHECKED: dict[str, tuple[str, str]] = {
+    "R1": ("Accounts deadline", "Not checked: the company profile was not available."),
+    "R2": ("Confirmation statement deadline",
+           "Not checked: the company profile was not available."),
+    "R3": ("Company status", "Not checked: the company profile was not available."),
+    "R4": ("Secured loans", "Not checked: the charges register was not available."),
+    "R5": ("Insolvency history", "Not checked: the insolvency records were not available."),
+    "R6": ("Company age", "Not checked: the company profile was not available."),
+    "R7": ("Director resignations", "Not checked: the list of directors was not available."),
+    "R8": ("FCA authorisation", "Not checked: the FCA Register was not available."),
+    "R9": ("Overseas corporate controller", "Not checked: the list of owners was not available."),
+    "R10": ("Sanctions screening", "Not checked: the UK Sanctions List screening did not run."),
+    "R11": ("Dormancy", "Not checked: the company profile was not available."),
+    "R12": ("Name changes", "Not checked: the list of previous names was not available."),
+}  # fmt: skip
+
+# Checklist wording for rules that do not apply once a company is closed: (title, meaning).
+_NOT_APPLICABLE: dict[str, tuple[str, str]] = {
+    "R1": ("Accounts deadline: not applicable",
+           "The company is {state}, so filing deadlines no longer apply."),
+    "R2": ("Confirmation statement: not applicable",
+           "The company is {state}, so filing deadlines no longer apply."),
+    "R7": ("Director resignations: not applicable",
+           "The company is {state}, so it has no current board."),
+}  # fmt: skip
+
+# Statuses where the company no longer exists on the register as a going concern.
+_CLOSED_STATUS = {
+    "dissolved": "dissolved",
+    "petition-to-restore-dissolved": "dissolved",
+    "converted-closed": "closed",
+    "closed": "closed",
+}
+
+
+def closed_state(status: str | None) -> str | None:
+    """ "dissolved" or "closed" for a company that no longer exists, else None."""
+    return _CLOSED_STATUS.get(str(status or "").strip().lower())
+
+
+def _not_applicable(state: str) -> str:
+    return f"Not applicable - the company is {state}"
+
+
 _ACCOUNTS_TYPES = {
     "full": "Full accounts",
     "small": "Small company accounts",
@@ -209,6 +274,7 @@ def build_details(
         return DetailItem(label=label, value=str(value), note=note, evidence_ids=ids(tool))
 
     by_rule = {f.rule_id: f for f in flags}
+    closed = closed_state(profile.get("status"))
     checklist = []
     for rule_id, (title, meaning, needs, step, link) in RULES.items():
         flag = by_rule.get(rule_id)
@@ -216,6 +282,13 @@ def build_details(
         if rule_id == "R12":
             checked = checked and "previous_company_names" in profile
         status = "triggered" if flag else ("passed" if checked else "not_checked")
+        if status != "triggered":
+            if closed and rule_id in _NOT_APPLICABLE:
+                status, checked = "not_checked", False
+                title, meaning = _NOT_APPLICABLE[rule_id]
+                meaning = meaning.format(state=closed)
+            else:
+                title, meaning = (_PASSED if checked else _UNCHECKED)[rule_id]
         checklist.append(
             RuleCheck(
                 rule_id=rule_id,
@@ -235,11 +308,11 @@ def build_details(
     ]
     created = profile.get("date_of_creation")
     if created:
-        details.key_dates.append(item("Incorporated", created))
+        details.key_dates.append(item("Incorporated", format_date(created) or created))
         if age := company_age(created, today):
             details.key_dates.append(item("Company age", age))
     if made := profile.get("last_accounts_made_up_to"):
-        details.key_dates.append(item("Last accounts made up to", made))
+        details.key_dates.append(item("Last accounts made up to", format_date(made) or made))
     active = profile.get("status") == "active"
     for label, value in (
         ("Next accounts due", (profile.get("accounts") or {}).get("next_due")),
@@ -247,7 +320,7 @@ def build_details(
     ):
         if value:
             note = _due_note(value, today) if active else None
-            details.key_dates.append(item(label, value, note=note))
+            details.key_dates.append(item(label, format_date(value) or value, note=note))
 
     kind = profile.get("last_accounts_type")
     if kind:
@@ -260,7 +333,7 @@ def build_details(
     details.previous_names = [
         item(
             n.get("name") or "",
-            f"{n.get('effective_from') or '?'} to {n.get('ceased_on') or '?'}",
+            f"{_date_or(n.get('effective_from'), '?')} to {_date_or(n.get('ceased_on'), '?')}",
         )
         for n in profile.get("previous_company_names") or []
     ]
@@ -270,7 +343,7 @@ def build_details(
     details.charge_holders = [
         item(
             ", ".join(c.get("persons_entitled") or []) or "Holder not recorded",
-            f"created {c.get('created_on') or 'date not recorded'}",
+            f"created {_date_or(c.get('created_on'), 'date not recorded')}",
             "get_charges",
         )
         for c in shown
@@ -292,7 +365,9 @@ def build_details(
     ]
     filings = (data.get("get_filing_history") or {}).get("filings") or []
     details.filings = [
-        item(f.get("date") or "", f.get("text") or f.get("type") or "", "get_filing_history")
+        item(
+            _date_or(f.get("date"), ""), f.get("text") or f.get("type") or "", "get_filing_history"
+        )
         for f in filings[:5]
     ]
     details.news = _news(
@@ -390,6 +465,13 @@ def format_date(iso: str | None) -> str | None:
     except ValueError:
         return None
     return f"{d.day} {d:%b %Y}"
+
+
+def _date_or(iso: Any, fallback: str) -> str:
+    """A readable date, the raw text when it is not a date, or ``fallback`` when empty."""
+    if not iso:
+        return fallback
+    return format_date(str(iso)) or str(iso)
 
 
 def _month_year(iso: str | None) -> str | None:
@@ -556,10 +638,45 @@ def _lenders(charges: dict[str, Any]) -> list[str]:
     return orgs
 
 
+_OWNER_KINDS = (
+    ("corporate", "company", "companies"),
+    ("legal person", "other organisation", None),
+    ("individual", "individual", None),
+)
+
+
+def _owner_counts(controllers: list[dict[str, Any]]) -> str:
+    """ "1 company and 2 individuals": counts by kind, never a person's name."""
+    kinds = [str(c.get("kind") or "") for c in controllers]
+    parts = [
+        _plural(kinds.count(kind), word, plural)
+        for kind, word, plural in _OWNER_KINDS
+        if kinds.count(kind)
+    ]
+    if protected := sum(k not in {kind for kind, _, _ in _OWNER_KINDS} for k in kinds):
+        parts.append(_plural(protected, "owner") + " with protected details")
+    return _join(parts)
+
+
 def _due_row(
-    ctx: _Ctx, key: str, label: str, overdue: bool, due: str | None, term: str | None
+    ctx: _Ctx,
+    key: str,
+    label: str,
+    overdue: bool,
+    due: str | None,
+    term: str | None,
+    closed: str | None = None,
 ) -> FactRow:
     due_text = format_date(due)
+    if closed and not overdue:
+        return FactRow(
+            key=key,
+            label=label,
+            value=_not_applicable(closed),
+            status="info",
+            term=term,
+            evidence_ids=ctx.ids(_PROFILE),
+        )
     if overdue:
         value = f"No, overdue since {due_text}" if due_text else "No, overdue"
         detail = None
@@ -582,6 +699,7 @@ def _due_row(
 def _facts(ctx: _Ctx) -> list[FactRow]:
     """Human-labelled fact rows in a fixed order; a check that did not run is "Not checked"."""
     p, d, by_rule = ctx.profile, ctx.data, ctx.by_rule
+    closed = closed_state(p.get("status"))
     rows: list[FactRow] = []
     prof_ids = ctx.ids(_PROFILE)
 
@@ -645,6 +763,7 @@ def _facts(ctx: _Ctx) -> list[FactRow]:
             acc.get("overdue") is True or "R1" in by_rule,
             acc.get("next_due"),
             None,
+            closed,
         )
         if row.detail is None and (made := format_date(p.get("last_accounts_made_up_to"))):
             row.detail = f"Last made up to {made}"
@@ -658,6 +777,7 @@ def _facts(ctx: _Ctx) -> list[FactRow]:
                 cs.get("overdue") is True or "R2" in by_rule,
                 p.get("confirmation_next_due"),
                 "confirmation_statement",
+                closed,
             )
         )
 
@@ -697,12 +817,15 @@ def _facts(ctx: _Ctx) -> list[FactRow]:
         off = d["get_officers"] or {}
         now = int(off.get("active_directors") or 0)
         left = int(off.get("resignations_last_12m") or 0)
+        flagged = "R7" in by_rule
         rows.append(
             FactRow(
                 key="directors",
                 label="Directors",
-                value=f"{now} now{DOT}{left} left in the last 12 months",
-                status="warn" if "R7" in by_rule else "ok",
+                value=_not_applicable(closed)
+                if closed and not flagged
+                else f"{now} now{DOT}{left} left in the last 12 months",
+                status="warn" if flagged else ("info" if closed else "ok"),
                 evidence_ids=ctx.ids("get_officers"),
             )
         )
@@ -717,16 +840,7 @@ def _facts(ctx: _Ctx) -> list[FactRow]:
             for c in controllers
             if c.get("kind") in ("corporate", "legal person") and c.get("name")
         ]
-        others = len(controllers) - len(corporate)
-        if not controllers:
-            value = "None registered"
-        else:
-            named = [str(c["name"]) for c in corporate]
-            if others:
-                named.append(
-                    _plural(others, "individual or other owner", "individuals or other owners")
-                )
-            value = f"{len(controllers)} - {_join(named)}"
+        value = _owner_counts(controllers) if controllers else "None registered"
         detail = (
             "; ".join(
                 f"{c['name']}: "
@@ -1124,3 +1238,14 @@ def finalise_details(
     level = RiskLevel(str(risk_level))
     details.glance = _glance(details, level)
     details.limitations = plain_limitations(limitations)
+    if details.news.status == "found" and _is_closed(details):
+        details.limitations.append(_SUCCESSOR_NEWS)
+
+
+_SUCCESSOR_NEWS = "News mentions of the name may be about a different or successor business."
+
+
+def _is_closed(details: ReportDetails) -> bool:
+    """True when :func:`build_details` saw a dissolved or closed company."""
+    closed = {_cap(plain_status(s)) for s in _CLOSED_STATUS}
+    return any(r.key == "status_age" and r.value.split(DOT)[0] in closed for r in details.facts)

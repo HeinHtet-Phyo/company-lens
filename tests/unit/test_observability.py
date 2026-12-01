@@ -174,3 +174,15 @@ def test_log_filter_redacts_messages() -> None:
     )
     assert RedactingFilter().filter(record)
     assert "example.com" not in record.getMessage()
+
+
+def test_finished_traces_are_not_kept_in_memory() -> None:
+    from companylens.config import Settings
+    from companylens.observability import Tracer
+
+    tracer = Tracer(Settings(langfuse_public_key="", langfuse_secret_key=""))
+    for _ in range(3):
+        trace = tracer.start_trace("t", {})
+        tracer.add_span(trace, "s", {})
+        tracer.end_trace(trace, {})
+    assert not tracer._traces and not tracer._trace_meta and not tracer._span_data

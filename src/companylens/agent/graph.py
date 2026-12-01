@@ -95,7 +95,10 @@ def _overlap(query: str, name: str) -> float:
 def _short(res: ToolResult) -> str:
     data = res.data or {}
     keys = [k for k in data if not isinstance(data[k], (list, dict))][:4]
-    return ", ".join(f"{k}={data[k]}" for k in keys) or "ok"
+    parts = [f"{k}={data[k]}" for k in keys]
+    if isinstance(data.get("articles"), list):
+        parts.insert(0, f"articles={len(data['articles'])}")  # the page's log shows the count
+    return ", ".join(parts) or "ok"
 
 
 def _wrap(result: ToolResult) -> str:
@@ -454,6 +457,7 @@ class CompanyAgent:
                 args = json.loads(tc.function.arguments or "{}")
             except json.JSONDecodeError:
                 args = {}
+            args = self._pin(name, args if isinstance(args, dict) else {}, state)
             allowed = self.guards.check_tool_allowlist(name, self.allowed)
             loop = self.guards.check_loop_detection(name, args, history)
             if not allowed.allowed:
@@ -474,6 +478,28 @@ class CompanyAgent:
             }
         )
         return upd
+
+    @staticmethod
+    def _pin(name: str, args: dict[str, Any], state: AgentState) -> dict[str, Any]:
+        """Force lookups onto the resolved company, whatever the model asked for.
+
+        Otherwise a confused or injected model could put another company's records into this
+        report. Sanctions screening may name another entity (e.g. a corporate controller),
+        but only the resolved company's number may go with it.
+        """
+        number = state["company_number"]
+        company = state["company_name"] or number
+        if name == "check_sanctions":
+            if args.get("company_number") != number:
+                args = {k: v for k, v in args.items() if k != "company_number"}
+            return args
+        if name == "search_companies":
+            return args
+        if name == "search_news":
+            return {**args, "company_name": company}
+        if name == "check_fca_register":
+            return {**args, "company_number": number, "company_name": company}
+        return {**args, "company_number": number}
 
     async def _tools(self, state: AgentState) -> dict[str, Any]:
         """Run the validated tool calls, pausing first for approval of third-party lookups."""
