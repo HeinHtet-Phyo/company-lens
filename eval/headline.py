@@ -22,7 +22,7 @@ TEST = [
     ("Agent, no claim check", "agent_qwen_noclaimcheck"),
     ("Agent, 3-tool budget", "agent_qwen_tight"),
 ]
-FINAL = [("Mistral Small (live)", "agent_mistral_v9"), ("Qwen3.8-27B", "agent_qwen_v9")]
+FINAL = [("Mistral Small (live)", "agent_mistral_v10"), ("Qwen3.8-27B", "agent_qwen_v10")]
 
 
 def items(split: str, config: str) -> list[dict[str, Any]]:
