@@ -1,6 +1,6 @@
 # CompanyLens
 
-A KYC / due-diligence screening agent for UK companies: it decides which official sources to check, cites every fact, and leaves the risk level to transparent rules.
+A KYC / due-diligence screening agent for UK companies: it gathers official records, cites every fact, and leaves the risk level to transparent rules.
 
 [![CI](https://github.com/HeinHtet-Phyo/company-lens/actions/workflows/ci.yml/badge.svg)](https://github.com/HeinHtet-Phyo/company-lens/actions/workflows/ci.yml)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
@@ -13,7 +13,7 @@ A KYC / due-diligence screening agent for UK companies: it decides which officia
 
 **[Live demo](https://companylens-j7zl.onrender.com)** · **[Demo video (GIF)](docs/demo.gif)** · **[Architecture](#architecture)** · **[Results](#results)** · **[How to run](#how-to-run)**
 
-> Free server: the first load can take about 20-60 s while it wakes (22 s in one measurement). A report then took 16-26 s in 3 live runs (`eval/results/live_final.json`). Limit: 10 requests per minute per IP and a daily budget cap.
+> Free server: first load after a while can take about 20-30 s (22 s measured once). A report then took 16-26 s in 3 live runs (`eval/results/live_final.json`). Limit: 10 requests per minute per IP and a daily budget cap.
 
 ![Demo: agent steps stream, the at-a-glance card and plain-English red flags appear, news is shown, then an ambiguous name offers choices](docs/demo.gif)
 
