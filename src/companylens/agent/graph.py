@@ -28,6 +28,7 @@ from companylens.agent.guards import AgentGuards, GuardConfig
 from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
 from companylens.agent.state import AgentState
+from companylens.clients.news import excerpt_for_model
 from companylens.config import AgentConfig
 from companylens.llm import LLMClient
 from companylens.models import (
@@ -64,7 +65,8 @@ _MANDATORY = (*CORE_CHECKS, "check_sanctions")
 
 
 APPROVAL_TOOLS = {
-    "search_news": "search news about {name} on GDELT (sends the company name to a third party)",
+    "search_news": "search news about {name} on GDELT or the Guardian (sends the company name "
+    "to a third party)",
     "check_fca_register": "look up {name} on the FCA Register (sends the company name to a third "
     "party)",
 }
@@ -93,7 +95,8 @@ def _short(res: ToolResult) -> str:
 
 def _wrap(result: ToolResult) -> str:
     """Wrap tool output as delimited data so the model treats it as untrusted."""
-    body = json.dumps({"ok": result.ok, "data": result.data, "error": result.error}, default=str)
+    data = excerpt_for_model(result.data) or result.data
+    body = json.dumps({"ok": result.ok, "data": data, "error": result.error}, default=str)
     return f'<tool_result tool="{result.tool}">\n{body[:6000]}\n</tool_result>'
 
 
@@ -581,7 +584,7 @@ class CompanyAgent:
         if state["stop_reason"] != "complete":
             limitations.append(f"Run stopped early: {state['stop_reason']}.")
 
-        ev_ctx = "\n".join(f"[{e.id}] {e.tool}: {e.excerpt}" for e in evidence)
+        ev_ctx = "\n".join(f"[{e.id}] {e.tool}: {e.for_model}" for e in evidence)
         flags = "\n".join(f"- {f.rule_id}: {f.explanation}" for f in risk.red_flags) or "None"
         msg, i, o, c = await self.llm.chat(
             messages=[

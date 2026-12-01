@@ -63,7 +63,7 @@ def build_registry(settings: Settings) -> ToolRegistry:
 
     ch = CompaniesHouseClient()
     fca = FCAClient()
-    news = NewsClient()
+    news = NewsClient(guardian_api_key=settings.guardian_api_key)
     sanctions = SanctionsClient()
 
     registry = ToolRegistry()
@@ -281,7 +281,7 @@ def build_registry(settings: Settings) -> ToolRegistry:
         ToolDefinition(
             name="search_news",
             description=(
-                "Search GDELT for recent English-language news articles "
+                "Search recent news articles (GDELT, with the Guardian as a fallback) "
                 "mentioning a company. Returns article title, URL, "
                 "publication date, and domain for the most recent results. "
                 "Useful for detecting adverse media coverage: fraud, scandal, "

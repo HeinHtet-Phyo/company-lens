@@ -36,7 +36,7 @@ _settings = get_settings()
 # Client singletons — created once at module import time.
 _ch = CompaniesHouseClient()
 _fca = FCAClient()
-_news = NewsClient()
+_news = NewsClient(guardian_api_key=_settings.guardian_api_key)
 _sanctions = SanctionsClient()
 
 

@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     nebius_api_key: str = Field(default="")
     mistral_api_key: str = Field(default="")
 
-    @field_validator("fca_api_email", "fca_api_key", "mistral_api_key", mode="before")
+    @field_validator(
+        "fca_api_email", "fca_api_key", "mistral_api_key", "guardian_api_key", mode="before"
+    )
     @classmethod
     def _placeholder_means_unset(cls, v: object) -> object:
         """Treat blank and placeholder values ("none", "null", "n/a") as not configured."""
@@ -37,6 +39,7 @@ class Settings(BaseSettings):
     langfuse_host: str = Field(default="https://cloud.langfuse.com")
 
     # Budget / rate limits
+    guardian_api_key: str = Field(default="")  # optional news fallback
     daily_budget_gbp: float = Field(default=0.50)
 
     # LLM endpoints
@@ -64,7 +67,7 @@ class AgentConfig:
         use_agent: bool = True,
         max_tool_calls: int = 14,  # includes the 4 mandatory pre-run checks
         max_llm_rounds: int = 8,
-        max_wall_seconds: int = 60,
+        max_wall_seconds: int = 90,  # news retries can take up to 40 s
         max_cost_gbp: float = 0.02,
     ) -> None:
         self.name = name

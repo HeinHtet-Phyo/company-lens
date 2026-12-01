@@ -12,6 +12,7 @@ from companylens.agent.claim_check import CountingLLM as _CountingLLM
 from companylens.agent.claim_check import run_claim_check
 from companylens.agent.risk import CORE_CHECKS, assess_risk, merge_screenings
 from companylens.agent.sentence_check import apply_gate
+from companylens.clients.news import excerpt_for_model
 from companylens.config import AgentConfig
 from companylens.llm import LLMClient
 from companylens.models import (
@@ -84,6 +85,9 @@ def _build_evidence(results: list[tuple[str, ToolResult]]) -> list[Evidence]:
                 source_url=result.source_url,
                 retrieved_at=result.retrieved_at,
                 excerpt=_tool_excerpt(result),
+                model_excerpt=(
+                    json.dumps(short) if (short := excerpt_for_model(result.data)) else None
+                ),
             )
         )
     return evidence
@@ -350,7 +354,7 @@ async def run_baseline(
     # LLM summary generation
     # ------------------------------------------------------------------
     # Compose evidence context for LLM
-    evidence_context = "\n".join(f"[{e.id}] {e.tool}: {e.excerpt}" for e in evidence)
+    evidence_context = "\n".join(f"[{e.id}] {e.tool}: {e.for_model}" for e in evidence)
     flags_context = "\n".join(f"- {f.rule_id}: {f.explanation}" for f in risk_assessment.red_flags)
 
     summary_messages: list[dict[str, Any]] = [

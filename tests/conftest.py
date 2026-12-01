@@ -12,6 +12,7 @@ _KEYS = [
     "LANGFUSE_SECRET_KEY",
     "FCA_API_KEY",
     "FCA_API_EMAIL",
+    "GUARDIAN_API_KEY",
 ]
 
 

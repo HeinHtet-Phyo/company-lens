@@ -12,6 +12,8 @@ services:
         sync: false
       - key: FCA_API_KEY
         sync: false
+      - key: GUARDIAN_API_KEY
+        sync: false
       - key: NEBIUS_API_KEY
         sync: false
       - key: MISTRAL_API_KEY

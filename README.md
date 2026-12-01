@@ -109,7 +109,7 @@ More: [`docs/architecture.md`](docs/architecture.md).
 |---|---|
 | `search_companies`, `get_company_profile`, `get_officers`, `get_filing_history`, `get_psc`, `get_charges`, `get_insolvency` | Companies House public API |
 | `check_sanctions` | UK Sanctions List (FCDO), downloaded and cached daily |
-| `search_news` | GDELT DOC 2.0 |
+| `search_news` | GDELT DOC 2.0, then the Guardian Open Platform as fallback (cached 24 h) |
 | `check_fca_register` | FCA Register (disabled: no credentials) |
 
 Claude Desktop (`claude_desktop_config.json`), after `make setup`; keys are read from the project's `.env`:
@@ -206,7 +206,7 @@ Real failures, including ones found by an independent code review (the sentence 
 
 ## Engineering
 
-- **Tests:** 268 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
+- **Tests:** 276 passed, 1 skipped (`eval/results/tests.json`). No network or keys needed. `ruff` and `mypy --strict` clean; GitHub Actions runs them and builds the Docker image.
 - **Memory:** 167 MiB peak under `docker run --memory=512m` with the sanctions list loaded, no out-of-memory kill (`eval/results/memory_sanctions.json`). No full report was run inside that container.
 - **Cost:** about £0.001 per report with the live model at list price (estimated from token counts, not invoices; the account is on a free tier).
 - **Cold start:** 22 s, one measurement (`eval/results/cold_start.json`).
@@ -223,7 +223,7 @@ make mcp                 # MCP server over stdio
 make docker
 ```
 
-Environment variables: `COMPANIES_HOUSE_API_KEY`, `NEBIUS_API_KEY`, `MISTRAL_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST`, `DAILY_BUDGET_GBP`, `FCA_API_EMAIL`, `FCA_API_KEY`. Without a Mistral key the live default falls back to the Qwen config.
+Environment variables: `COMPANIES_HOUSE_API_KEY`, `NEBIUS_API_KEY`, `MISTRAL_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST`, `DAILY_BUDGET_GBP`, `FCA_API_EMAIL`, `FCA_API_KEY`, `GUARDIAN_API_KEY` (optional). Without a Mistral key the live default falls back to the Qwen config.
 
 API: `GET /health`, `GET /configs`, `POST /report`, `GET /report/stream?q=...[&approve=true]` (SSE), `POST /report/approve`.
 
@@ -246,7 +246,7 @@ The approval prompt also lists the FCA lookup although that check is disabled.
 - No Gazette notices (R11 not built).
 - Sanctions screening misses some typos, does not screen non-Latin names or people, and flags identical names.
 - Summaries are terse and can be thin.
-- News is often unavailable (GDELT rate limits).
+- News is limited. GDELT throttles heavily; the Guardian fallback searches headlines only, from one outlet, so it misses much. Its headlines are shown to you but never sent to a language model (the terms were not checked for that use), so the summary does not discuss them. News is never part of the risk level.
 - Tracing is thin: tool names from the streaming endpoint only, with no model, token or cost spans.
 - Mistral runs on a free tier; heavy use could make runs fail. There is no mid-run fallback.
 - Approval is opt-in and was not evaluated.

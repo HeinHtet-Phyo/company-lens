@@ -85,6 +85,10 @@ These were real defects. **The original test split ran with the first four, so i
 
 Why the evaluation missed the data bugs: the reference ("risk matches rules") uses the same client output and the same rules, so it measures consistency, not accuracy.
 
+## News (1 Dec 2026)
+- News failed on almost every live report: GDELT throttling (429) plus a timeout shorter than its response time. See ADR-007.
+- The query used the full legal name ("MONZO BANK LIMITED"), which news rarely prints. The legal suffix is now dropped.
+
 ## Data-source limitation
 GDELT rate-limited the snapshot builder (429s and timeouts); most `search_news` entries in the snapshot are failures. Reports then carry "search_news unavailable" under limitations. FCA data is absent for all runs (credentials not configured) and is excluded from all metrics.
 

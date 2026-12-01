@@ -135,3 +135,21 @@ Mistral has equal routing and risk results and is no worse on faithfulness. A co
 
 ### Consequences
 About 2-4 s slower per report. The Mistral key is on a free tier: under load it can rate limit, which would surface as a failed run (there is no mid-run fallback). Mistral's higher unsupported-number rate on the original test run (19% vs 9%) is now caught by the deterministic gate.
+
+---
+
+## ADR-007 — News: GDELT first, Guardian headlines as fallback
+
+**Date:** 2026-12-01. **Status:** Accepted.
+
+### Context
+Almost every live report lacked news: GDELT answered "limit requests to one every 5 seconds" (HTTP 429) even for well-spaced requests, and replies took 10-18 s against a 10 s timeout.
+
+### Decision
+Space GDELT requests (6 s), retry with backoff within a 40 s budget, 20 s per request, cache successes for 24 h per company. If it still fails and `GUARDIAN_API_KEY` is set, search Guardian headlines. Otherwise report news as unavailable.
+
+### Terms
+The Guardian's official terms pages could not be read by the tooling used here, so they were **not verified**; the project owner registered the key. As a precaution Guardian headlines are shown to the user with the source named and are never sent to a language model (only a count is). Check the terms before any commercial use or before changing that.
+
+### Consequences
+Full-text search returned passing mentions, so only headlines are searched: precise but low recall. The run time limit rose from 60 s to 90 s.

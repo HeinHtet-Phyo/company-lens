@@ -347,7 +347,7 @@ async def test_search_news_success(httpx_mock: HTTPXMock) -> None:
         json=GDELT_ARTICLES_FIXTURE,
     )
 
-    async with NewsClient() as client:
+    async with NewsClient(min_interval_s=0, attempts=1) as client:
         result = await client.search_news("ACME WIDGETS LTD", days=30, limit=5)
 
     assert result.ok is True
@@ -365,7 +365,7 @@ async def test_search_news_failure_non_200_ok_false(httpx_mock: HTTPXMock) -> No
         status_code=429,
     )
 
-    async with NewsClient() as client:
+    async with NewsClient(min_interval_s=0, attempts=1) as client:
         result = await client.search_news("ACME WIDGETS LTD", days=30, limit=5)
 
     # Agent must be able to carry on — no exception, just ok=False
@@ -377,7 +377,7 @@ async def test_search_news_failure_non_200_ok_false(httpx_mock: HTTPXMock) -> No
 async def test_search_news_network_error_ok_false(httpx_mock: HTTPXMock) -> None:
     httpx_mock.add_exception(httpx.ConnectTimeout("timeout"))
 
-    async with NewsClient() as client:
+    async with NewsClient(min_interval_s=0, attempts=1) as client:
         result = await client.search_news("ACME WIDGETS LTD", days=30, limit=5)
 
     assert result.ok is False

@@ -131,7 +131,7 @@ async def check_summary_against_evidence(
     if not sentences:
         return [], []
 
-    evidence_text = "\n\n".join(f"[{ev.id}] ({ev.tool}) {ev.excerpt}" for ev in evidence)
+    evidence_text = "\n\n".join(f"[{ev.id}] ({ev.tool}) {ev.for_model}" for ev in evidence)
 
     sentences_block = "\n".join(f"- {s}" for s in sentences)
 

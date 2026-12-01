@@ -36,6 +36,12 @@ class Evidence(BaseModel):
     source_url: str
     retrieved_at: datetime
     excerpt: str  # brief human-readable summary of the relevant data
+    model_excerpt: str | None = None  # what a model may see, if less than the excerpt
+
+    @property
+    def for_model(self) -> str:
+        """The text that may be sent to a language model."""
+        return self.model_excerpt if self.model_excerpt is not None else self.excerpt
 
 
 class Fact(BaseModel):
