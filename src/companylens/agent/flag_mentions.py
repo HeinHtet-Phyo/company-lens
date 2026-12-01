@@ -39,7 +39,7 @@ def mentions(summary: str, rule_id: str) -> bool:
     pattern = _MENTION.get(rule_id)
     if pattern is None:
         return False
-    for sentence in re.split(r"(?<=[.!?\]])\s+(?=[A-Z])", summary):
+    for sentence in re.split(r"(?<=[.!?\]])\s+(?=[A-Z0-9])", summary):
         text = _BOILERPLATE.sub(" ", sentence)
         if re.search(pattern, text, re.I) and not _NEGATED.search(text):
             return True
@@ -66,7 +66,7 @@ def _plain(flag: RedFlag) -> str:
     if flag.rule_id == "R6":
         return f"The company was incorporated on {value}, less than 12 months ago"
     if flag.rule_id == "R7":
-        return f"{value} director resignation(s) are recorded in the past 12 months"
+        return f"There are {value} director resignation(s) recorded in the past 12 months"
     if flag.rule_id == "R9":
         return "A corporate person with significant control is registered overseas"
     if flag.rule_id == "R10":

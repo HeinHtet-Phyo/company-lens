@@ -92,7 +92,7 @@ _CLAIM_CHECK_FALLBACK = "No claim in the generated summary could be verified"
 
 def split_sentences(text: str) -> list[str]:
     """Split a summary into sentences, keeping trailing citations with their sentence."""
-    parts = re.split(r"(?<=[.!?\]])\s+(?=[A-Z])", text.strip())
+    parts = re.split(r"(?<=[.!?\]])\s+(?=[A-Z0-9])", text.strip())
     out: list[str] = []
     for part in (p.strip() for p in parts if p.strip()):
         if out and _ABBREVIATION.search(out[-1]):

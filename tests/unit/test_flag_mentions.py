@@ -69,3 +69,11 @@ def test_nothing_added_without_flags() -> None:
     assert missing_flag_sentences("The company is active [e1].", [], [Evidence(
         id="e1", tool="get_company_profile", source_url="", retrieved_at=datetime.now(UTC),
         excerpt="{}")]) == ""  # fmt: skip
+
+
+def test_sentence_starting_with_a_digit_is_its_own_sentence() -> None:
+    from companylens.agent.sentence_check import split_sentences
+
+    text = "No insolvency cases are recorded [e4]. 3 director resignations are recorded [e6]."
+    assert mentions(text, "R7")
+    assert len(split_sentences(text)) == 2
