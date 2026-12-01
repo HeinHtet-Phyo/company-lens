@@ -25,7 +25,8 @@ Reported separately in `summary.md` ("Final upgrade") and never on the test spli
 - `kyc` set: `eval/build_kyc.py`, seed 1130; scoring: `eval/kyc_eval.py`. R11 is not evaluated.
 - The Companies House client was corrected after the final review (charge counts, director resignations, overseas PSCs). Those snapshot entries were re-recorded on 1 Dec 2026; the test metrics were computed on the earlier values (git history, commit e22cdcf and before) and must not be re-scored against the new snapshot.
 - "Risk matches rules" and flag recall compare the product with the same rules over the same data: consistency, not accuracy.
-- Final-code runs are `_v9` (`eval/headline.py`, `eval/flag_coverage.py`). Earlier `_v3` to `_v8` runs preceded fixes and are not reported.
+- R11 and R12 were added on 1 Dec 2026 and the oracle uses them. The snapshot's profile, charges, PSC and filing entries were re-recorded then, with individuals' names withheld. Officers, PSC and filings are now fetched by code if skipped, so flag recall is by construction.
+- Final-code runs are `_v10` (`eval/headline.py`, `eval/flag_coverage.py`). Earlier `_v3` to `_v9` runs preceded fixes and are not reported.
 
 ## FCA is excluded
 The FCA developer portal was down, so there is no FCA key. Every run reported "FCA credentials not configured", rule R8 never fired, and **FCA fields are excluded from all metrics** (the oracle passes `fca=None`). To add it later: put `FCA_API_EMAIL`/`FCA_API_KEY` in `.env`, run `python eval/refresh_fca.py` (re-records only the FCA snapshot entries for financial-SIC companies), then re-run the affected items as a new, clearly labelled experiment. The `/Firm/Search` endpoint in `clients/fca.py` has never been verified against the live API.

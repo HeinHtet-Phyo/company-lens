@@ -67,7 +67,7 @@ The agent uses an LLM to investigate the company and write the summary. We need 
 
 ### Decision
 
-The risk level is computed by `risk.py` from deterministic rules (R1–R10) applied to the tool results. The LLM never sets the risk level; it only explains it in the summary.
+The risk level is computed by `risk.py` from deterministic rules (R1–R12) applied to the tool results. The LLM never sets the risk level; it only explains it in the summary.
 
 ### Why
 
@@ -153,3 +153,15 @@ The Guardian's official terms pages could not be read by the tooling used here, 
 
 ### Consequences
 Full-text search returned passing mentions, so only headlines are searched: precise but low recall. The run time limit rose from 60 s to 90 s.
+
+---
+
+## ADR-008 — Richer report, two new rules, names on screen only
+
+**Date:** 2026-12-01. **Status:** Accepted. Supersedes parts of ADR-007.
+
+- Report sections are deterministic and cited; the model writes none of them.
+- Rules R11 (dormant, info) and R12 (2+ name changes in 3 years, warning) added. The number R11 was once reserved for a Gazette rule that was not built.
+- Officers, PSCs and filing history are fetched at the end if the model skipped them. The checklist needs them, but it means the model's tool choice now matters less, and flag recall is by construction.
+- Individual controllers are named on screen as the register publishes them (nature of control only). Their names, and lender names that do not look like organisations, are withheld from the model, MCP clients and the eval snapshot. This replaces the earlier claim that such names are never collected.
+- News: GDELT gets about 20 s; the Guardian is asked when GDELT fails or finds nothing; "no recent news" and "service unavailable" are separate states.

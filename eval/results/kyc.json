@@ -278,7 +278,7 @@
  "caveat": "listed_number and listed_name are plumbing checks: they are correct by construction (same number extractor; variants only change what normalisation removes). listed_typo is the informative positive group. Traps replace the distinctive word, so they are easy negatives.",
  "r11": "not evaluated: Gazette tool not built (terms of use)",
  "end_to_end": {
-  "run": "kyc_agent_mistral_v9",
+  "run": "kyc_agent_mistral_v10",
   "n": 16,
   "positives": 6,
   "flagged": 6,

@@ -65,29 +65,29 @@
   "sentences_removed_total": 10,
   "fallback_reports": 0
  },
- "dev_agent_qwen_v9": {
+ "dev_agent_qwen_v10": {
   "reports": 17,
   "judge_v1_reports_with_unsupported": [
-   0.058823529411764705,
-   0.0,
-   0.17647058823529413
-  ],
-  "judge_v1_sentence_rate": 0.01098901098901099,
-  "judge_v1_n": 17,
-  "judge_v2_reports_with_unsupported": [
    0.11764705882352941,
    0.0,
    0.29411764705882354
   ],
-  "judge_v2_sentence_rate": 0.03296703296703297,
+  "judge_v1_sentence_rate": 0.023809523809523808,
+  "judge_v1_n": 17,
+  "judge_v2_reports_with_unsupported": [
+   0.23529411764705882,
+   0.058823529411764705,
+   0.4117647058823529
+  ],
+  "judge_v2_sentence_rate": 0.047619047619047616,
   "judge_v2_n": 17,
   "number_mismatch_rate": 0.0,
-  "sentences_per_report": 5.352941176470588,
+  "sentences_per_report": 4.9411764705882355,
   "opinion_sentence_rate": 0.0,
   "sentences_removed_total": 2,
   "fallback_reports": 0
  },
- "fresh_agent_qwen_v9": {
+ "fresh_agent_qwen_v10": {
   "reports": 5,
   "judge_v1_reports_with_unsupported": [
    0.0,
@@ -104,12 +104,78 @@
   "judge_v2_sentence_rate": 0.0,
   "judge_v2_n": 5,
   "number_mismatch_rate": 0.0,
-  "sentences_per_report": 5.2,
+  "sentences_per_report": 3.8,
+  "opinion_sentence_rate": 0.0,
+  "sentences_removed_total": 4,
+  "fallback_reports": 0
+ },
+ "kyc_agent_qwen_v10": {
+  "reports": 16,
+  "judge_v1_reports_with_unsupported": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "judge_v1_sentence_rate": 0.0,
+  "judge_v1_n": 16,
+  "judge_v2_reports_with_unsupported": [
+   0.125,
+   0.0,
+   0.3125
+  ],
+  "judge_v2_sentence_rate": 0.02531645569620253,
+  "judge_v2_n": 16,
+  "number_mismatch_rate": 0.0,
+  "sentences_per_report": 4.9375,
+  "opinion_sentence_rate": 0.0,
+  "sentences_removed_total": 9,
+  "fallback_reports": 0
+ },
+ "dev_agent_mistral_v10": {
+  "reports": 17,
+  "judge_v1_reports_with_unsupported": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "judge_v1_sentence_rate": 0.0,
+  "judge_v1_n": 17,
+  "judge_v2_reports_with_unsupported": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "judge_v2_sentence_rate": 0.0,
+  "judge_v2_n": 17,
+  "number_mismatch_rate": 0.0,
+  "sentences_per_report": 5.0,
+  "opinion_sentence_rate": 0.0,
+  "sentences_removed_total": 2,
+  "fallback_reports": 0
+ },
+ "fresh_agent_mistral_v10": {
+  "reports": 5,
+  "judge_v1_reports_with_unsupported": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "judge_v1_sentence_rate": 0.0,
+  "judge_v1_n": 5,
+  "judge_v2_reports_with_unsupported": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "judge_v2_sentence_rate": 0.0,
+  "judge_v2_n": 5,
+  "number_mismatch_rate": 0.0,
+  "sentences_per_report": 4.6,
   "opinion_sentence_rate": 0.0,
   "sentences_removed_total": 0,
   "fallback_reports": 0
  },
- "kyc_agent_qwen_v9": {
+ "kyc_agent_mistral_v10": {
   "reports": 16,
   "judge_v1_reports_with_unsupported": [
    0.0,
@@ -119,82 +185,16 @@
   "judge_v1_sentence_rate": 0.0,
   "judge_v1_n": 16,
   "judge_v2_reports_with_unsupported": [
-   0.0625,
-   0.0,
-   0.1875
-  ],
-  "judge_v2_sentence_rate": 0.011235955056179775,
-  "judge_v2_n": 16,
-  "number_mismatch_rate": 0.0,
-  "sentences_per_report": 5.5625,
-  "opinion_sentence_rate": 0.0,
-  "sentences_removed_total": 2,
-  "fallback_reports": 0
- },
- "dev_agent_mistral_v9": {
-  "reports": 17,
-  "judge_v1_reports_with_unsupported": [
-   0.058823529411764705,
-   0.0,
-   0.17647058823529413
-  ],
-  "judge_v1_sentence_rate": 0.011627906976744186,
-  "judge_v1_n": 17,
-  "judge_v2_reports_with_unsupported": [
-   0.11764705882352941,
-   0.0,
-   0.29411764705882354
-  ],
-  "judge_v2_sentence_rate": 0.023255813953488372,
-  "judge_v2_n": 17,
-  "number_mismatch_rate": 0.0,
-  "sentences_per_report": 5.0588235294117645,
-  "opinion_sentence_rate": 0.0,
-  "sentences_removed_total": 6,
-  "fallback_reports": 0
- },
- "fresh_agent_mistral_v9": {
-  "reports": 5,
-  "judge_v1_reports_with_unsupported": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "judge_v1_sentence_rate": 0.0,
-  "judge_v1_n": 5,
-  "judge_v2_reports_with_unsupported": [
    0.0,
    0.0,
    0.0
   ],
   "judge_v2_sentence_rate": 0.0,
-  "judge_v2_n": 5,
+  "judge_v2_n": 16,
   "number_mismatch_rate": 0.0,
   "sentences_per_report": 5.0,
   "opinion_sentence_rate": 0.0,
-  "sentences_removed_total": 1,
-  "fallback_reports": 0
- },
- "kyc_agent_mistral_v9": {
-  "reports": 16,
-  "judge_v1_reports_with_unsupported": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "judge_v1_sentence_rate": 0.0,
-  "judge_v1_n": 16,
-  "judge_v2_reports_with_unsupported": [
-   0.0,
-   0.0,
-   0.0
-  ],
-  "judge_v2_sentence_rate": 0.0,
-  "judge_v2_n": 16,
-  "number_mismatch_rate": 0.0,
-  "sentences_per_report": 5.125,
-  "opinion_sentence_rate": 0.0,
-  "sentences_removed_total": 6,
+  "sentences_removed_total": 4,
   "fallback_reports": 0
  }
 }

@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 NAME = "companylens-mem"
-QUERIES = ["Monzo Bank", "00445790", "Greggs plc"]
+QUERIES = ["Monzo Bank Limited", "00445790", "01600117", "03782379"]
 
 
 def sh(*a: str) -> str:
@@ -52,16 +52,23 @@ def main() -> None:
     cold_start = time.time() - t0
     idle = mem_mib()
     peak = idle
+    reports = 0
     for q in QUERIES:
         url = "http://localhost:8001/report/stream?q=" + urllib.parse.quote(q)
-        with urllib.request.urlopen(url, timeout=120) as r:
-            while r.read(1024):
+        body = b""
+        with urllib.request.urlopen(url, timeout=180) as r:
+            while chunk := r.read(1024):
+                body += chunk
                 peak = max(peak, mem_mib())
+        reports += b'"type": "report"' in body
     inspect = json.loads(sh("docker", "inspect", NAME))[0]
     oom = inspect["State"]["OOMKilled"]
     size = int(sh("docker", "image", "inspect", "companylens:latest", "--format", "{{.Size}}"))
+    cgroup = sh("docker", "exec", NAME, "cat", "/sys/fs/cgroup/memory.peak")
     sh("docker", "rm", "-f", NAME)
     out = {
+        "full_reports_completed": reports,
+        "peak_cgroup_mib": round(int(cgroup) / 2**20, 1) if cgroup.isdigit() else None,
         "idle_mib": round(idle, 1),
         "peak_mib": round(peak, 1),
         "oom_killed": oom,

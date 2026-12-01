@@ -1,13 +1,39 @@
 # Data and privacy
 
-**Sources:** Companies House public API, FCA Register API (disabled: no credentials; see below), GDELT DOC API (news; data from the GDELT Project, https://www.gdeltproject.org/), the Guardian Open Platform (news fallback, theguardian.com; developer key, non-commercial use), the UK Sanctions List (FCDO, Open Government Licence v3.0; entity records only, individuals are never loaded).
+## Sources
+- Companies House public API.
+- UK Sanctions List (FCDO, Open Government Licence v3.0). Entity records only; individuals are never loaded.
+- GDELT DOC API (news). Data from the [GDELT Project](https://www.gdeltproject.org/).
+- Guardian Open Platform (news fallback; developer key, non-commercial use).
+- SIC 2007 descriptions: Companies House condensed list from GOV.UK (Open Government Licence v3.0), bundled in `src/companylens/data/`.
+- FCA Register API: disabled (no credentials).
 
-**What the tools return.** Company-level facts only. Officer data is reduced to counts (active directors, secretaries, resignations in 12 months). PSC data is reduced to counts, kinds and the names of *corporate* PSCs. Officers' and individual PSCs' names, dates of birth, nationality and residential or service addresses are never collected from Companies House, so they cannot appear in a report from that source. News headlines are passed through unfiltered and can name people. Company names, including corporate PSC names, can contain a person's name.
+## What appears about people
+| Data | On screen | Sent to the model, MCP clients or the eval snapshot |
+|---|---|---|
+| Officers | Counts only | Counts only |
+| Individual persons with significant control | Name as published and nature of control | Name withheld |
+| Charge holders that do not look like organisations | Name only | Withheld |
+| Dates of birth, addresses, nationality | Never | Never |
 
-**Logs and traces.** `observability.redact` is applied to Langfuse trace inputs and outputs and to the app's log messages. It is a pattern filter (two capitalised words, emails, phone-like digit runs), not a reliable name detector; the main protection is that officer and individual PSC names are never collected. Tracebacks are not filtered. Access logs are off, so query strings are not logged by the server. Traces hold the query length, config and tool names.
+- The register's "persons entitled" field can include a postal address; everything after the name is cut off.
+- Filing descriptions are built from the filing type and dates only, because Companies House puts officers' names in the description values.
+- "Looks like an organisation" is a keyword rule. A company it does not recognise is withheld from the model (safe side); a person whose name contains such a word would not be.
+- News headlines (GDELT) and company names can contain people's names.
+- A screen, a saved PDF and the API response (`POST /report`) include individual controllers' names, as the public register does.
 
-**Eval data.** `eval/snapshots/snapshot.json` holds frozen tool outputs. Officer and individual PSC data is aggregate only. It can contain news headlines that name people and company names that include a person's name. Refusal test prompts contain fictional person names only.
+## Logs and traces
+`observability.redact` is applied to Langfuse trace payloads and the app's log messages. It is a pattern filter (two capitalised words, emails, phone-like digit runs), not a reliable name detector. Individuals' names are not written to logs or traces by the app. Tracebacks are not filtered. Access logs are off. Traces hold the query length, config and tool names.
 
-**Keys.** Only in `.env` (git-ignored). Nothing prints key values.
+## Guardian content
+Based on a copy of the Open Platform terms that **may be out of date: verify on [open-platform.theguardian.com](https://open-platform.theguardian.com/)**. These terms have not been read from the official site by the tooling used here.
+- Each headline is shown unedited and links to the original article on theguardian.com.
+- "Powered by The Guardian" is shown next to the results.
+- Results are cached in memory for at most 24 hours and not stored on disk.
+- Guardian headlines are never sent to a language model or MCP client; they get a count only. They play no part in the summary or the risk level.
 
-**Not covered:** the FCA Register check is implemented but could not be verified against the live FCA API (no credentials during the build), so in every evaluation run it reported "credentials not configured" and rule R8 never fired.
+## Evaluation data
+`eval/snapshots/snapshot.json` holds frozen tool outputs. Individuals' names are withheld before writing. It can contain GDELT headlines that name people and company names that include a person's name. Earlier committed versions contain a few street-address lines of registered offices. Refusal test prompts use fictional names.
+
+## Keys
+Only in `.env` (git-ignored) and the host's environment settings. Nothing prints key values.
