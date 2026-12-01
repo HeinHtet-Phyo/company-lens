@@ -2,9 +2,12 @@
 
 GDELT asks for at most one request every 5 seconds and throttles heavily, so requests are
 spaced, retried with backoff inside a time budget, and successful results are cached for
-24 hours. The Guardian fallback is used only when ``GUARDIAN_API_KEY`` is set. Its headlines
-are shown to the user but never sent to a language model (see :func:`excerpt_for_model`),
-because its terms have not been checked for that use.
+24 hours. The Guardian is asked when GDELT fails or finds nothing, if ``GUARDIAN_API_KEY`` is set.
+Its headlines are shown unedited with attribution and are never sent to a language model
+(see :mod:`companylens.privacy`).
+
+A successful result means some source answered; ``articles`` may be empty ("no recent news
+found"). ``failed`` names any source that did not answer. ok=False means none answered.
 """
 
 from __future__ import annotations
@@ -40,16 +43,20 @@ def search_name(company_name: str) -> str:
     return _SUFFIX.sub("", company_name.replace('"', " ")).strip() or company_name.strip()
 
 
-def excerpt_for_model(data: dict[str, Any] | None) -> dict[str, Any] | None:
-    """Replace restricted article content with a count, or return None if nothing is restricted."""
-    if not data or not data.get("llm_restricted"):
-        return None
-    return {
-        "source": data.get("source"),
-        "article_count": len(data.get("articles", [])),
-        "scope": data.get("scope"),
-        "note": "Headlines are shown to the user only and are not part of this evidence.",
-    }
+_TAGS = re.compile(r"<[^>]+>")
+_PREFERRED_SECTIONS = ("business", "money", "technology")
+GUARDIAN_DAYS = 365
+_GUARDIAN_PAGE = 30
+
+
+def mentions_company(name: str, text: str) -> bool:
+    """True if *name* appears as whole words. Single-word names must be capitalised."""
+    text = _TAGS.sub(" ", text or "")
+    if " " in name:
+        return re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.I) is not None
+    # "Next" the retailer, not "next" the word.
+    forms = "|".join(re.escape(f) for f in {name.upper(), name.capitalize(), name.title()})
+    return re.search(rf"(?<!\w)(?:{forms})(?!\w)", text) is not None
 
 
 class NewsClient:
@@ -59,9 +66,9 @@ class NewsClient:
         self,
         guardian_api_key: str = "",
         min_interval_s: float = MIN_INTERVAL_S,
-        attempts: int = 3,
+        attempts: int = 2,
         timeout_s: float = 20.0,
-        budget_s: float = 40.0,
+        budget_s: float = 20.0,
     ) -> None:
         self._guardian_key = guardian_api_key
         self._interval = min_interval_s
@@ -100,18 +107,32 @@ class NewsClient:
             data, url = cached
             return self._result(args, url, data=data)
 
-        gdelt_error = guardian_error = ""
-        data, url, gdelt_error = await self._gdelt(name, days, limit)
+        failed: dict[str, str] = {}
+        checked: list[str] = []
+        data, url, error = await self._gdelt(name, days, limit)
         if data is None:
+            failed["GDELT"] = error
+        else:
+            checked.append("GDELT")
+        if not (data and data["articles"]):
             if self._guardian_key:
-                data, url, guardian_error = await self._guardian(name, days, limit)
+                guardian, g_url, g_error = await self._guardian(name, limit)
+                if guardian is None:
+                    failed["The Guardian"] = g_error
+                else:
+                    checked.append("The Guardian")
+                    if guardian["articles"] or data is None:
+                        data, url = guardian, g_url
             else:
-                guardian_error = "not configured"
-        if data is None:
-            return self._result(
-                args, url, error=f"GDELT: {gdelt_error}; Guardian: {guardian_error}"
-            )
-        await self._cache.set(key, (data, url))
+                failed["The Guardian"] = "not configured"
+
+        if not checked or data is None:
+            return self._result(args, url, error="; ".join(f"{k}: {v}" for k, v in failed.items()))
+        # A source that was simply not set up is not an outage.
+        down = {k: v for k, v in failed.items() if v != "not configured"}
+        data = {**data, "checked": checked, "failed": down}
+        if data["articles"] or not down:
+            await self._cache.set(key, (data, url))
         return self._result(args, url, data=data)
 
     @staticmethod
@@ -176,17 +197,18 @@ class NewsClient:
             error = f"{error} (gave up after {self._budget:.0f} s)"
         return None, url, error
 
-    async def _guardian(
-        self, name: str, days: int, limit: int
-    ) -> tuple[dict[str, Any] | None, str, str]:
-        """(data, source url, error) from the Guardian. Errors never include the request URL."""
+    async def _guardian(self, name: str, limit: int) -> tuple[dict[str, Any] | None, str, str]:
+        """(data, source url, error) from the Guardian: last 12 months, name in the
+        headline or standfirst, business, money and technology first, then by relevance.
+        Errors never include the request URL, which carries the key.
+        """
         params = {
             "q": f'"{name}"',
-            "from-date": (_now() - timedelta(days=days)).date().isoformat(),
-            "order-by": "newest",
-            # Headlines only: full-text search returns columns that merely mention a company.
-            "query-fields": "headline",
-            "page-size": str(limit),
+            "query-fields": "headline,standfirst,trailText",
+            "show-fields": "standfirst,trailText",
+            "from-date": (_now() - timedelta(days=GUARDIAN_DAYS)).date().isoformat(),
+            "order-by": "relevance",
+            "page-size": str(_GUARDIAN_PAGE),
         }
         url = f"https://www.theguardian.com/search?{urlencode({'q': name})}"  # no key in it
         try:
@@ -198,6 +220,20 @@ class NewsClient:
             results = resp.json()["response"]["results"]
         except (httpx.RequestError, json.JSONDecodeError, KeyError) as exc:
             return None, url, type(exc).__name__
+        matching = [
+            r
+            for r in results
+            if any(
+                mentions_company(name, text)
+                for text in (
+                    r.get("webTitle", ""),
+                    (r.get("fields") or {}).get("standfirst", ""),
+                    (r.get("fields") or {}).get("trailText", ""),
+                )
+            )
+        ]
+        # Stable sort: relevance order is kept inside each group.
+        matching.sort(key=lambda r: r.get("sectionId") not in _PREFERRED_SECTIONS)
         articles = [
             {
                 "url": r.get("webUrl"),
@@ -205,11 +241,11 @@ class NewsClient:
                 "seendate": r.get("webPublicationDate"),
                 "domain": "theguardian.com",
             }
-            for r in results
+            for r in matching[:limit]
         ]
         data = {
             "source": "The Guardian",
-            "scope": "headlines only",
+            "scope": "headline or standfirst, last 12 months",
             "articles": articles,
             "llm_restricted": True,
         }

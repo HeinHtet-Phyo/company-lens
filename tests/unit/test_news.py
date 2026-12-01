@@ -59,7 +59,7 @@ async def test_success_is_cached_per_company() -> None:
 async def test_failures_are_not_cached_and_stay_unavailable_without_a_key() -> None:
     client, seen = _client(lambda r: httpx.Response(429, text=THROTTLED), attempts=3)
     res = await client.search_news("Example Widgets Ltd")
-    assert not res.ok and res.error == "GDELT: HTTP 429; Guardian: not configured"
+    assert not res.ok and res.error == "GDELT: HTTP 429; The Guardian: not configured"
     assert len(seen) == 3
     await client.search_news("Example Widgets Ltd")
     assert len(seen) == 6
@@ -83,15 +83,15 @@ async def test_guardian_fallback_and_key_never_leaves_in_the_result() -> None:
     res = await client.search_news("Example Widgets Ltd")
     assert res.ok and res.data and res.data["source"] == "The Guardian"
     assert "SECRET-KEY-VALUE" not in res.model_dump_json()
-    assert res.data["scope"] == "headlines only"
+    assert res.data["scope"] == "headline or standfirst, last 12 months"
 
 
 async def test_guardian_headlines_are_shown_but_not_sent_to_a_model() -> None:
     client, _ = _client(_fallback, key="k", attempts=1)
     res = await client.search_news("Example Widgets Ltd")
     evidence = _build_evidence([("search_news", res)])[0]
-    assert "annual results" in evidence.excerpt
-    assert "annual results" not in evidence.for_model and "annual results" not in _wrap(res)
+    assert res.data and "annual results" in res.data["articles"][0]["title"]  # shown unedited
+    assert "annual results" not in evidence.excerpt + evidence.for_model + _wrap(res)
     assert '"article_count": 1' in evidence.for_model
 
 
@@ -103,5 +103,84 @@ async def test_guardian_error_message_has_no_url_or_key() -> None:
 
     client, _ = _client(down, key="SECRET-KEY-VALUE", attempts=1)
     res = await client.search_news("Example Widgets Ltd")
-    assert res.error == "GDELT: HTTP 429; Guardian: ConnectError"
+    assert res.error == "GDELT: HTTP 429; The Guardian: ConnectError"
     assert res.retrieved_at <= datetime.now(UTC)
+
+
+async def test_empty_gdelt_asks_the_guardian_too() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "guardianapis" in request.url.host:
+            return httpx.Response(200, json=GUARDIAN)
+        return httpx.Response(200, json={"articles": []})
+
+    client, seen = _client(handler, key="k")
+    res = await client.search_news("Example Widgets Ltd")
+    assert res.ok and res.data and res.data["source"] == "The Guardian"
+    assert res.data["checked"] == ["GDELT", "The Guardian"] and len(seen) == 2
+    assert "query-fields=headline%2Cstandfirst%2CtrailText" in seen[1]
+    assert "order-by=relevance" in seen[1]
+
+
+async def test_both_empty_means_no_news_and_one_down_is_named() -> None:
+    empty = {"response": {"results": []}}
+
+    def both_empty(request: httpx.Request) -> httpx.Response:
+        if "guardianapis" in request.url.host:
+            return httpx.Response(200, json=empty)
+        return httpx.Response(200, json={"articles": []})
+
+    client, _ = _client(both_empty, key="k")
+    res = await client.search_news("Example Widgets Ltd")
+    assert res.ok and res.data and res.data["articles"] == [] and res.data["failed"] == {}
+
+    def gdelt_down(request: httpx.Request) -> httpx.Response:
+        if "guardianapis" in request.url.host:
+            return httpx.Response(200, json=empty)
+        return httpx.Response(429)
+
+    client, seen = _client(gdelt_down, key="k", attempts=1)
+    res = await client.search_news("Example Widgets Ltd")
+    assert res.ok and res.data and res.data["failed"] == {"GDELT": "HTTP 429"}
+    await client.search_news("Example Widgets Ltd")  # partial emptiness is not cached
+    assert len(seen) == 4
+
+
+def test_guardian_results_must_name_the_company_and_prefer_business() -> None:
+    from companylens.clients.news import mentions_company
+
+    assert mentions_company("Virgin Atlantic", "Why virgin atlantic is hiring")
+    assert mentions_company("Greggs", "<p>Profits at Greggs rise</p>")
+    assert mentions_company("NEXT", "Next raises its forecast")
+    assert not mentions_company("NEXT", "What happens next for rail")
+    assert not mentions_company("Greggs", "The Gregg family")
+
+
+async def test_guardian_filters_and_orders_results() -> None:
+    def item(title: str, section: str, stand: str = "") -> dict[str, object]:
+        return {"webTitle": title, "webUrl": f"https://t/{title}", "sectionId": section,
+                "webPublicationDate": "2026-11-01", "fields": {"standfirst": stand}}  # fmt: skip
+
+    found = {
+        "response": {
+            "results": [
+                item("Greggs at the festival", "culture"),
+                item("Unrelated bakery story", "business"),
+                item("Sales update", "business", "Greggs reports rising sales"),
+                item("Greggs and the economy", "money"),
+            ]
+        }
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "guardianapis" in request.url.host:
+            return httpx.Response(200, json=found)
+        return httpx.Response(200, json={"articles": []})
+
+    client, _ = _client(handler, key="k")
+    res = await client.search_news("GREGGS PLC")
+    assert res.data is not None
+    assert [a["title"] for a in res.data["articles"]] == [
+        "Sales update",
+        "Greggs and the economy",
+        "Greggs at the festival",
+    ]
