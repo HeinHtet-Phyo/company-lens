@@ -71,6 +71,10 @@ Read this and CLAUDE.md first after any compaction. Never print key values.
 - [x] dev/fresh/kyc `_v11`; memory 161 MiB; new GIF and screenshots from the live site
 - [x] Independent review and fixes (news matching, lender names, privacy, lookup pinning, checklist wording, PDF, traces); `_v12`; memory 165 MiB
 
+## README polish (2026-12-01)
+- [x] Badges, gallery, key decisions, contents, collapsible detail, tech stack, footer, MIT licence, social preview image
+- Open: upload docs/social_preview.png in GitHub settings.
+
 ## Rules that still apply
 - Test and fresh run files are write-once. Never re-run the test split.
 - Decisions: `docs/decisions.md`. Results: `eval/results/`.
