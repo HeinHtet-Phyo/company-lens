@@ -538,12 +538,18 @@ def _unknown(key: str, label: str, term: str | None = None) -> FactRow:
     return FactRow(key=key, label=label, value=_NOT_CHECKED, status="unknown", term=term)
 
 
+_LENDER_ROLE = re.compile(r"\s+(?:as\s|for itself\b|not in its individual\b).*$", re.I)
+
+
 def _lenders(charges: dict[str, Any]) -> list[str]:
     """Organisation lenders by name; individuals are never named here."""
     names = [
         n for c in charges.get("outstanding_detail") or [] for n in c.get("persons_entitled") or []
     ]
-    orgs = [n for n in dict.fromkeys(names) if n and is_organisation(n)]
+    # "Bank X as Security Trustee" and "Bank X" are one lender in a short sentence; the full
+    # entries stay in the charge holders list.
+    short = (_LENDER_ROLE.sub("", n) for n in names if n and is_organisation(n))
+    orgs = list(dict.fromkeys(short))
     people = len({n for n in names if n and not is_organisation(n)})
     if people:
         orgs.append(_plural(people, "individual lender"))

@@ -512,3 +512,15 @@ def test_backup_failure_is_not_a_limitation() -> None:
     )  # fmt: skip
     text = news_limitations(partial)[0]
     assert "the Guardian could not be used" in text and "Timeout" not in text
+
+
+def test_same_lender_in_two_roles_is_named_once() -> None:
+    from companylens.agent.details import _lenders
+
+    charges = {
+        "outstanding_detail": [
+            {"persons_entitled": ["Example Bank PLC"]},
+            {"persons_entitled": ["Example Bank PLC as Security Trustee"]},
+        ]
+    }
+    assert _lenders(charges) == ["Example Bank PLC"]

@@ -324,6 +324,10 @@ let EVIDS = new Set();
 const evNum = id => String(id).replace(/^e/, "");
 const marks = ids => arr(ids).filter(i => EVIDS.has(i)).map(i =>
   `<sup><a href="#ev-${esc(i)}" class="evl" aria-label="Evidence ${esc(evNum(i))}">[${esc(evNum(i))}]</a></sup>`).join("");
+// Display only: the checked sentence is unchanged apart from date style and quote marks.
+const readable = text => String(text || "")
+  .replace(/["“”]([^"“”\[\]]{1,40})["“”]/g, "$1")
+  .replace(/\b(\d{4}-\d{2}-\d{2})\b/g, (m, iso) => day(iso));
 const cite = text => esc(text).replace(/\[(e\d+)\]/g, (m, id) => EVIDS.has(id)
   ? `<sup><a href="#ev-${id}" class="evl" aria-label="Evidence ${evNum(id)}">[${evNum(id)}]</a></sup>` : "");
 
@@ -479,7 +483,7 @@ function render(r) {
   GLOSS = (d && d.glossary && typeof d.glossary === "object") ? d.glossary : {};
   $("out").innerHTML =
       glanceCard(p, d)
-    + card("Summary", p.summary ? `<p>${cite(p.summary)}</p>` : "", "summary")
+    + card("Summary", p.summary ? `<p>${cite(readable(p.summary))}</p>` : "", "summary")
     + flagsCard(p, d)
     + factsCard(p, d)
     + (d ? newsCard(d.news) : "")
