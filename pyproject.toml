@@ -35,7 +35,7 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-companylens = ["api/static/*", "agent/prompts/*/*.txt"]
+companylens = ["api/static/*", "agent/prompts/*/*.txt", "data/*.csv"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -254,7 +254,7 @@ async def test_get_insolvency_non_200_returns_error(httpx_mock: HTTPXMock) -> No
 @pytest.mark.asyncio
 async def test_get_charges_outstanding(httpx_mock: HTTPXMock) -> None:
     httpx_mock.add_response(
-        url=f"{_CH_BASE}/company/12345678/charges",
+        url=f"{_CH_BASE}/company/12345678/charges?items_per_page=100&start_index=0",
         json=GET_CHARGES_FIXTURE,
     )
 
@@ -434,6 +434,9 @@ async def test_charges_use_register_counts_and_part_satisfied_is_outstanding(
             "part_satisfied_count": 1,
             "items": [{"status": "part-satisfied"}],
         }
+    )
+    httpx_mock.add_response(
+        json={"total_count": 245, "satisfied_count": 185, "part_satisfied_count": 1, "items": []}
     )
     data = (await _client_result("get_charges")).data
     assert (data["total"], data["outstanding"], data["satisfied"]) == (245, 60, 185)

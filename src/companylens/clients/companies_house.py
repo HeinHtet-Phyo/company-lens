@@ -9,6 +9,7 @@ from typing import Any
 
 import httpx
 
+from companylens.clients.filings import describe
 from companylens.clients.ratelimit import RateLimiter
 from companylens.config import get_settings
 from companylens.models import ToolResult
@@ -56,6 +57,31 @@ _UK = re.compile(
 )
 
 
+MAX_CHARGE_DETAIL = 20
+
+
+# The register's lender field often carries an address, which may be a person's home.
+_ADDRESS_STARTS = re.compile(
+    r",|\(|;|\s(?=\d+[A-Za-z]?[ ,-])|\s(?:of|at)\s(?=\d)|\swhose\b|\swith its\b|\sc/o\b",
+    re.I,
+)
+
+
+def _name_only(entry: str) -> str:
+    """The name at the start of a "persons entitled" entry, without any address."""
+    return _ADDRESS_STARTS.split(entry.strip())[0].strip()
+
+
+def _psc_kind(kind: str) -> str:
+    if kind.startswith("individual"):
+        return "individual"
+    if kind.startswith("corporate"):
+        return "corporate"
+    if kind.startswith("legal-person"):
+        return "legal person"
+    return "protected"
+
+
 def _is_uk(country: str) -> bool:
     """True if a PSC's country of registration is in the United Kingdom."""
     return bool(_UK.search(country.replace("New South Wales", "")))
@@ -87,7 +113,11 @@ class CompaniesHouseClient:
     # ------------------------------------------------------------------
 
     async def _all_items(
-        self, url: str, page_size: int = 100, max_items: int = 1000
+        self,
+        url: str,
+        page_size: int = 100,
+        max_items: int = 1000,
+        total_key: str = "total_results",
     ) -> tuple[httpx.Response, list[dict[str, Any]]]:
         """GET every page of a list endpoint. Returns the last response and all items."""
         items: list[dict[str, Any]] = []
@@ -103,7 +133,7 @@ class CompaniesHouseClient:
             body = resp.json()
             page = body.get("items", [])
             items += page
-            total = body.get("total_results", len(items))
+            total = body.get(total_key, len(items))
             if not page or len(items) >= min(total, max_items):
                 return resp, items
 
@@ -206,6 +236,13 @@ class CompaniesHouseClient:
             "has_charges": raw.get("has_charges", False),
             "registered_office_locality": reg_office.get("locality")
             or reg_office.get("address_line_2"),
+            "last_accounts_made_up_to": (accounts_raw.get("last_accounts") or {}).get("made_up_to"),
+            "last_accounts_type": (accounts_raw.get("last_accounts") or {}).get("type"),
+            "confirmation_next_due": cs_raw.get("next_due"),
+            "previous_company_names": [
+                {k: n.get(k) for k in ("name", "effective_from", "ceased_on")}
+                for n in raw.get("previous_company_names", [])
+            ],
         }
 
         return ToolResult(
@@ -319,6 +356,11 @@ class CompaniesHouseClient:
                     "type": item.get("type"),
                     "description": item.get("description"),
                     "category": item.get("category"),
+                    "text": describe(
+                        item.get("type") or "",
+                        item.get("description") or "",
+                        item.get("description_values"),
+                    ),
                 }
             )
 
@@ -332,7 +374,11 @@ class CompaniesHouseClient:
         )
 
     async def get_psc(self, company_number: str) -> ToolResult:
-        """Get persons with significant control. Returns counts and corporate entity names only."""
+        """Persons with significant control: counts, and current controllers by name and nature.
+
+        No date of birth, address or nationality is read. Individuals' names are for the screen
+        only (see :mod:`companylens.privacy`).
+        """
         url = f"/company/{company_number}/persons-with-significant-control"
         source_url = f"{_CH_PROFILE_BASE}/{company_number}/persons-with-significant-control"
         try:
@@ -390,6 +436,15 @@ class CompaniesHouseClient:
                 "corporate_pscs": corporate_pscs,
                 "ceased_count": ceased_count,
                 "items": overseas,
+                "controllers": [
+                    {
+                        "name": i.get("name"),
+                        "kind": _psc_kind(i.get("kind", "")),
+                        "natures": i.get("natures_of_control", []),
+                    }
+                    for i in items
+                    if not i.get("ceased_on") and not i.get("ceased")
+                ],
             },
             source_url=source_url,
             retrieved_at=_now(),
@@ -400,7 +455,7 @@ class CompaniesHouseClient:
         url = f"/company/{company_number}/charges"
         source_url = f"{_CH_PROFILE_BASE}/{company_number}/charges"
         try:
-            resp = await _request(self._client, "GET", url)
+            resp, all_charges = await self._all_items(url, total_key="total_count")
         except httpx.RequestError as exc:
             return ToolResult(
                 tool="get_charges",
@@ -422,7 +477,7 @@ class CompaniesHouseClient:
             )
 
         raw = resp.json()
-        items = raw.get("items", [])
+        items = all_charges
 
         # The register's counts cover every charge; the item list is only the first page.
         # Part-satisfied charges are still outstanding.
@@ -452,6 +507,20 @@ class CompaniesHouseClient:
                 "satisfied": satisfied,
                 "part_satisfied": part,
                 "latest_created_on": latest_created_on,
+                "outstanding_detail": sorted(
+                    (
+                        {
+                            "created_on": i.get("created_on"),
+                            "persons_entitled": [
+                                _name_only(p.get("name", "")) for p in i.get("persons_entitled", [])
+                            ],
+                        }
+                        for i in items
+                        if i.get("status") not in ("satisfied", "fully-satisfied")
+                    ),
+                    key=lambda d: d["created_on"] or "",
+                    reverse=True,
+                )[:MAX_CHARGE_DETAIL],
             },
             source_url=source_url,
             retrieved_at=_now(),

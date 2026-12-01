@@ -26,6 +26,7 @@ from companylens.clients.news import NewsClient
 from companylens.clients.sanctions import SanctionsClient
 from companylens.config import get_settings
 from companylens.models import ToolResult
+from companylens.privacy import model_safe
 
 print("CompanyLens MCP server starting...", file=sys.stderr)
 
@@ -41,8 +42,9 @@ _sanctions = SanctionsClient()
 
 
 def _dump(result: ToolResult) -> dict[str, Any]:
-    """Serialise a ToolResult to a JSON-safe dict."""
-    return result.model_dump(mode="json")
+    """Serialise a ToolResult, without individuals' names or restricted content."""
+    safe = result.model_copy(update={"data": model_safe(result.tool, result.data)})
+    return safe.model_dump(mode="json")
 
 
 # ---------------------------------------------------------------------------
