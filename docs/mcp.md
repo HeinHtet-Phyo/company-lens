@@ -22,7 +22,7 @@ The server registers **10 tools**:
 | `get_insolvency` | Companies House | Insolvency case history |
 | `check_fca_register` | FCA Register | Whether the company is FCA-authorised; returns FRN and match confidence |
 | `check_sanctions` | UK Sanctions List (FCDO) | Possible name or number match for human review, with score and list date |
-| `search_news` | GDELT DOC 2.0 | Recent news articles mentioning the company (adverse media detection) |
+| `search_news` | Guardian Open Platform, then GDELT | Recent news; Guardian results give MCP clients a count only |
 
 ---
 
@@ -44,7 +44,7 @@ The server registers **10 tools**:
    FCA_API_KEY=your_fca_key_here
    ```
 
-   The news tool (GDELT) requires no API key.
+   The news tool uses `GUARDIAN_API_KEY` if set, with GDELT (no key) as backup.
 
 ---
 

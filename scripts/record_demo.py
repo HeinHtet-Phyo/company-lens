@@ -194,6 +194,8 @@ def main() -> None:
         record(browser, url, results)
         checks(browser, url, results, p.devices["iPhone 13"])
         browser.close()
+    if not any(line.strip() for line in results["trace"]):
+        raise SystemExit("empty agent trace captured")
     sources = [
         f"{r['query']}: {r['articles']} from {r['news_source']}"
         if r["articles"]

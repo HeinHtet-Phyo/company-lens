@@ -680,7 +680,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/09446231/charges",
-"retrieved_at": "2026-12-01T01:58:25.069586Z",
+"retrieved_at": "2026-12-01T12:20:27.284110Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"09446231\"}": {
@@ -904,7 +904,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07712220/charges",
-"retrieved_at": "2026-12-01T01:58:25.095719Z",
+"retrieved_at": "2026-12-01T12:20:27.268739Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07712220\"}": {
@@ -997,25 +997,25 @@
 {
 "created_on": "2025-12-12",
 "persons_entitled": [
-"a lender (name withheld)"
+"Pk Airfinance Us, L.P."
 ]
 },
 {
 "created_on": "2025-12-12",
 "persons_entitled": [
-"a lender (name withheld)"
+"Pk Airfinance Us, L.P."
 ]
 },
 {
 "created_on": "2025-12-10",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2025-11-28",
 "persons_entitled": [
-"a lender (name withheld)"
+"Citibank, N.A."
 ]
 },
 {
@@ -1027,67 +1027,67 @@
 {
 "created_on": "2025-09-29",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2025-07-10",
 "persons_entitled": [
-"a lender (name withheld)"
+"Avolon Aerospace Aoe 147 Limited"
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
 "created_on": "2024-12-20",
 "persons_entitled": [
-"Umb Bank"
+"Umb Bank, N.A."
 ]
 },
 {
@@ -1099,19 +1099,19 @@
 {
 "created_on": "2024-08-30",
 "persons_entitled": [
-"a lender (name withheld)"
+"Pk Airfinance S.\u00c0 R.L"
 ]
 },
 {
 "created_on": "2024-08-30",
 "persons_entitled": [
-"a lender (name withheld)"
+"Pk Airfinance S.\u00c0 R.L."
 ]
 }
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01600117/charges",
-"retrieved_at": "2026-12-01T01:58:25.991304Z",
+"retrieved_at": "2026-12-01T12:20:27.395091Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01600117\"}": {
@@ -1565,7 +1565,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/13799837/charges",
-"retrieved_at": "2026-12-01T01:58:25.168203Z",
+"retrieved_at": "2026-12-01T12:20:27.293063Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"13799837\"}": {
@@ -1889,7 +1889,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02468686/charges",
-"retrieved_at": "2026-12-01T01:58:25.486215Z",
+"retrieved_at": "2026-12-01T12:20:27.305250Z",
 "error": null
 },
 "get_officers|{\"company_number\": \"05202036\"}": {
@@ -2121,7 +2121,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/05202036/charges",
-"retrieved_at": "2026-12-01T01:58:27.986741Z",
+"retrieved_at": "2026-12-01T12:20:27.312775Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"05202036\"}": {
@@ -2528,7 +2528,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/09092149/charges",
-"retrieved_at": "2026-12-01T01:58:29.983575Z",
+"retrieved_at": "2026-12-01T12:20:27.334907Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"09092149\"}": {
@@ -2734,7 +2734,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/BR019488/charges",
-"retrieved_at": "2026-12-01T01:58:31.483229Z",
+"retrieved_at": "2026-12-01T12:20:27.337840Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"br019488\"}": {
@@ -3121,7 +3121,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02366661/charges",
-"retrieved_at": "2026-12-01T01:58:33.491296Z",
+"retrieved_at": "2026-12-01T12:20:27.363856Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"02366661\"}": {
@@ -3470,7 +3470,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07524813/charges",
-"retrieved_at": "2026-12-01T01:58:36.480777Z",
+"retrieved_at": "2026-12-01T12:20:27.364940Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07524813\"}": {
@@ -3798,7 +3798,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/03849958/charges",
-"retrieved_at": "2026-12-01T01:58:38.482747Z",
+"retrieved_at": "2026-12-01T12:20:27.387663Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"03849958\"}": {
@@ -4178,7 +4178,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08140312/charges",
-"retrieved_at": "2026-12-01T01:58:39.485183Z",
+"retrieved_at": "2026-12-01T12:20:27.385511Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"08140312\"}": {
@@ -4551,7 +4551,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08632552/charges",
-"retrieved_at": "2026-12-01T01:58:41.487936Z",
+"retrieved_at": "2026-12-01T12:20:27.414228Z",
 "error": null
 },
 "search_news|{\"company_name\": \"admiral group plc\"}": {
@@ -4942,7 +4942,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01833679/charges",
-"retrieved_at": "2026-12-01T01:58:43.490405Z",
+"retrieved_at": "2026-12-01T12:20:27.418383Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01833679\"}": {
@@ -5270,7 +5270,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/03959649/charges",
-"retrieved_at": "2026-12-01T01:58:44.982976Z",
+"retrieved_at": "2026-12-01T12:20:27.420234Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"03959649\"}": {
@@ -5615,7 +5615,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02041612/charges",
-"retrieved_at": "2026-12-01T01:58:47.507532Z",
+"retrieved_at": "2026-12-01T12:20:27.448647Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"02041612\"}": {
@@ -5992,7 +5992,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01809223/charges",
-"retrieved_at": "2026-12-01T01:58:49.494104Z",
+"retrieved_at": "2026-12-01T12:20:27.457696Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01809223\"}": {
@@ -6385,7 +6385,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08126173/charges",
-"retrieved_at": "2026-12-01T01:58:52.492790Z",
+"retrieved_at": "2026-12-01T12:20:27.443454Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"08126173\"}": {
@@ -6839,7 +6839,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00617987/charges",
-"retrieved_at": "2026-12-01T01:58:55.479472Z",
+"retrieved_at": "2026-12-01T12:20:28.223758Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00617987\"}": {
@@ -7071,7 +7071,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/SC095000/charges",
-"retrieved_at": "2026-12-01T01:58:56.483243Z",
+"retrieved_at": "2026-12-01T12:20:27.726853Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"sc095000\"}": {
@@ -7415,13 +7415,13 @@
 {
 "created_on": "2026-02-24",
 "persons_entitled": [
-"Hsbc Invoice Finance"
+"Hsbc Invoice Finance (UK) Limited"
 ]
 },
 {
 "created_on": "2026-02-24",
 "persons_entitled": [
-"Hsbc Equipment Finance"
+"Hsbc Equipment Finance (UK) Limited"
 ]
 },
 {
@@ -7433,19 +7433,19 @@
 {
 "created_on": "2026-02-17",
 "persons_entitled": [
-"Hsbc Invoice Finance"
+"Hsbc Invoice Finance (UK) Limited"
 ]
 },
 {
 "created_on": "2026-02-17",
 "persons_entitled": [
-"Hsbc Equipment Finance"
+"Hsbc Equipment Finance (UK) Limited"
 ]
 },
 {
 "created_on": "2026-02-13",
 "persons_entitled": [
-"Hsbc Equipment Finance"
+"Hsbc Equipment Finance (UK) Limited"
 ]
 },
 {
@@ -7493,7 +7493,7 @@
 {
 "created_on": "2020-06-02",
 "persons_entitled": [
-"Hsbc Invoice Finance"
+"Hsbc Invoice Finance (UK) Limited"
 ]
 },
 {
@@ -7511,7 +7511,7 @@
 {
 "created_on": "2011-10-17",
 "persons_entitled": [
-"Hsbc Equipment Finance"
+"Hsbc Equipment Finance (UK) LTD"
 ]
 },
 {
@@ -7523,7 +7523,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/SC311560/charges",
-"retrieved_at": "2026-12-01T01:58:57.996316Z",
+"retrieved_at": "2026-12-01T12:20:28.734443Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"sc311560\"}": {
@@ -8133,7 +8133,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/06091951/charges",
-"retrieved_at": "2026-12-01T01:59:00.487007Z",
+"retrieved_at": "2026-12-01T12:20:30.231204Z",
 "error": null
 },
 "get_psc|{\"company_number\": \"01664812\"}": {
@@ -8209,7 +8209,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01664812/charges",
-"retrieved_at": "2026-12-01T01:59:01.986511Z",
+"retrieved_at": "2026-12-01T12:20:29.234076Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01664812\"}": {
@@ -8530,7 +8530,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/14600586/charges",
-"retrieved_at": "2026-12-01T01:59:03.982464Z",
+"retrieved_at": "2026-12-01T12:20:29.731689Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"14600586\"}": {
@@ -8987,7 +8987,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02627406/charges",
-"retrieved_at": "2026-12-01T01:59:06.480446Z",
+"retrieved_at": "2026-12-01T12:20:32.728108Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"02627406\"}": {
@@ -9211,7 +9211,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01888425/charges",
-"retrieved_at": "2026-12-01T01:59:07.501341Z",
+"retrieved_at": "2026-12-01T12:20:30.738099Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01888425\"}": {
@@ -9546,7 +9546,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00502851/charges",
-"retrieved_at": "2026-12-01T01:59:10.494204Z",
+"retrieved_at": "2026-12-01T12:20:31.247532Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00502851\"}": {
@@ -9936,7 +9936,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08595042/charges",
-"retrieved_at": "2026-12-01T01:59:11.983976Z",
+"retrieved_at": "2026-12-01T12:20:31.726067Z",
 "error": null
 },
 "get_company_profile|{\"company_number\": \"09563205\"}": {
@@ -10237,7 +10237,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/09563205/charges",
-"retrieved_at": "2026-12-01T01:59:13.484501Z",
+"retrieved_at": "2026-12-01T12:20:32.231889Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"09563205\"}": {
@@ -10574,7 +10574,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/NF001705/charges",
-"retrieved_at": "2026-12-01T01:59:15.481527Z",
+"retrieved_at": "2026-12-01T12:20:33.728578Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"nf001705\"}": {
@@ -10934,7 +10934,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00030209/charges",
-"retrieved_at": "2026-12-01T01:59:18.490292Z",
+"retrieved_at": "2026-12-01T12:20:33.238786Z",
 "error": null
 },
 "search_companies|{\"query\": \"j sainsbury plc\"}": {
@@ -11334,7 +11334,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00185647/charges",
-"retrieved_at": "2026-12-01T01:59:21.001058Z",
+"retrieved_at": "2026-12-01T12:20:34.237386Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00185647\"}": {
@@ -11669,13 +11669,13 @@
 {
 "created_on": "2014-04-14",
 "persons_entitled": [
-"Hsbc Corporate Trustee Company"
+"Hsbc Corporate Trustee Company (UK) Limited"
 ]
 }
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/05160050/charges",
-"retrieved_at": "2026-12-01T01:59:22.490116Z",
+"retrieved_at": "2026-12-01T12:20:34.725364Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"05160050\"}": {
@@ -12004,7 +12004,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08804411/charges",
-"retrieved_at": "2026-12-01T01:59:24.486978Z",
+"retrieved_at": "2026-12-01T12:20:37.737142Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"08804411\"}": {
@@ -12617,7 +12617,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00048839/charges",
-"retrieved_at": "2026-12-01T01:59:29.983242Z",
+"retrieved_at": "2026-12-01T12:20:35.230032Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00048839\"}": {
@@ -12692,7 +12692,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/10627575/charges",
-"retrieved_at": "2026-12-01T01:59:27.480492Z",
+"retrieved_at": "2026-12-01T12:20:35.724585Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"10627575\"}": {
@@ -13016,37 +13016,37 @@
 {
 "created_on": "2024-07-22",
 "persons_entitled": [
-"Hsbc Corporate Trustee Company"
+"Hsbc Corporate Trustee Company (UK) Limited"
 ]
 },
 {
 "created_on": "2024-07-22",
 "persons_entitled": [
-"Hsbc Corporate Trustee Company"
+"Hsbc Corporate Trustee Company (UK) Limited"
 ]
 },
 {
 "created_on": "2023-11-28",
 "persons_entitled": [
-"Hsbc Corporate Trustee Company"
+"Hsbc Corporate Trustee Company (UK) Limited"
 ]
 },
 {
 "created_on": "2022-06-20",
 "persons_entitled": [
-"Hsbc Corporate Trustee Company"
+"Hsbc Corporate Trustee Company (UK) Limited"
 ]
 },
 {
 "created_on": "2022-06-20",
 "persons_entitled": [
-"Hsbc Corporate Trustee Company"
+"Hsbc Corporate Trustee Company (UK) Limited"
 ]
 }
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07098618/charges",
-"retrieved_at": "2026-12-01T01:59:29.486767Z",
+"retrieved_at": "2026-12-01T12:20:36.236488Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07098618\"}": {
@@ -13655,7 +13655,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04256886/charges",
-"retrieved_at": "2026-12-01T01:59:34.988751Z",
+"retrieved_at": "2026-12-01T12:20:36.723901Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"04256886\"}": {
@@ -13698,7 +13698,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00102498/charges",
-"retrieved_at": "2026-12-01T01:59:33.490347Z",
+"retrieved_at": "2026-12-01T12:20:37.230917Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00102498\"}": {
@@ -14037,7 +14037,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00998314/charges",
-"retrieved_at": "2026-12-01T01:59:35.488397Z",
+"retrieved_at": "2026-12-01T12:20:41.739597Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00998314\"}": {
@@ -14393,7 +14393,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/06376492/charges",
-"retrieved_at": "2026-12-01T01:59:37.982145Z",
+"retrieved_at": "2026-12-01T12:20:38.232235Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"06376492\"}": {
@@ -14610,7 +14610,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/03757874/charges",
-"retrieved_at": "2026-12-01T01:59:39.490958Z",
+"retrieved_at": "2026-12-01T12:20:38.738751Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"03757874\"}": {
@@ -14922,7 +14922,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/06400760/charges",
-"retrieved_at": "2026-12-01T01:59:41.998658Z",
+"retrieved_at": "2026-12-01T12:20:39.232617Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"06400760\"}": {
@@ -15233,7 +15233,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/09375920/charges",
-"retrieved_at": "2026-12-01T01:59:43.481123Z",
+"retrieved_at": "2026-12-01T12:20:39.724157Z",
 "error": null
 },
 "get_company_profile|{\"company_number\": \"05448421\"}": {
@@ -15548,7 +15548,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/05448421/charges",
-"retrieved_at": "2026-12-01T01:59:45.487364Z",
+"retrieved_at": "2026-12-01T12:20:40.232612Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"05448421\"}": {
@@ -15948,7 +15948,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04006623/charges",
-"retrieved_at": "2026-12-01T01:59:47.985908Z",
+"retrieved_at": "2026-12-01T12:20:40.727165Z",
 "error": null
 },
 "get_officers|{\"company_number\": \"03782379\"}": {
@@ -16217,7 +16217,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/03782379/charges",
-"retrieved_at": "2026-12-01T01:59:49.489805Z",
+"retrieved_at": "2026-12-01T12:20:41.229649Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"03782379\"}": {
@@ -16516,7 +16516,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01417162/charges",
-"retrieved_at": "2026-12-01T01:59:51.484041Z",
+"retrieved_at": "2026-12-01T12:20:42.735868Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01417162\"}": {
@@ -16887,7 +16887,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04031152/charges",
-"retrieved_at": "2026-12-01T01:59:56.984959Z",
+"retrieved_at": "2026-12-01T12:20:42.228581Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"04031152\"}": {
@@ -17127,7 +17127,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07209813/charges",
-"retrieved_at": "2026-12-01T01:59:55.489171Z",
+"retrieved_at": "2026-12-01T12:20:43.740615Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07209813\"}": {
@@ -17407,7 +17407,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01354001/charges",
-"retrieved_at": "2026-12-01T01:59:57.484798Z",
+"retrieved_at": "2026-12-01T12:20:43.230417Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01354001\"}": {
@@ -17723,7 +17723,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/17312541/charges",
-"retrieved_at": "2026-12-01T01:59:59.490292Z",
+"retrieved_at": "2026-12-01T12:20:46.231206Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"17312541\"}": {
@@ -20143,7 +20143,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08963601/charges",
-"retrieved_at": "2026-12-01T02:00:16.990745Z",
+"retrieved_at": "2026-12-01T12:20:44.222146Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"08963601\"}": {
@@ -20383,7 +20383,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/16735751/charges",
-"retrieved_at": "2026-12-01T02:00:18.992241Z",
+"retrieved_at": "2026-12-01T12:20:44.732622Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"16735751\"}": {
@@ -20853,7 +20853,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/09759493/charges",
-"retrieved_at": "2026-12-01T02:00:20.489410Z",
+"retrieved_at": "2026-12-01T12:20:45.229235Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"09759493\"}": {
@@ -21271,7 +21271,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/13227665/charges",
-"retrieved_at": "2026-12-01T02:00:22.486291Z",
+"retrieved_at": "2026-12-01T12:20:45.729936Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"13227665\"}": {
@@ -21603,7 +21603,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/16600131/charges",
-"retrieved_at": "2026-12-01T02:00:24.484791Z",
+"retrieved_at": "2026-12-01T12:20:47.227709Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"16600131\"}": {
@@ -21937,7 +21937,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/16351760/charges",
-"retrieved_at": "2026-12-01T02:00:27.989435Z",
+"retrieved_at": "2026-12-01T12:20:46.724935Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"16351760\"}": {
@@ -22315,13 +22315,13 @@
 {
 "created_on": "2026-11-05",
 "persons_entitled": [
-"a lender (name withheld)"
+"Huk 128 Limited"
 ]
 },
 {
 "created_on": "2024-10-24",
 "persons_entitled": [
-"a lender (name withheld)"
+"Huk 128 Limited"
 ]
 },
 {
@@ -22333,25 +22333,25 @@
 {
 "created_on": "2024-06-18",
 "persons_entitled": [
-"a lender (name withheld)"
+"Huk 128 Limited"
 ]
 },
 {
 "created_on": "2024-03-28",
 "persons_entitled": [
-"a lender (name withheld)"
+"Huk 128 Limited"
 ]
 },
 {
 "created_on": "2023-08-07",
 "persons_entitled": [
-"a lender (name withheld)"
+"Huk 128 Limited"
 ]
 },
 {
 "created_on": "2023-08-07",
 "persons_entitled": [
-"a lender (name withheld)"
+"Huk 128 Limited"
 ]
 },
 {
@@ -22387,7 +22387,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07063562/charges",
-"retrieved_at": "2026-12-01T02:00:28.510373Z",
+"retrieved_at": "2026-12-01T12:20:47.740346Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07063562\"}": {
@@ -23894,7 +23894,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/06426485/charges",
-"retrieved_at": "2026-12-01T02:00:32.486649Z",
+"retrieved_at": "2026-12-01T12:20:48.230152Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"04708277\"}": {
@@ -23912,7 +23912,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04708277/charges",
-"retrieved_at": "2026-12-01T02:00:33.015387Z",
+"retrieved_at": "2026-12-01T12:20:54.736760Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"06426485\"}": {
@@ -24154,7 +24154,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00137013/charges",
-"retrieved_at": "2026-12-01T02:00:34.993732Z",
+"retrieved_at": "2026-12-01T12:20:48.734797Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00137013\"}": {
@@ -24747,7 +24747,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02670969/charges",
-"retrieved_at": "2026-12-01T02:00:37.989355Z",
+"retrieved_at": "2026-12-01T12:20:49.238517Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"00596337\"}": {
@@ -24765,7 +24765,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00596337/charges",
-"retrieved_at": "2026-12-01T02:00:38.481720Z",
+"retrieved_at": "2026-12-01T12:20:49.730272Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"02670969\"}": {
@@ -25761,7 +25761,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/11533290/charges",
-"retrieved_at": "2026-12-01T02:00:46.490971Z",
+"retrieved_at": "2026-12-01T12:20:50.229327Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"14240029\"}": {
@@ -25779,7 +25779,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/14240029/charges",
-"retrieved_at": "2026-12-01T02:00:47.486574Z",
+"retrieved_at": "2026-12-01T12:20:50.727359Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"05588682\"}": {
@@ -25797,7 +25797,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/05588682/charges",
-"retrieved_at": "2026-12-01T02:00:48.485578Z",
+"retrieved_at": "2026-12-01T12:20:51.231553Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"11533290\"}": {
@@ -25854,7 +25854,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/05003868/charges",
-"retrieved_at": "2026-12-01T02:00:47.992484Z",
+"retrieved_at": "2026-12-01T12:20:51.728111Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"09603028\"}": {
@@ -25872,7 +25872,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/09603028/charges",
-"retrieved_at": "2026-12-01T02:00:51.984362Z",
+"retrieved_at": "2026-12-01T12:20:52.228276Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"11519884\"}": {
@@ -25890,7 +25890,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/11519884/charges",
-"retrieved_at": "2026-12-01T02:00:48.993265Z",
+"retrieved_at": "2026-12-01T12:20:52.727839Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"09603028\"}": {
@@ -25947,7 +25947,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/15850963/charges",
-"retrieved_at": "2026-12-01T02:00:49.481918Z",
+"retrieved_at": "2026-12-01T12:20:53.229093Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"13681861\"}": {
@@ -25965,7 +25965,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/13681861/charges",
-"retrieved_at": "2026-12-01T02:00:49.983892Z",
+"retrieved_at": "2026-12-01T12:20:53.723680Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"00430620\"}": {
@@ -25996,7 +25996,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00430620/charges",
-"retrieved_at": "2026-12-01T02:00:50.497882Z",
+"retrieved_at": "2026-12-01T12:20:54.233872Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"15850963\"}": {
@@ -26053,7 +26053,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07976624/charges",
-"retrieved_at": "2026-12-01T02:00:50.989507Z",
+"retrieved_at": "2026-12-01T12:20:55.728238Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"07672071\"}": {
@@ -26071,7 +26071,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07672071/charges",
-"retrieved_at": "2026-12-01T02:00:51.481678Z",
+"retrieved_at": "2026-12-01T12:20:55.232569Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07672071\"}": {
@@ -26102,7 +26102,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/05342960/charges",
-"retrieved_at": "2026-12-01T02:00:53.485863Z",
+"retrieved_at": "2026-12-01T12:20:56.230608Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07976624\"}": {
@@ -26146,7 +26146,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/SL015587/charges",
-"retrieved_at": "2026-12-01T02:00:52.486728Z",
+"retrieved_at": "2026-12-01T12:20:57.227948Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"08377263\"}": {
@@ -26164,7 +26164,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08377263/charges",
-"retrieved_at": "2026-12-01T02:00:52.982968Z",
+"retrieved_at": "2026-12-01T12:20:56.732941Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"sl015587\"}": {
@@ -26195,7 +26195,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07622237/charges",
-"retrieved_at": "2026-12-01T02:00:53.990650Z",
+"retrieved_at": "2026-12-01T12:20:59.228163Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"ce026484\"}": {
@@ -26213,7 +26213,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/CE026484/charges",
-"retrieved_at": "2026-12-01T02:00:54.483592Z",
+"retrieved_at": "2026-12-01T12:20:57.730668Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"08377263\"}": {
@@ -26264,7 +26264,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02465958/charges",
-"retrieved_at": "2026-12-01T02:00:54.986415Z",
+"retrieved_at": "2026-12-01T12:20:58.230570Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07622237\"}": {
@@ -26295,7 +26295,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/03526928/charges",
-"retrieved_at": "2026-12-01T02:00:55.489814Z",
+"retrieved_at": "2026-12-01T12:20:58.723765Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"02465958\"}": {
@@ -26333,7 +26333,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/03914941/charges",
-"retrieved_at": "2026-12-01T02:00:55.991096Z",
+"retrieved_at": "2026-12-01T12:21:01.756998Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"13210865\"}": {
@@ -26364,7 +26364,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/13210865/charges",
-"retrieved_at": "2026-12-01T02:00:57.485060Z",
+"retrieved_at": "2026-12-01T12:20:59.737292Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"03914941\"}": {
@@ -26421,7 +26421,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/09219048/charges",
-"retrieved_at": "2026-12-01T02:00:56.483243Z",
+"retrieved_at": "2026-12-01T12:21:00.238394Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"11555638\"}": {
@@ -26452,7 +26452,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/11555638/charges",
-"retrieved_at": "2026-12-01T02:00:56.989835Z",
+"retrieved_at": "2026-12-01T12:21:00.731912Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"09219048\"}": {
@@ -26496,7 +26496,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07023860/charges",
-"retrieved_at": "2026-12-01T02:00:57.982530Z",
+"retrieved_at": "2026-12-01T12:21:01.235610Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"15200590\"}": {
@@ -26514,7 +26514,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/15200590/charges",
-"retrieved_at": "2026-12-01T02:01:00.984440Z",
+"retrieved_at": "2026-12-01T12:21:04.727846Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"07023860\"}": {
@@ -26545,7 +26545,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/08367862/charges",
-"retrieved_at": "2026-12-01T02:00:58.486759Z",
+"retrieved_at": "2026-12-01T12:21:02.279767Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"15200590\"}": {
@@ -26589,7 +26589,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/16897998/charges",
-"retrieved_at": "2026-12-01T02:00:58.989880Z",
+"retrieved_at": "2026-12-01T12:21:02.728924Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"14341920\"}": {
@@ -26607,7 +26607,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/14341920/charges",
-"retrieved_at": "2026-12-01T02:00:59.480579Z",
+"retrieved_at": "2026-12-01T12:21:03.225011Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"11757593\"}": {
@@ -26625,7 +26625,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/11757593/charges",
-"retrieved_at": "2026-12-01T02:00:59.989080Z",
+"retrieved_at": "2026-12-01T12:21:03.737675Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"14341920\"}": {
@@ -26669,7 +26669,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/15044699/charges",
-"retrieved_at": "2026-12-01T02:01:00.484858Z",
+"retrieved_at": "2026-12-01T12:21:04.225146Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"12092407\"}": {
@@ -26687,7 +26687,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/12092407/charges",
-"retrieved_at": "2026-12-01T02:01:01.546840Z",
+"retrieved_at": "2026-12-01T12:21:06.734387Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"16897998\"}": {
@@ -26744,7 +26744,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/15362962/charges",
-"retrieved_at": "2026-12-01T02:01:03.017391Z",
+"retrieved_at": "2026-12-01T12:21:05.228164Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"04605940\"}": {
@@ -26762,7 +26762,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04605940/charges",
-"retrieved_at": "2026-12-01T02:01:02.274575Z",
+"retrieved_at": "2026-12-01T12:21:05.729565Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"16772537\"}": {
@@ -26780,7 +26780,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/16772537/charges",
-"retrieved_at": "2026-12-01T02:01:02.484520Z",
+"retrieved_at": "2026-12-01T12:21:06.229134Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"15362962\"}": {
@@ -26839,7 +26839,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02349838/charges",
-"retrieved_at": "2026-12-01T02:01:03.490381Z",
+"retrieved_at": "2026-12-01T12:21:07.726884Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"16772537\"}": {
@@ -26883,7 +26883,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/11946458/charges",
-"retrieved_at": "2026-12-01T02:01:04.991869Z",
+"retrieved_at": "2026-12-01T12:21:07.227352Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"11019483\"}": {
@@ -26901,7 +26901,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/11019483/charges",
-"retrieved_at": "2026-12-01T02:01:03.983828Z",
+"retrieved_at": "2026-12-01T12:21:08.224113Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"11946458\"}": {
@@ -26932,7 +26932,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/06753103/charges",
-"retrieved_at": "2026-12-01T02:01:04.482351Z",
+"retrieved_at": "2026-12-01T12:21:11.228677Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"11019483\"}": {
@@ -26976,7 +26976,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/16652104/charges",
-"retrieved_at": "2026-12-01T02:01:05.982832Z",
+"retrieved_at": "2026-12-01T12:21:08.732528Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"10301341\"}": {
@@ -26994,7 +26994,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/10301341/charges",
-"retrieved_at": "2026-12-01T02:01:05.491181Z",
+"retrieved_at": "2026-12-01T12:21:09.230436Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"14184123\"}": {
@@ -27012,7 +27012,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/14184123/charges",
-"retrieved_at": "2026-12-01T02:01:06.483966Z",
+"retrieved_at": "2026-12-01T12:21:09.732003Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"10301341\"}": {
@@ -27069,7 +27069,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/13929041/charges",
-"retrieved_at": "2026-12-01T02:01:06.982262Z",
+"retrieved_at": "2026-12-01T12:21:10.229064Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"07295687\"}": {
@@ -27087,7 +27087,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07295687/charges",
-"retrieved_at": "2026-12-01T02:01:07.485392Z",
+"retrieved_at": "2026-12-01T12:21:10.725044Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"13929041\"}": {
@@ -27150,7 +27150,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04221308/charges",
-"retrieved_at": "2026-12-01T02:01:07.991438Z",
+"retrieved_at": "2026-12-01T12:21:12.236180Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"oc373472\"}": {
@@ -27168,7 +27168,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/OC373472/charges",
-"retrieved_at": "2026-12-01T02:01:08.984141Z",
+"retrieved_at": "2026-12-01T12:21:11.727373Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"15145154\"}": {
@@ -27193,7 +27193,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/15145154/charges",
-"retrieved_at": "2026-12-01T02:01:08.486353Z",
+"retrieved_at": "2026-12-01T12:21:14.227526Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"04221308\"}": {
@@ -27891,7 +27891,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00040932/charges",
-"retrieved_at": "2026-12-01T02:01:12.480089Z",
+"retrieved_at": "2026-12-01T12:21:12.730669Z",
 "error": null
 },
 "get_psc|{\"company_number\": \"00076535\"}": {
@@ -27970,7 +27970,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00076535/charges",
-"retrieved_at": "2026-12-01T02:01:13.991335Z",
+"retrieved_at": "2026-12-01T12:21:13.229922Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00076535\"}": {
@@ -28020,7 +28020,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04412362/charges",
-"retrieved_at": "2026-12-01T02:01:14.484723Z",
+"retrieved_at": "2026-12-01T12:21:13.730926Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"04412362\"}": {
@@ -28787,7 +28787,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01818486/charges",
-"retrieved_at": "2026-12-01T02:01:20.487869Z",
+"retrieved_at": "2026-12-01T12:21:14.735981Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"04267576\"}": {
@@ -28805,7 +28805,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04267576/charges",
-"retrieved_at": "2026-12-01T02:01:19.983285Z",
+"retrieved_at": "2026-12-01T12:21:16.728178Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"00206132\"}": {
@@ -28823,7 +28823,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00206132/charges",
-"retrieved_at": "2026-12-01T02:01:20.986459Z",
+"retrieved_at": "2026-12-01T12:21:15.231426Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"01818486\"}": {
@@ -29402,7 +29402,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00358948/charges",
-"retrieved_at": "2026-12-01T02:01:24.990894Z",
+"retrieved_at": "2026-12-01T12:21:15.734063Z",
 "error": null
 },
 "get_psc|{\"company_number\": \"02366619\"}": {
@@ -29463,7 +29463,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/02366619/charges",
-"retrieved_at": "2026-12-01T02:01:25.483131Z",
+"retrieved_at": "2026-12-01T12:21:16.230394Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"02366619\"}": {
@@ -29685,7 +29685,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/00053723/charges",
-"retrieved_at": "2026-12-01T02:01:26.489098Z",
+"retrieved_at": "2026-12-01T12:21:17.725553Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"00053723\"}": {
@@ -30180,7 +30180,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/07784342/charges",
-"retrieved_at": "2026-12-01T02:01:31.023822Z",
+"retrieved_at": "2026-12-01T12:21:17.232296Z",
 "error": null
 },
 "get_charges|{\"company_number\": \"01106260\"}": {
@@ -30205,7 +30205,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/01106260/charges",
-"retrieved_at": "2026-12-01T02:01:30.498029Z",
+"retrieved_at": "2026-12-01T12:21:19.238874Z",
 "error": null
 },
 "get_company_profile|{\"company_number\": \"04152338\"}": {
@@ -30520,7 +30520,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04152338/charges",
-"retrieved_at": "2026-12-01T02:01:32.483021Z",
+"retrieved_at": "2026-12-01T12:21:18.231807Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"04152338\"}": {
@@ -30820,7 +30820,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/04218020/charges",
-"retrieved_at": "2026-12-01T02:01:34.986753Z",
+"retrieved_at": "2026-12-01T12:21:18.728007Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"04218020\"}": {
@@ -31162,7 +31162,7 @@
 ]
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/06527449/charges",
-"retrieved_at": "2026-12-01T02:01:36.989451Z",
+"retrieved_at": "2026-12-01T12:21:20.728106Z",
 "error": null
 },
 "get_filing_history|{\"company_number\": \"sl033858\"}": {
@@ -31321,7 +31321,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/SL033858/charges",
-"retrieved_at": "2026-12-01T02:01:38.481644Z",
+"retrieved_at": "2026-12-01T12:21:19.723578Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"sl033858\"}": {
@@ -31599,7 +31599,7 @@
 "outstanding_detail": []
 },
 "source_url": "https://find-and-update.company-information.service.gov.uk/company/06679031/charges",
-"retrieved_at": "2026-12-01T02:01:40.480415Z",
+"retrieved_at": "2026-12-01T12:21:20.229197Z",
 "error": null
 },
 "get_insolvency|{\"company_number\": \"06679031\"}": {

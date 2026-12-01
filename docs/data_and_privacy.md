@@ -3,8 +3,8 @@
 ## Sources
 - Companies House public API.
 - UK Sanctions List (FCDO, Open Government Licence v3.0). Entity records only; individuals are never loaded.
-- GDELT DOC API (news). Data from the [GDELT Project](https://www.gdeltproject.org/).
-- Guardian Open Platform (news fallback; developer key, non-commercial use).
+- Guardian Open Platform (news, first source; developer key, non-commercial use).
+- GDELT DOC API (news backup). Data from the [GDELT Project](https://www.gdeltproject.org/).
 - SIC 2007 descriptions: Companies House condensed list from GOV.UK (Open Government Licence v3.0), bundled in `src/companylens/data/`.
 - FCA Register API: disabled (no credentials).
 
@@ -29,7 +29,7 @@
 Based on a copy of the Open Platform terms that **may be out of date: verify on [open-platform.theguardian.com](https://open-platform.theguardian.com/)**. These terms have not been read from the official site by the tooling used here.
 - Each headline is shown unedited and links to the original article on theguardian.com.
 - "Powered by The Guardian" is shown next to the results.
-- Results are cached in memory for at most 24 hours and not stored on disk.
+- Results are cached in memory for at most 24 hours and not stored on disk by the application. The README screenshot and demo GIF do show headlines from one live run.
 - Guardian headlines are never sent to a language model or MCP client; they get a count only. They play no part in the summary or the risk level.
 
 ## Evaluation data

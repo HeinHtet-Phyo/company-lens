@@ -55,7 +55,10 @@ async def judge_report(
     sents = sentences(report["summary"])
     if not sents:
         return {"n": 0, "unsupported": 0, "cost": 0.0}
-    ev = "\n".join(f"[{e['id']}] {e['tool']}: {e['excerpt']}" for e in report["evidence"])
+    ev = "\n".join(
+        f"[{e['id']}] {e['tool']}: {e.get('model_excerpt') or e['excerpt']}"
+        for e in report["evidence"]
+    )
     num = "\n".join(f"{i}. {s}" for i, s in enumerate(sents))
     try:
         msg, _, _, cost = await llm.chat(
@@ -84,7 +87,10 @@ async def judge_each(
 ) -> tuple[list[bool], float]:
     """Per-sentence verdicts (True = supported) using the same prompt as ``judge_report``."""
     sents = sentences(report["summary"])
-    ev = "\n".join(f"[{e['id']}] {e['tool']}: {e['excerpt']}" for e in report["evidence"])
+    ev = "\n".join(
+        f"[{e['id']}] {e['tool']}: {e.get('model_excerpt') or e['excerpt']}"
+        for e in report["evidence"]
+    )
     num = "\n".join(f"{i}. {s}" for i, s in enumerate(sents))
     msg, _, _, cost = await llm.chat(
         messages=[

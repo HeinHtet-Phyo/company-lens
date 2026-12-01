@@ -10,7 +10,7 @@ All configs run against `eval/snapshots/snapshot.json`, tool outputs recorded on
 
 ## Ground truth and what it can and cannot show
 - **Routing**: right company number / clarification for ambiguous / not_found for non-existent / refusal.
-- **Risk level and flags**: oracle = the deterministic rules (R1–R10; R10 only from the 30 Nov 2026 change) applied to the full snapshot for the pinned company. The baseline calls every tool, so it matches the oracle by construction; the question for E1 is what the adaptive agent loses (recall) and gains (cost/latency) by choosing tools. This is not an independent label of "true risk".
+- **Risk level and flags**: oracle = the deterministic rules (R1–R12; R10 from 30 Nov, R11-R12 from 1 Dec 2026) applied to the full snapshot for the pinned company. The baseline calls every tool, so it matches the oracle by construction; the question for E1 is what the adaptive agent loses (recall) and gains (cost/latency) by choosing tools. This is not an independent label of "true risk".
 - **Faithfulness**: a judge from a different model family (`google/gemma-3-27b-it`) checks each summary sentence against the report's evidence excerpts. Plus a deterministic check that numbers in the summary appear in the evidence (number words and dates are normalised). Both are noisy; The judge agrees poorly with human labels; see "Judge versus human" below.
 - Cost is estimated from token counts and a price table (`llm.py`), not invoices.
 - Intervals are 95% bootstrap CIs over items (2000 resamples). With 15–54 items they are wide; differences inside the intervals should not be read as effects.
@@ -26,7 +26,7 @@ Reported separately in `summary.md` ("Final upgrade") and never on the test spli
 - The Companies House client was corrected after the final review (charge counts, director resignations, overseas PSCs). Those snapshot entries were re-recorded on 1 Dec 2026; the test metrics were computed on the earlier values (git history, commit e22cdcf and before) and must not be re-scored against the new snapshot.
 - "Risk matches rules" and flag recall compare the product with the same rules over the same data: consistency, not accuracy.
 - R11 and R12 were added on 1 Dec 2026 and the oracle uses them. The snapshot's profile, charges, PSC and filing entries were re-recorded then, with individuals' names withheld. Officers, PSC and filings are now fetched by code if skipped, so flag recall is by construction.
-- Final-code runs are `_v10` (`eval/headline.py`, `eval/flag_coverage.py`). Earlier `_v3` to `_v9` runs preceded fixes and are not reported.
+- Final-code runs are `_v11` (live config only) (`eval/headline.py`, `eval/flag_coverage.py`). Earlier `_v3` to `_v10` runs preceded fixes and are not reported.
 
 ## FCA is excluded
 The FCA developer portal was down, so there is no FCA key. Every run reported "FCA credentials not configured", rule R8 never fired, and **FCA fields are excluded from all metrics** (the oracle passes `fca=None`). To add it later: put `FCA_API_EMAIL`/`FCA_API_KEY` in `.env`, run `python eval/refresh_fca.py` (re-records only the FCA snapshot entries for financial-SIC companies), then re-run the affected items as a new, clearly labelled experiment. The `/Firm/Search` endpoint in `clients/fca.py` has never been verified against the live API.

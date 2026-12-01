@@ -70,7 +70,7 @@ New real failures found while building it:
 - **Summary omitted the headline flag** (Rosneft Marine (UK): sanctions match shown, not mentioned). Fixed: every shown flag is checked and a plain sentence appended if missing.
 - **Sentences starting with a digit were merged with the one before** by both the gate and the flag check, so "No insolvency cases. 3 director resignations..." read as one negated sentence. Fixed with a test.
 - **UI tagline named the disabled FCA Register as a live source.** Fixed.
-- **Open:** the approval prompt still lists the disabled FCA lookup; a company-number search fetches the profile twice (once to resolve, once in the core checks); summaries are terse and repeat the flag cards.
+- **Open:** a company-number search fetches the profile twice (once to resolve, once in the core checks); summaries are terse and repeat the flag cards.
 
 ## Final independent review (1 Dec 2026)
 
@@ -95,6 +95,14 @@ Why the evaluation missed the data bugs: the reference ("risk matches rules") us
 - **Guardian matches can be passing mentions.** A company named in a standfirst is not necessarily the subject (seen for Rightmove in market stories).
 - **Lender entries carried postal addresses**, which could be a person's home. Only the name is kept now.
 - **R11 and R12 never fired** on dev, fresh or kyc, so they are covered by unit tests only.
+
+## Final-round review (1 Dec 2026)
+- **False "No recent news found":** one-word names matched only two capitalisations, so BrewDog (8 articles), easyJet and AstraZeneca showed none.
+- **Companies shown as individuals:** the lender address stripper cut "(UK)" and numbers from names, so "Santander (UK) PLC" became "Santander" and was treated as a person.
+- **The reverse privacy error:** some trustee entries naming individuals passed the organisation test.
+- **A model-chosen company number was not overridden**, so another company's records could enter a report (reproduced with fakes, not seen live).
+- **Checklist wording read backwards** for passed rules, and dissolved companies showed green OKs for filings.
+- **Empty example trace in the README**, wrong news source order in the footer, a long PDF, and traces never freed. All fixed.
 
 ## Data-source limitation
 GDELT rate-limited the snapshot builder (429s and timeouts); most `search_news` entries in the snapshot are failures. Reports then carry "search_news unavailable" under limitations. FCA data is absent for all runs (credentials not configured) and is excluded from all metrics.
