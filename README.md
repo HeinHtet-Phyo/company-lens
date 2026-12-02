@@ -271,7 +271,7 @@ Real failures, including ones found by an independent code review (the sentence 
 | Companies House public data API | Open Government Licence |
 | UK Sanctions List (FCDO) | Open Government Licence v3.0; entity records only |
 | SIC 2007 condensed list (bundled) | Open Government Licence v3.0 |
-| Guardian Open Platform | Developer key, non-commercial. Headlines shown unedited with "Powered by The Guardian" and a link; cached at most 24 h; never sent to the model. Based on a copy of the terms that may be out of date: verify on open-platform.theguardian.com |
+| Guardian Open Platform | Developer key, non-commercial. Headlines shown unedited with "Powered by The Guardian" and a link; cached at most 24 h; never sent to the model. Terms verified via the Internet Archive copy of the official terms page (live page blocks automated access) |
 | GDELT DOC 2.0 | Cited with a link to the [GDELT Project](https://www.gdeltproject.org/) |
 
 </details>
