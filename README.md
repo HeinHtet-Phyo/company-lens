@@ -297,7 +297,7 @@ Real failures, including ones found by an independent code review (the sentence 
 - **Memory:** 165 MiB peak (cgroup) under `docker run --memory=512m` across 4 full reports in the container, no out-of-memory kill (`eval/results/memory.json`).
 - **Cost:** about £0.001 per report with the live model at list price (estimated from token counts, not invoices; the account is on a free tier).
 - **Cold start:** 22 s, one measurement (`eval/results/cold_start.json`).
-- **Live checks:** `eval/results/live_final.json` (Playwright, live site): 3 reports, the ambiguous name gave 5 choices, a person-centred request was refused, news came from Carillion plc: 4 from The Guardian; Rightmove plc: 5 from The Guardian; 09446231 (iPhone 13): none. Earlier sessions (`eval/results/live_check.json`) checked approval, the 429 limit and Langfuse. Render's logs were not checked.
+- **Live checks:** `eval/results/live_final.json` (Playwright, live site): 3 reports, the ambiguous name gave 5 choices, a person-centred request was refused, news came from Carillion plc: 4 from The Guardian; Rightmove plc: 5 from The Guardian; 09446231 (iPhone 13): none. Earlier sessions (`eval/results/live_check.json`) checked approval, the 429 limit and Langfuse. Render's events and logs since the `3551b5b` deploy were checked via the Render API (Dec 2026): the latest deploy is live, no out-of-memory or instance-failure events, no errors or tracebacks; `/health` returned 200.
 
 <details>
 <summary><b>More screenshots: key facts and news with attribution</b></summary>
