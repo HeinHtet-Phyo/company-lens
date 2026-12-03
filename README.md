@@ -271,7 +271,7 @@ Real failures, including ones found by an independent code review (the sentence 
 | Companies House public data API | Open Government Licence |
 | UK Sanctions List (FCDO) | Open Government Licence v3.0; entity records only |
 | SIC 2007 condensed list (bundled) | Open Government Licence v3.0 |
-| Guardian Open Platform | Developer key, non-commercial. Headlines shown unedited with "Powered by The Guardian" and a link; cached at most 24 h; never sent to the model. Terms verified via the Internet Archive copy of the official terms page (live page blocks automated access) |
+| Guardian Open Platform | Developer key, non-commercial. Headlines shown unedited with the official "Powered by the Guardian" logo and a link; left out of printed reports; cached at most 24 h; never sent to the model. Terms verified via the Internet Archive copy of the official terms page (live page blocks automated access) |
 | GDELT DOC 2.0 | Cited with a link to the [GDELT Project](https://www.gdeltproject.org/) |
 
 </details>
@@ -302,9 +302,9 @@ Real failures, including ones found by an independent code review (the sentence 
 <details>
 <summary><b>More screenshots: key facts and news with attribution</b></summary>
 
-| Key facts | News, with attribution |
+| Key facts | News, with attribution (headlines blurred here) |
 |:---:|:---:|
-| <img src="docs/screenshots/facts.png" alt="Key facts table with OK, Check and Serious labels"> | <img src="docs/screenshots/news.png" alt="Guardian headlines with the Powered by The Guardian attribution"> |
+| <img src="docs/screenshots/facts.png" alt="Key facts table with OK, Check and Serious labels"> | <img src="docs/screenshots/news.png" alt="News card with headlines blurred and the Powered by the Guardian logo"> |
 
 </details>
 

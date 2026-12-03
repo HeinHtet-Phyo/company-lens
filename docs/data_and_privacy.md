@@ -30,12 +30,13 @@ Verified against the Open Platform terms of use as published at [theguardian.com
 
 How the use checks against those terms:
 - Headlines are shown unedited, each linking to the original article — required by clauses 6(b)(i) and (iv); nothing is edited (6(c)(i)).
-- "Powered by The Guardian" is shown as a text link next to the results. Clause 6(b)(vi) asks for the "Powered by The Guardian" logo file from [theguardian.com/open-platform/logos](https://www.theguardian.com/open-platform/logos) on the same page; the text link does not fully match that wording.
+- **Done (3 Dec 2026):** the official "Powered by the Guardian" logo file from [theguardian.com/open-platform/logos](https://www.theguardian.com/open-platform/logos) (`poweredbyguardianBLACK.png`, bundled unedited in `src/companylens/api/static/`, checked by its SHA-256 in a test) is shown next to the results and links to theguardian.com, as clause 6(b)(vi) asks.
 - Results are cached in memory for at most 24 hours and not stored on disk by the application (clause 5: OP Content must be replaced or deleted at least every 24 hours).
 - Guardian headlines are never sent to a language model or MCP client; they get a count only. They play no part in the summary or the risk level (clause 6(g) prohibits ML/AI use of OP Content).
 - Non-commercial portfolio site, no fee for access (clauses 7(a), 8(c)); within the 500 requests per key per day quota (4(b)).
 
-Caveats: the README screenshot and demo GIF do show headlines from one live run, and a user can save or print a report page with headlines — clause 5 forbids keeping OP Content beyond 24 hours "whether or not published" and 6(c)(v) forbids printed format, so these are kept only as evidence of the live run.
+- **Done (3 Dec 2026):** the news section is left out of printed and saved-PDF reports, with a print-only note "News headlines are not included in printed reports." (clause 6(c)(v), printed format).
+- **Done (3 Dec 2026):** the README news screenshot and `docs/demo.gif` were re-recorded with the headlines blurred and the logo visible, so the repository's current images hold no Guardian headline (clause 5, 24-hour limit). Earlier versions remain in git history.
 
 ## Evaluation data
 `eval/snapshots/snapshot.json` holds frozen tool outputs. Individuals' names are withheld before writing. It can contain GDELT headlines that name people and company names that include a person's name. Earlier committed versions contain a few street-address lines of registered offices. Refusal test prompts use fictional names.
