@@ -145,3 +145,14 @@ def test_default_config_falls_back_without_mistral_key() -> None:
 
     assert live_default_config(Settings(mistral_api_key="none")) == "agent_qwen"
     assert live_default_config(Settings(mistral_api_key="x")) == "agent_mistral"
+
+
+def test_guardian_logo_is_served_unedited(client: TestClient) -> None:
+    import hashlib
+
+    r = client.get("/static/poweredbyguardianBLACK.png")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/png"
+    # sha256 of the file downloaded from the Guardian's logo page on 3 Dec 2026
+    assert hashlib.sha256(r.content).hexdigest() == (
+        "f4265f7812db4fcf1440e79d90317d4088cc930dded735efd1ac818942291c05"
+    )

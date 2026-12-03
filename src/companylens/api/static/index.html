@@ -145,8 +145,10 @@
     td:first-child { width:42%; }
     .actions a.btn, .actions button { flex:1 1 auto; text-align:center; }
   }
+  .print-only { display:none; }
   @media print {
     body { background:#fff; font-size:12px; } main { max-width:none; padding:0; }
+    #news { display:none !important; } .print-only { display:block !important; }
     form, .askme, .chips, #timeline-card, button, .actions button, .tip, #progress, .ex, #announce { display:none !important; }
     .card, details.fold { border-color:#bbb; } a { color:inherit; }
     .glance, .flag, .facts li, .checks li, tr, .ev, dl.gloss dt, dl.gloss dd { break-inside:avoid; }
@@ -467,7 +469,7 @@ function newsCard(n) {
     return card("News", `<p class="newsnone"><span class="ic" aria-hidden="true">i</span><span>No recent news found. <span class="mute">Searched: ${esc(arr(n.checked).join(", ") || "news search")}</span></span></p>${partial}`, "news");
   const items = arr(n.articles).map(a => `<li>${link(a.url, a.title)}<br><span class="mute">${esc([a.domain, a.date].filter(Boolean).join(" · "))}</span></li>`).join("");
   const by = n.source === "The Guardian"
-    ? `<p class="by">${link("https://www.theguardian.com/", "Powered by The Guardian")}</p>`
+    ? `<p class="by"><a href="https://www.theguardian.com/" target="_blank" rel="noopener noreferrer"><img src="/static/poweredbyguardianBLACK.png" width="140" height="45" alt="Powered by the Guardian"></a></p>`
     : `<p class="mute">Source: ${link("https://www.gdeltproject.org/", "GDELT Project")}.</p>`;
   return card("News", `<ul class="plain news">${items}</ul>${by}<p class="mute">Headlines are shown exactly as published. A news mention is not a finding about the company and does not change the risk level.</p>${partial}`, "news");
 }
@@ -539,7 +541,7 @@ function render(r) {
     + card("Summary", p.summary ? `<p>${cite(readable(p.summary))}</p>` : "", "summary")
     + flagsCard(p, d)
     + factsCard(p, d)
-    + (d ? newsCard(d.news) : "")
+    + (d ? newsCard(d.news) + `<p class="print-only mute">News headlines are not included in printed reports.</p>` : "")
     + checklistCard(d)
     + moreCard(d)
     + limitsCard(p, d)

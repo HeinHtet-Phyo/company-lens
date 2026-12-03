@@ -232,6 +232,17 @@ async def approve_lookup(req: ApprovalRequest) -> JSONResponse:
     return JSONResponse({"type": "ok", "run_id": req.run_id, "approved": req.approve})
 
 
+GUARDIAN_LOGO = (
+    "poweredbyguardianBLACK.png"  # official file from theguardian.com/open-platform/logos
+)
+
+
+@app.get(f"/static/{GUARDIAN_LOGO}", response_model=None)
+async def guardian_logo() -> FileResponse:
+    """Serve the Guardian's attribution logo, unedited."""
+    return FileResponse(STATIC / GUARDIAN_LOGO, media_type="image/png")
+
+
 @app.get("/")
 async def index() -> FileResponse:
     """Serve the static UI."""
